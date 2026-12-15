@@ -12,19 +12,19 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
   - [x] 1.3 Crear `paginas/comun.js` con `anunciar`, `marcarPaginaActual`, `mostrarErrores` y `pintarCabeceraPublica`, y las dos cabeceras (ONG con menú Inicio, Entidad, Donantes, Donaciones y Panel más el enlace aparte "Ver página pública de donación", y pública con "Donar" y "Acceso de la ONG"), con enlace de salto y pie con enlaces legales
     - _Requisitos: 2.3, 7.1, 7.3, 7.6, 8.1_
 
-- [ ] 2. Lógica mínima del flujo, con sus tests (lógica pura)
-  - [ ] 2.1 `validacion.js`: `normalizarNif`, `tipoDeNif` (DNI, NIE y NIF jurídico con sus reglas de control), `validarNif` según el tipo de persona y `convertirImporteACentimos`
+- [x] 2. Lógica mínima del flujo, con sus tests (lógica pura)
+  - [x] 2.1 `validacion.js`: `normalizarNif`, `tipoDeNif` (DNI, NIE y NIF jurídico con sus reglas de control), `validarNif` según el tipo de persona y `convertirImporteACentimos`
     - _Requisitos: 1.3, 2.2, 3.2, 9.6_
-  - [ ] 2.2 Tests en `tests/validacion-nif.test.js` (válidos, letra incorrecta, formato erróneo, control con dígito, con letra y con ambos, física frente a jurídica) y de importes en `tests/validacion-datos.test.js`
+  - [x] 2.2 Tests en `tests/validacion-nif.test.js` (válidos, letra incorrecta, formato erróneo, control con dígito, con letra y con ambos, física frente a jurídica) y de importes en `tests/validacion-datos.test.js`
     - Ejecutar con `node --test tests/`
     - _Requisitos: 1.3, 2.2, 3.2_
-  - [ ] 2.3 `formato.js`: `formatearEuros`, `formatearFecha`, `formatearMes`, `formatearFormaDePago` y `enmascararNif`, con tests en `tests/formato.test.js`
+  - [x] 2.3 `formato.js`: `formatearEuros`, `formatearFecha`, `formatearMes`, `formatearFormaDePago` y `enmascararNif`, con tests en `tests/formato.test.js`
     - _Requisitos: 3.6, 10.2_
-  - [ ] 2.4 `certificado.js`: `camposQueFaltan`, `numeroDeCertificado` y `armarCertificado` con las dos menciones literales como constantes, con tests en `tests/certificado.test.js` (contenido completo del artículo 24, número estable, entidad incompleta o no acogida)
+  - [x] 2.4 `certificado.js`: `camposQueFaltan`, `numeroDeCertificado` y `armarCertificado` con las dos menciones literales como constantes, con tests en `tests/certificado.test.js` (contenido completo del artículo 24, número estable, entidad incompleta o no acogida)
     - _Requisitos: 4.1, 4.2, 9.2_
-  - [ ] 2.5 `resumen.js`: `calcularResumen` (totales, número de donantes y donaciones, donaciones por mes y porcentaje de barra), con tests en `tests/resumen.test.js`
+  - [x] 2.5 `resumen.js`: `calcularResumen` (totales, número de donantes y donaciones, donaciones por mes y porcentaje de barra), con tests en `tests/resumen.test.js`
     - _Requisitos: 10.1, 10.2, 10.4, 10.6_
-  - [ ] 2.6 `almacen.js`: `leerDatos`, `guardarDatos`, `reemplazarDatos`, `borrarTodo` y `siguienteId` con la clave `donaciones.v1`, sin sobrescribir datos ilegibles ni perder lo anterior si el almacenamiento está lleno, con tests en `tests/almacen.test.js` con un `localStorage` simulado
+  - [x] 2.6 `almacen.js`: `leerDatos`, `guardarDatos`, `reemplazarDatos`, `borrarTodo` y `siguienteId` con la clave `donaciones.v1`, sin sobrescribir datos ilegibles ni perder lo anterior si el almacenamiento está lleno, con tests en `tests/almacen.test.js` con un `localStorage` simulado
     - _Requisitos: 5.3, 6.1, 6.2, 6.3_
 
 - [ ] 3. Datos de demostración
