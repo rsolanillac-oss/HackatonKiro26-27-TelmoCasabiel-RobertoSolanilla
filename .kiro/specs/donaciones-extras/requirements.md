@@ -33,7 +33,7 @@ Tres extras sobre el núcleo, las mejoras y el desafío (que ya funcionan): cert
 
 1. EL panel DEBERÁ mostrar las equivalencias del total recaudado, y la pantalla que se ve tras donar DEBERÁ mostrar las del importe donado.
 2. LAS equivalencias DEBERÁN ser: 15 € = un kit de material escolar; 30 € = un mes de un vaso de leche al día para un niño de casa de acogida; 60 € = material educativo para cuatro estudiantes; 150 € = parte de una beca agrícola.
-3. CADA equivalencia DEBERÁ mostrar cuántas veces cabe en el importe (división entera) y no se mostrará si no cabe ninguna vez. *(Edición puntual: se escribe como alternativa, "O bien, lo recaudado equivale a N veces ... (X € cada uno)", para que se vea que no se suman.)*
+3. CADA equivalencia DEBERÁ mostrar cuántas veces cabe en el importe (división entera) y no se mostrará si no cabe ninguna vez. *(Edición puntual: se escribe como alternativa, "O bien, equivale a N veces ... (X € cada uno)", para que se vea que no se suman.)*
 4. EL Sistema DEBERÁ mostrar de forma visible el aviso "Equivalencias ficticias para la demostración".
 5. LAS equivalencias DEBERÁN estar escritas en texto (no solo con iconos) y verse bien desde 320 px.
 

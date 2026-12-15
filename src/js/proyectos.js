@@ -19,9 +19,15 @@ export function recaudadoDelProyecto(donaciones, proyectoId) {
 }
 
 // La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
+// Se redondea hacia abajo: 99,99 % no debe verse como 100 %.
+export function calcularPorcentaje(recaudadoCentimos, objetivoCentimos) {
+  if (!(objetivoCentimos > 0)) return 0;
+  return Math.min(100, Math.floor((recaudadoCentimos * 100) / objetivoCentimos));
+}
+
 export function calcularProgreso(proyecto, donaciones) {
   const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
-  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
+  const porcentaje = calcularPorcentaje(recaudadoCentimos, proyecto.objetivoCentimos);
   return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
 }
 

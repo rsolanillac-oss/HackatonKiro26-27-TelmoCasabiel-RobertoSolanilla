@@ -1,7 +1,7 @@
 // Página del certificado: lo ve la persona donante al donar y la ONG desde el listado.
-import { leerDatos, guardarDatos } from "../almacen.js";
+import { MENSAJE_DONANTE_SUPRIMIDO, emitirYGuardar, leerDatos, puedeVerCertificado } from "../almacen.js";
 import { armarCertificado, armarCertificadoAnual, camposQueFaltan, donacionesDelEjercicio, textoParaLeer } from "../certificado.js";
-import { certificadoEmitido, claveAnual, claveIndividual, guardarCertificadoEmitido } from "../emitidos.js";
+import { certificadoEmitido, claveAnual, claveIndividual } from "../emitidos.js";
 import { fechaDeHoy, formatearEuros } from "../formato.js";
 import { anunciar, confirmar, pintarCabeceraPublica, pintarImpacto } from "./comun.js";
 
@@ -152,8 +152,9 @@ function pedidoAnual(datos) {
   const donante = datos.donantes.find((d) => String(d.id) === parametros.get("donante"));
   const ejercicio = Number(parametros.get("ejercicio"));
   if (!donante || !Number.isInteger(ejercicio)) return { mensaje: "No se ha encontrado ese donante o ese ejercicio.", enlace: "donantes.html", textoEnlace: "Ir a los donantes" };
+  if (!puedeVerCertificado(donante)) return { mensaje: MENSAJE_DONANTE_SUPRIMIDO, enlace: "donantes.html", textoEnlace: "Volver a los donantes" };
   if (donacionesDelEjercicio(datos.donaciones, donante.id, ejercicio).length === 0) {
-    return { mensaje: `${donante.nombre} no tiene donaciones en ${ejercicio}.`, enlace: "donantes.html", textoEnlace: "Volver a los donantes" };
+    return { mensaje: "Esta persona no tiene donaciones en ese ejercicio.", enlace: "donantes.html", textoEnlace: "Volver a los donantes" };
   }
   return { clave: claveAnual(donante.id, ejercicio), donante, anual: true, armar: () => armarCertificadoAnual(datos.entidad, donante, datos.donaciones, ejercicio, fechaDeHoy()) };
 }
@@ -180,12 +181,11 @@ function motivoDeBloqueo(datos, pedido) {
 }
 
 // Guarda la copia: a partir de aquí el certificado se muestra siempre tal como está guardado.
+// Devuelve { certificado } o { error }; si falla el guardado, la copia anterior se conserva.
 function emitirNuevo(datos, pedido) {
   const certificado = pedido.armar();
-  guardarCertificadoEmitido(datos, pedido.clave, certificado);
-  const { error } = guardarDatos(datos);
-  if (error) anunciar(error);
-  return certificado;
+  const { error } = emitirYGuardar(datos, pedido.clave, certificado);
+  return error ? { error } : { certificado };
 }
 
 function mostrar(datos, certificado, pedido) {
@@ -197,14 +197,24 @@ function mostrar(datos, certificado, pedido) {
   }
 }
 
-async function volverAEmitir() {
+// Lee los datos y el pedido otra vez y devuelve { datos, pedido } o { aviso } con el motivo de no seguir.
+function leerPedidoActual() {
   const { datos, error } = leerDatos(); // se lee otra vez por si otra pestaña ha cambiado los datos
-  if (error) return anunciar(error);
+  if (error) return { aviso: error };
   const pedido = buscarPedido(datos);
   const bloqueo = pedido.mensaje ? pedido : motivoDeBloqueo(datos, pedido);
-  if (bloqueo) return anunciar(bloqueo.mensaje);
+  return bloqueo ? { aviso: bloqueo.mensaje } : { datos, pedido };
+}
+
+async function volverAEmitir() {
+  const previo = leerPedidoActual();
+  if (previo.aviso) return anunciar(previo.aviso);
   if (!(await confirmar("Se creará un certificado nuevo con los datos actuales y la fecha de hoy. El anterior dejará de mostrarse. ¿Seguro?"))) return;
-  mostrar(datos, emitirNuevo(datos, pedido), pedido);
+  const { datos, pedido, aviso } = leerPedidoActual(); // los datos pueden haber cambiado mientras estaba el diálogo
+  if (aviso) return anunciar(aviso);
+  const { certificado, error } = emitirNuevo(datos, pedido);
+  if (error) return anunciar(`${error} El certificado anterior sigue igual. Inténtalo de nuevo.`);
+  mostrar(datos, certificado, pedido);
   anunciar("Certificado emitido de nuevo con los datos actuales.");
 }
 
@@ -214,11 +224,14 @@ function iniciar() {
   if (error) return mostrarMensaje(error, "donaciones.html", "Ir a las donaciones");
   const pedido = buscarPedido(datos);
   if (pedido.mensaje) return mostrarMensaje(pedido.mensaje, pedido.enlace, pedido.textoEnlace);
+  if (!puedeVerCertificado(pedido.donante)) return mostrarMensaje(MENSAJE_DONANTE_SUPRIMIDO, "donantes.html", "Volver a los donantes");
   const copia = certificadoEmitido(datos, pedido.clave);
   if (copia) return mostrar(datos, copia, pedido);
   const bloqueo = motivoDeBloqueo(datos, pedido);
   if (bloqueo) return mostrarMensaje(bloqueo.mensaje, bloqueo.enlace, bloqueo.textoEnlace);
-  mostrar(datos, emitirNuevo(datos, pedido), pedido);
+  const emitido = emitirNuevo(datos, pedido);
+  if (emitido.error) return mostrarMensaje(`${emitido.error} El certificado no se ha emitido. Recarga la página para reintentarlo.`, location.href, "Reintentar");
+  mostrar(datos, emitido.certificado, pedido);
 }
 
 document.getElementById("imprimir").addEventListener("click", () => window.print());

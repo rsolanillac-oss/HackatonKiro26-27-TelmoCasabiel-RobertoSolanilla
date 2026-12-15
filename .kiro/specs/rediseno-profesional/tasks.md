@@ -1,0 +1,48 @@
+﻿# Plan de implementación: rediseño profesional
+
+Cada tarea es un commit, con `node --test tests/` en verde.
+
+- [ ] 1. Spec y steering (`diseno.md` con fotografía y tokens, y esta spec)
+  - _Requisitos: todos_
+- [ ] 2. Fotografías y créditos
+  - [ ] 2.1 Buscar en Wikimedia Commons imágenes con licencia libre y verificar la licencia en la página de cada archivo
+    - _Requisitos: 10.1, 10.5_
+  - [ ] 2.2 Guardar las imágenes optimizadas en `src/img/` (máximo 300 KB cada una)
+    - _Requisitos: 10.3, 10.7_
+  - [ ] 2.3 Crear `docs/creditos-imagenes.md` con autor, licencia, URL y fecha de verificación
+    - _Requisitos: 10.2_
+- [ ] 3. Lógica pura de impacto
+  - [ ] 3.1 `js/impacto.js` con `IMPORTES_RAPIDOS`, `validarImporteRapido` y `equivalenciaDelImporte`
+  - [ ] 3.2 `tests/impacto.test.js`
+    - _Requisitos: 6.2, 6.4, 12.1_
+- [ ] 4. Cabecera
+  - [ ] 4.1 Menú accesible con botón `aria-expanded`, cierre con Escape y botón "Donar ahora"
+    - _Requisitos: 1.1, 1.2, 1.3, 1.4, 1.5_
+- [x] 5. Hero fotográfico
+  - [x] 5.1 Foto, degradado, texto a la izquierda, `alt` y fondo de reserva
+  - [ ] 5.2 Medir el contraste del texto sobre el degradado y la variante de alto contraste
+    - _Requisitos: 2.1, 2.2, 2.3, 2.4, 2.5, 11.4_
+- [x] 6. Cifras y quiénes somos
+  - [x] 6.1 Cifras calculadas con `resumen.js` en `portada.js`
+  - [x] 6.2 Sección "Quiénes somos" con la misión de la ficha y los cinco ejes
+    - _Requisitos: 3, 4_
+- [x] 7. Proyectos con foto
+  - [x] 7.1 Tarjetas con imagen ilustrativa, progreso accesible y botón "Apoyar este proyecto"
+    - _Requisitos: 5, 10.4, 10.5, 10.6_
+- [x] 8. Selector de impacto
+  - [x] 8.1 Botones 15, 30, 50 y 100 € con `aria-pressed` y zona `role="status"`
+  - [x] 8.2 `donar.js` lee `?importe=` y lo valida
+    - _Requisitos: 6_
+- [x] 9. Transparencia, preguntas frecuentes, llamada final y pie
+  - [x] 9.1 Secciones con `details` y `summary`, llamada final y pie con créditos fotográficos y acceso de gestión
+    - _Requisitos: 7, 8, 9_
+- [x] 10. Estilos y movimiento
+  - [x] 10.1 Componentes en `estilos.css` con tokens y `prefers-reduced-motion`
+    - _Requisitos: 11.3_
+- [ ] 11. Revisión de accesibilidad y responsive
+  - [ ] 11.1 Pasar la skill `auditar-accesibilidad` y la skill `revision-responsive` a 320, 375, 768, 1280 y 1440 px
+  - [ ] 11.2 Anotar en `docs/` lo comprobado y lo que queda sin verificar
+    - _Requisitos: 11.1, 11.2, 11.5_
+- [x] 12. Empaquetado
+  - [x] 12.1 Ejecutar `node scripts/empaquetar.mjs` y `node --test tests/` en verde
+    - _Requisitos: 12.2_

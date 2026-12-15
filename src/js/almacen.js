@@ -69,6 +69,32 @@ export function guardarContraste(activo) {
   }
 }
 
+export const MENSAJE_DONANTE_SUPRIMIDO = "Este certificado no está disponible: los datos de la persona donante se han suprimido.";
+
+// Un donante suprimido no muestra certificados, ni siquiera la copia ya emitida.
+export function puedeVerCertificado(donante) {
+  return Boolean(donante) && !donante.suprimido;
+}
+
+// El donante con ese id si existe y no está suprimido; si no, null.
+export function donanteActivo(datos, donanteId) {
+  const donante = datos?.donantes?.find((d) => d.id === donanteId);
+  return puedeVerCertificado(donante) ? donante : null;
+}
+
+// Guarda la copia del certificado. Si falla el guardado, deja la copia anterior como estaba.
+export function emitirYGuardar(datos, clave, certificado, guardar = guardarDatos) {
+  datos.certificadosEmitidos ??= {};
+  const habiaAnterior = clave in datos.certificadosEmitidos;
+  const anterior = datos.certificadosEmitidos[clave];
+  datos.certificadosEmitidos[clave] = certificado;
+  const { error } = guardar(datos);
+  if (!error) return {};
+  if (habiaAnterior) datos.certificadosEmitidos[clave] = anterior;
+  else delete datos.certificadosEmitidos[clave];
+  return { error };
+}
+
 // Entrega el siguiente identificador. La página debe guardar los datos después.
 export function siguienteId(datos) {
   const id = datos.siguienteId;

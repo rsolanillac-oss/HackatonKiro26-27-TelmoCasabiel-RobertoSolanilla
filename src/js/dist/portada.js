@@ -73,6 +73,32 @@ function guardarContraste(activo) {
   }
 }
 
+const MENSAJE_DONANTE_SUPRIMIDO = "Este certificado no está disponible: los datos de la persona donante se han suprimido.";
+
+// Un donante suprimido no muestra certificados, ni siquiera la copia ya emitida.
+function puedeVerCertificado(donante) {
+  return Boolean(donante) && !donante.suprimido;
+}
+
+// El donante con ese id si existe y no está suprimido; si no, null.
+function donanteActivo(datos, donanteId) {
+  const donante = datos?.donantes?.find((d) => d.id === donanteId);
+  return puedeVerCertificado(donante) ? donante : null;
+}
+
+// Guarda la copia del certificado. Si falla el guardado, deja la copia anterior como estaba.
+function emitirYGuardar(datos, clave, certificado, guardar = guardarDatos) {
+  datos.certificadosEmitidos ??= {};
+  const habiaAnterior = clave in datos.certificadosEmitidos;
+  const anterior = datos.certificadosEmitidos[clave];
+  datos.certificadosEmitidos[clave] = certificado;
+  const { error } = guardar(datos);
+  if (!error) return {};
+  if (habiaAnterior) datos.certificadosEmitidos[clave] = anterior;
+  else delete datos.certificadosEmitidos[clave];
+  return { error };
+}
+
 // Entrega el siguiente identificador. La página debe guardar los datos después.
 function siguienteId(datos) {
   const id = datos.siguienteId;
@@ -80,7 +106,7 @@ function siguienteId(datos) {
   return id;
 }
 
-return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos, borrarTodo, leerContraste, guardarContraste, siguienteId };
+return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos, borrarTodo, leerContraste, guardarContraste, MENSAJE_DONANTE_SUPRIMIDO, puedeVerCertificado, donanteActivo, emitirYGuardar, siguienteId };
 })();
 
 // --- js/formato.js ---
@@ -138,8 +164,39 @@ function formatearPeriodicidad(periodicidad) {
 return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif, fechaDeHoy, formatearPeriodicidad };
 })();
 
-// --- js/proyectos.js ---
+// --- js/impacto.js ---
 const __m2 = (() => {
+// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+
+const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+
+// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
+const EQUIVALENCIAS = [
+  { euros: 15, texto: "un kit de material escolar" },
+  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
+  { euros: 60, texto: "material educativo para cuatro estudiantes" },
+  { euros: 150, texto: "parte de una beca agrícola" },
+];
+
+// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
+function calcularEquivalencias(importeCentimos) {
+  return EQUIVALENCIAS
+    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
+    .filter((e) => e.veces >= 1);
+}
+
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+}
+
+return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
+})();
+
+// --- js/proyectos.js ---
+const __m3 = (() => {
 // Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
 
 const EJES = [
@@ -161,9 +218,15 @@ function recaudadoDelProyecto(donaciones, proyectoId) {
 }
 
 // La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
+// Se redondea hacia abajo: 99,99 % no debe verse como 100 %.
+function calcularPorcentaje(recaudadoCentimos, objetivoCentimos) {
+  if (!(objetivoCentimos > 0)) return 0;
+  return Math.min(100, Math.floor((recaudadoCentimos * 100) / objetivoCentimos));
+}
+
 function calcularProgreso(proyecto, donaciones) {
   const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
-  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
+  const porcentaje = calcularPorcentaje(recaudadoCentimos, proyecto.objetivoCentimos);
   return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
 }
 
@@ -200,11 +263,11 @@ function validarListaProyectos(proyectos) {
   return "";
 }
 
-return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+return { EJES, nombreDelEje, recaudadoDelProyecto, calcularPorcentaje, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
 })();
 
 // --- js/resumen.js ---
-const __m3 = (() => {
+const __m4 = (() => {
 // Totales y donaciones por mes del panel (lógica pura). Todo en céntimos.
 
 const MAX_MESES = 12;
@@ -259,9 +322,9 @@ return { calcularResumen, historicoDelDonante };
 })();
 
 // --- js/validacion.js ---
-const __m4 = (() => {
+const __m5 = (() => {
 // Validación (lógica pura). Cada función devuelve un texto de error o "" si todo va bien.
-const { validarListaProyectos, validarProyecto } = __m2;
+const { validarListaProyectos, validarProyecto } = __m3;
 
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 const LETRAS_JURIDICA = "ABCDEFGHJNPQRSUVW";
@@ -527,37 +590,6 @@ function validarPeriodicidad(valor) {
 return { normalizarNif, tipoDeNif, validarNif, convertirImporteACentimos, validarCodigoPostal, validarCorreo, normalizarTelefono, validarTelefono, validarLogo, validarEntidad, FORMAS_DE_PAGO_PUBLICAS, FORMAS_DE_PAGO_MANUALES, validarDonativoPublico, validarFecha, validarDonante, validarDonacion, validarDatosImportados, PERIODICIDADES, validarPeriodicidad };
 })();
 
-// --- js/impacto.js ---
-const __m5 = (() => {
-// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
-
-const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
-
-// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
-const EQUIVALENCIAS = [
-  { euros: 15, texto: "un kit de material escolar" },
-  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
-  { euros: 60, texto: "material educativo para cuatro estudiantes" },
-  { euros: 150, texto: "parte de una beca agrícola" },
-];
-
-// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
-function calcularEquivalencias(importeCentimos) {
-  return EQUIVALENCIAS
-    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
-    .filter((e) => e.veces >= 1);
-}
-
-
-// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
-function fraseEquivalencia(e) {
-  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
-}
-
-return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
-})();
-
 // --- js/paginas/contraste.js ---
 const __m6 = (() => {
 // Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
@@ -601,7 +633,7 @@ const __m7 = (() => {
 // Funciones de página compartidas por varias pantallas.
 const { leerDatos, datosVacios } = __m0;
 const { formatearEuros } = __m1;
-const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m5;
+const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m2;
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -754,7 +786,7 @@ return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarError
 const __m8 = (() => {
 // Carga de los datos de demostración, compartida por la gestión y las páginas públicas.
 const { hayClaveGuardada, reemplazarDatos } = __m0;
-const { validarDatosImportados } = __m4;
+const { validarDatosImportados } = __m5;
 const { fechaDeHoy } = __m1;
 const { anunciar } = __m7;
 
@@ -794,10 +826,10 @@ return { cargarDemoDesdeFichero, cargarDemoSiNoHayDatos };
 // Portada pública: pinta proyectos, cifras de impacto y contacto con los datos guardados en el navegador.
 const { leerDatos } = __m0;
 const { formatearEuros } = __m1;
-const { nombreDelEje, progresoDeProyectos } = __m2;
-const { calcularResumen } = __m3;
-const { normalizarTelefono } = __m4;
-const { pintarImpacto } = __m7;
+const { calcularEquivalencias, EQUIVALENCIAS, fraseEquivalencia } = __m2;
+const { nombreDelEje, progresoDeProyectos } = __m3;
+const { calcularResumen } = __m4;
+const { convertirImporteACentimos, normalizarTelefono } = __m5;
 const { cargarDemoSiNoHayDatos } = __m8;
 
 function crear(etiqueta, clase, texto) {
@@ -824,7 +856,8 @@ function crearBarraDeProgreso(proyecto) {
 function crearTarjetaDeProyecto(proyecto) {
   const tarjeta = crear("li", "tarjeta tarjeta-proyecto");
   const texto = `${formatearEuros(proyecto.recaudadoCentimos)} de ${formatearEuros(proyecto.objetivoCentimos)} (${proyecto.porcentaje} %)`;
-  const enlace = crear("a", "boton", `Donar a «${proyecto.titulo}»`);
+  const enlace = crear("a", "boton", "Apoyar este proyecto");
+  enlace.setAttribute("aria-label", `Apoyar este proyecto: ${proyecto.titulo}`);
   enlace.href = `donar.html?proyecto=${encodeURIComponent(proyecto.id)}`;
   tarjeta.append(
     crear("span", "etiqueta", nombreDelEje(proyecto.eje)),
@@ -841,6 +874,7 @@ function pintarProyectos(datos) {
   const proyectos = progresoDeProyectos(datos);
   document.getElementById("sin-proyectos").hidden = proyectos.length > 0;
   document.getElementById("lista-proyectos").replaceChildren(...proyectos.map(crearTarjetaDeProyecto));
+  document.getElementById("cifra-proyectos").textContent = String(proyectos.length);
 }
 
 function pintarCifras(datos) {
@@ -848,7 +882,53 @@ function pintarCifras(datos) {
   document.getElementById("cifra-total").textContent = formatearEuros(resumen.totalCentimos);
   document.getElementById("cifra-donantes").textContent = String(resumen.numDonantes);
   document.getElementById("cifra-donaciones").textContent = String(resumen.numDonaciones);
-  if (resumen.numDonaciones > 0) pintarImpacto("Con lo recaudado hasta ahora:", resumen.totalCentimos);
+}
+
+// Misión y destino de las donaciones salen de la ficha de la entidad.
+function pintarTextosDeLaFicha(entidad) {
+  if (entidad.mision) document.getElementById("mision-portada").textContent = entidad.mision;
+  if (entidad.destino) document.getElementById("destino-donaciones").textContent = entidad.destino;
+}
+
+// Importe elegido en euros, o 0 si "Otra cantidad" no es válida.
+function leerImporteElegido(formulario) {
+  const elegido = formulario.elements["importe-rapido"].value;
+  const texto = elegido === "otro" ? document.getElementById("importe-otro").value : elegido;
+  const { centimos } = convertirImporteACentimos(texto);
+  return centimos ?? 0;
+}
+
+function actualizarSelectorDeImpacto() {
+  const formulario = document.getElementById("selector-impacto");
+  const esOtro = formulario.elements["importe-rapido"].value === "otro";
+  const centimos = leerImporteElegido(formulario);
+  document.getElementById("campo-otro").hidden = !esOtro;
+  const error = document.getElementById("error-otro");
+  error.hidden = !(esOtro && centimos === 0);
+  error.textContent = error.hidden ? "" : "Escribe un importe mayor que 0, con 2 decimales como máximo.";
+  document.getElementById("importe-otro").setAttribute("aria-invalid", String(!error.hidden));
+  const enlace = document.getElementById("enlace-donar-importe");
+  const euros = centimos / 100;
+  enlace.href = centimos > 0 ? `donar.html?importe=${euros}` : "donar.html";
+  enlace.textContent = centimos > 0 ? `Donar ${formatearEuros(centimos)}` : "Donar";
+  pintarEquivalencia(centimos);
+}
+
+// Una sola frase en la zona aria-live: la equivalencia más grande que cabe.
+function pintarEquivalencia(centimos) {
+  const equivalencias = calcularEquivalencias(centimos);
+  const texto = document.getElementById("impacto-texto");
+  if (centimos === 0) texto.textContent = "Elige un importe para ver una estimación.";
+  else if (equivalencias.length === 0) texto.textContent = `Con ${formatearEuros(centimos)} empezamos a sumar. La equivalencia más pequeña es de ${EQUIVALENCIAS[0].euros} €.`;
+  else texto.textContent = `Con ${formatearEuros(centimos)}: ${equivalencias.map(fraseEquivalencia).join(" ")}`;
+}
+
+function iniciarSelectorDeImpacto() {
+  const formulario = document.getElementById("selector-impacto");
+  formulario.addEventListener("change", actualizarSelectorDeImpacto);
+  formulario.addEventListener("input", actualizarSelectorDeImpacto);
+  formulario.addEventListener("submit", (evento) => evento.preventDefault());
+  actualizarSelectorDeImpacto();
 }
 
 // El certificado de ejemplo es el de la última donación guardada en este mismo navegador.
@@ -871,11 +951,13 @@ function pintarContacto(entidad) {
 }
 
 function iniciar() {
+  iniciarSelectorDeImpacto(); // no depende de los datos guardados
   const { datos, error } = leerDatos();
   if (error) return; // la portada se queda con su texto de ejemplo; los avisos de datos dañados salen en la gestión
   pintarProyectos(datos);
   pintarCifras(datos);
   pintarEnlaceAlCertificado(datos);
+  if (datos.entidad) pintarTextosDeLaFicha(datos.entidad);
   if (datos.entidad?.denominacion && datos.entidad.correo && datos.entidad.telefono) pintarContacto(datos.entidad);
 }
 

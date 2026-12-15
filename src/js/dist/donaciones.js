@@ -73,6 +73,32 @@ function guardarContraste(activo) {
   }
 }
 
+const MENSAJE_DONANTE_SUPRIMIDO = "Este certificado no está disponible: los datos de la persona donante se han suprimido.";
+
+// Un donante suprimido no muestra certificados, ni siquiera la copia ya emitida.
+function puedeVerCertificado(donante) {
+  return Boolean(donante) && !donante.suprimido;
+}
+
+// El donante con ese id si existe y no está suprimido; si no, null.
+function donanteActivo(datos, donanteId) {
+  const donante = datos?.donantes?.find((d) => d.id === donanteId);
+  return puedeVerCertificado(donante) ? donante : null;
+}
+
+// Guarda la copia del certificado. Si falla el guardado, deja la copia anterior como estaba.
+function emitirYGuardar(datos, clave, certificado, guardar = guardarDatos) {
+  datos.certificadosEmitidos ??= {};
+  const habiaAnterior = clave in datos.certificadosEmitidos;
+  const anterior = datos.certificadosEmitidos[clave];
+  datos.certificadosEmitidos[clave] = certificado;
+  const { error } = guardar(datos);
+  if (!error) return {};
+  if (habiaAnterior) datos.certificadosEmitidos[clave] = anterior;
+  else delete datos.certificadosEmitidos[clave];
+  return { error };
+}
+
 // Entrega el siguiente identificador. La página debe guardar los datos después.
 function siguienteId(datos) {
   const id = datos.siguienteId;
@@ -80,7 +106,7 @@ function siguienteId(datos) {
   return id;
 }
 
-return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos, borrarTodo, leerContraste, guardarContraste, siguienteId };
+return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos, borrarTodo, leerContraste, guardarContraste, MENSAJE_DONANTE_SUPRIMIDO, puedeVerCertificado, donanteActivo, emitirYGuardar, siguienteId };
 })();
 
 // --- js/formato.js ---
@@ -161,9 +187,15 @@ function recaudadoDelProyecto(donaciones, proyectoId) {
 }
 
 // La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
+// Se redondea hacia abajo: 99,99 % no debe verse como 100 %.
+function calcularPorcentaje(recaudadoCentimos, objetivoCentimos) {
+  if (!(objetivoCentimos > 0)) return 0;
+  return Math.min(100, Math.floor((recaudadoCentimos * 100) / objetivoCentimos));
+}
+
 function calcularProgreso(proyecto, donaciones) {
   const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
-  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
+  const porcentaje = calcularPorcentaje(recaudadoCentimos, proyecto.objetivoCentimos);
   return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
 }
 
@@ -200,7 +232,7 @@ function validarListaProyectos(proyectos) {
   return "";
 }
 
-return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+return { EJES, nombreDelEje, recaudadoDelProyecto, calcularPorcentaje, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
 })();
 
 // --- js/validacion.js ---
@@ -497,7 +529,7 @@ function calcularEquivalencias(importeCentimos) {
 // Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
 function fraseEquivalencia(e) {
   const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+  return `O bien, equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
 }
 
 return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };

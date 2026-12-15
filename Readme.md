@@ -42,6 +42,39 @@ node --test tests/
 
 Se prueba la lógica pura (validación de NIF, importes, fechas, certificados, resumen, almacén, deducción del IRPF y modelo 182) con `node:test`.
 
+## Especificaciones de Kiro
+
+Las specs están en `.kiro/specs/`: `donaciones-nucleo`, `donaciones-mejoras`, `donaciones-desafio`, `donaciones-extras`, `rediseno-profesional` y `auditoria-calidad`. La skill `.kiro/skills/revision-responsive` se suma a las otras tres (detalle en la sección siguiente).
+
+## Errores corregidos en la auditoría
+
+Cada uno tiene su test en `tests/regresiones.test.js`:
+
+1. El certificado de una persona donante que suprimió sus datos ya no se muestra, ni siquiera desde la copia guardada.
+2. Mi área y la reemisión de certificados vuelven a leer los datos tras el diálogo de confirmación, para no pisar cambios hechos en otra pestaña.
+3. Si falla el guardado al emitir un certificado, no se muestra éxito y se conserva la copia anterior.
+4. El progreso de un proyecto redondea hacia abajo: 99,99 de 100 se muestra como 99 %.
+
+## Fotografías
+
+Las fotos de la web pública vienen de Wikimedia Commons con licencia CC BY-SA 4.0. Son paisajes sin personas y no son proyectos reales de la ONG. Autores, licencias y URL en [docs/creditos-imagenes.md](docs/creditos-imagenes.md).
+
+## Limitaciones del prototipo
+
+- No hay backend: los datos viven solo en el `localStorage` de ese navegador.
+- El acceso a Mi área con PBKDF2 en el navegador es una demostración y **no es autenticación segura para producción**: cualquiera con acceso al navegador puede leer o cambiar el `localStorage`.
+- El pago es simulado.
+- El CSV del modelo 182 no es el formato oficial de presentación ante la AEAT.
+- El simulador fiscal es orientativo.
+- Los textos legales son orientativos y no los ha revisado un profesional.
+
+## Mejoras futuras
+
+- Backend con autenticación real.
+- Firma electrónica de los certificados.
+- Envío del modelo 182 en el formato oficial.
+- Pasarela de pago real.
+
 ## Cómo se ha construido con Kiro
 
 - **Steering** (`.kiro/steering/`): producto, tecnología, estructura, accesibilidad, protección de datos y código sencillo.
@@ -50,7 +83,10 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificados, r
   - `donaciones-mejoras`: certificado anual, histórico y donaciones periódicas.
   - `donaciones-desafio`: simulador del IRPF con donantes recurrentes y exportación para el modelo 182.
   - `donaciones-extras`: certificados emitidos que no cambian, impacto social y derechos sobre los datos personales.
+  - `rediseno-profesional` (`.kiro/specs/rediseno-profesional`): el rediseño de la web pública.
+  - `auditoria-calidad` (`.kiro/specs/auditoria-calidad`): la auditoría de calidad y sus correcciones.
 - **Skills** (`.kiro/skills/`), una carpeta por skill con su `SKILL.md`:
+  - `revision-responsive` (`.kiro/skills/revision-responsive`): revisar una pantalla a 320, 375, 768, 1280 y 1440 px e informar sin dar por verificado lo que no se probó.
   - `generar-certificado-fiscal`: cómo emitir y revisar un certificado con los apartados a-f del artículo 24.3.
   - `auditar-accesibilidad`: lista WCAG 2.1 AA y responsive desde 320 px, y cómo comprobarla.
   - `validar-datos-fiscales`: reglas de NIF, NIE, CIF, importes, recurrencia y deducción de Aragón.
@@ -75,7 +111,8 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificados, r
 - [x] Extra: lectura del certificado en voz alta con botón de parar (oculta si no hay soporte)
 - [x] Simulador: errores junto al campo y resultado anunciado en `role="status"`
 - [x] Contraste medido con un script de la fórmula WCAG en las 10 páginas, sin fallos (comprobado el 15/12/2026)
-- [ ] Prueba con lector de pantalla (Narrador)
+- [ ] Prueba con lector de pantalla (Narrador): pendiente
+- [ ] Auditoría con Lighthouse: pendiente
 - [x] Revisión a 200 % de zoom: equivale a 320 px de ancho y se ha comprobado que no hay desplazamiento horizontal (comprobado el 15/12/2026)
 - [x] Un `<h1>` por página en las 10 páginas (comprobado el 15/12/2026)
 - [x] `<html lang="es">` en todas las páginas (comprobado el 15/12/2026)

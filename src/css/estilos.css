@@ -334,3 +334,76 @@ main.portada { max-width: none; padding: 0; }
 .alto-contraste .boton-claro { color: var(--texto-oscuro); }
 .alto-contraste .boton-acento { color: var(--sobre-acento); }
 .alto-contraste .progreso-relleno { background: var(--barra); }
+
+
+/* ===== Portada de ONG internacional (rediseno-profesional) ===== */
+:root {
+  --espacio-1: 0.5rem; --espacio-2: 1rem; --espacio-3: 1.5rem; --espacio-4: 2rem;
+  --radio: 12px;
+  --sombra-hover: 0 6px 16px rgba(27, 31, 36, 0.16);
+  --transicion: 200ms ease-out;
+}
+.contenedor-estrecho { max-width: 52rem; }
+.pie-foto { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--texto-suave); }
+.pie-foto a { color: inherit; }
+
+/* Hero y llamada final: foto real con degradado oscuro de izquierda a derecha */
+.hero-foto, .llamada-final { position: relative; display: flex; flex-direction: column; justify-content: center; overflow: hidden; color: #ffffff; background: #0a2417; }
+.hero-foto-imagen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-foto-velo { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 22, 14, 0.92) 0%, rgba(5, 22, 14, 0.8) 55%, rgba(5, 22, 14, 0.55) 100%); }
+.hero-foto-texto { position: relative; padding-top: 4rem; padding-bottom: 4rem; }
+.hero-foto-texto > * { max-width: 40rem; }
+.hero-foto h1 { margin: 0 0 var(--espacio-2); font-size: clamp(2rem, 5vw + 0.5rem, 3.75rem); font-weight: 800; line-height: 1.1; }
+.hero-foto p { font-size: 1.125rem; }
+.hero-foto p.etiqueta-hero { margin: 0 0 var(--espacio-2); font-size: 0.875rem; font-weight: 800; letter-spacing: 0.12em; color: #ffffff; }
+.hero-foto .acciones, .llamada-final .acciones { margin-top: var(--espacio-3); }
+.pie-foto-hero { position: relative; margin: 0; padding: 0 1rem 0.5rem; color: #ffffff; text-shadow: 0 0 4px #000000; }
+.llamada-final h2 { margin: 0; font-size: clamp(1.75rem, 4vw + 0.5rem, 3rem); font-weight: 800; line-height: 1.15; }
+.hero-foto a:not(.boton), .llamada-final a:not(.boton) { color: #ffffff; }
+.hero-foto :focus-visible, .llamada-final :focus-visible { outline-color: var(--foco-oscuro); }
+.llamada-final .hero-foto-texto { padding-top: 5rem; padding-bottom: 5rem; }
+.llamada-final .boton-claro { color: #ffffff; }
+@media (min-width: 48rem) { .hero-foto { min-height: 75vh; } }
+@media (max-width: 47.99rem) { .hero-foto-velo { background: rgba(5, 22, 14, 0.82); } }
+
+/* Quiénes somos */
+.dos-columnas { display: grid; gap: var(--espacio-4); align-items: center; }
+.figura { margin: 0; }
+.figura img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radio); box-shadow: var(--sombra); }
+.lista-valores { margin: 0; padding-left: 1.25rem; }
+.lista-valores li { margin-bottom: var(--espacio-1); }
+.quienes-texto h3, .bloque-desgrava h3 { font-size: clamp(1.25rem, 1vw + 1rem, 1.5rem); }
+@media (min-width: 48rem) { .dos-columnas { grid-template-columns: 1fr 1fr; } }
+
+/* Selector de impacto */
+.selector-impacto fieldset { margin: 0 0 var(--espacio-2); padding: 0; border: 0; }
+.selector-impacto legend { margin-bottom: var(--espacio-1); font-weight: 800; }
+.opciones-importe { display: flex; flex-wrap: wrap; gap: var(--espacio-1); }
+.opcion-importe { position: relative; display: inline-flex; margin: 0; }
+.opcion-importe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opcion-importe span { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0.5rem 1.25rem; font-weight: 700; color: var(--principal); background: var(--tarjeta); border: 2px solid var(--principal); border-radius: 8px; transition: background-color var(--transicion), box-shadow var(--transicion); }
+.opcion-importe:hover span { box-shadow: var(--sombra-hover); }
+.opcion-importe input:checked + span { color: #ffffff; background: var(--principal); }
+.opcion-importe input:checked + span::before { content: "✓ "; }
+.opcion-importe input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; }
+.alto-contraste .opcion-importe input:checked + span { color: #000000; }
+#campo-otro { max-width: 16rem; margin-top: var(--espacio-2); }
+.resultado-impacto { min-height: 3.5rem; margin: var(--espacio-2) 0; padding: var(--espacio-2); font-size: 1.125rem; font-weight: 700; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); }
+.resultado-impacto p { margin: 0; }
+
+/* Transparencia, preguntas y mejoras comunes */
+.bloque-desgrava { margin-top: 3rem; }
+.tarjeta h4 { margin: 0; font-size: 1.125rem; }
+.pregunta { margin-bottom: var(--espacio-1); background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 8px; }
+.pregunta summary { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; font-weight: 700; cursor: pointer; }
+.pregunta p { margin: 0; padding: 0 1rem 1rem; }
+.hero-foto h1, .seccion h2, .llamada-final h2 { overflow-wrap: break-word; }
+.cifras { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.tarjeta, .cifra, .boton, .pregunta { transition: box-shadow var(--transicion), transform var(--transicion), background-color var(--transicion); }
+.tarjeta:hover, .cifra:hover { box-shadow: var(--sombra-hover); }
+.boton:hover { transform: translateY(-1px); }
+.alto-contraste .hero-foto-velo { background: rgba(0, 0, 0, 0.85); }
+.alto-contraste .hero-foto, .alto-contraste .llamada-final { color: #ffffff; }
+.alto-contraste .opcion-importe span { background: #000000; }
+@media (prefers-reduced-motion: reduce) { .boton:hover { transform: none; } }
+.hero-foto p.pie-foto-hero, .llamada-final p.pie-foto-hero { font-size: 0.875rem; }

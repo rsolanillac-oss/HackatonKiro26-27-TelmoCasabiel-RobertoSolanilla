@@ -123,6 +123,18 @@ function pintarSelectorDeProyectos(proyectos) {
   if (validarProyecto(pedido, proyectos) === "") selector.value = pedido ?? "";
 }
 
+// Preselecciona con ?importe=<euros> y ?periodicidad=mensual; los valores no válidos se ignoran.
+function preseleccionarDesdeLaUrl() {
+  const parametros = new URLSearchParams(location.search);
+  const importe = parametros.get("importe");
+  if (importe !== null && convertirImporteACentimos(importe).centimos) {
+    formulario.elements.importe.value = importe.replace(",", ".");
+    marcarBotonElegido();
+  }
+  const mensual = document.getElementById("periodicidad-mensual");
+  if (parametros.get("periodicidad") === "mensual" && mensual) mensual.checked = true;
+}
+
 function iniciar() {
   const { datos, error } = leerDatos();
   pintarCabeceraPublica(datos?.entidad);
@@ -130,6 +142,7 @@ function iniciar() {
   if (!datos.entidad || camposQueFaltan(datos.entidad).length > 0) return mostrar("no-disponible", true);
   pintarDatosDeLaEntidad(datos.entidad);
   pintarSelectorDeProyectos(datos.proyectos ?? []);
+  preseleccionarDesdeLaUrl();
   mostrar("datos-entidad", true);
   mostrar("formulario-donar", true);
   botonesImporte.forEach((boton) => boton.addEventListener("click", () => elegirImporte(boton)));

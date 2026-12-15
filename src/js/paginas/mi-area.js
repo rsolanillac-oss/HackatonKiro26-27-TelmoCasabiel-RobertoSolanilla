@@ -1,5 +1,5 @@
 // Mi área del donante: entra con NIF y contraseña y ve sus donaciones, certificados y derechos sobre sus datos.
-import { leerDatos, guardarDatos } from "../almacen.js";
+import { donanteActivo, leerDatos, guardarDatos } from "../almacen.js";
 import { comprobarCredencial, darDeBajaSocio, esSocio } from "../cuenta.js";
 import { fechaDeHoy, formatearEuros, formatearFecha, formatearPeriodicidad } from "../formato.js";
 import { MENSAJE_SUPRESION, exportarDatosDelDonante, suprimirDatosDelDonante } from "../privacidad-datos.js";
@@ -79,8 +79,8 @@ function pintarArea(datos, donante) {
 function leerSesion() {
   const id = Number(sessionStorage.getItem(CLAVE_SESION));
   const { datos } = leerDatos();
-  const donante = datos?.donantes.find((d) => d.id === id);
-  return donante && !donante.suprimido ? { datos, donante } : null;
+  const donante = donanteActivo(datos, id);
+  return donante ? { datos, donante } : null;
 }
 
 function mostrarArea() {
@@ -105,7 +105,7 @@ async function entrar(evento) {
   const donante = datos?.donantes.find((d) => d.nif === nif);
   const valida = await comprobarCredencial(formulario.elements.contrasena.value, donante?.credencial);
   formulario.elements.contrasena.value = "";
-  if (!valida) return mostrarErrorDeAcceso();
+  if (!valida || !donanteActivo(leerDatos().datos, donante.id)) return mostrarErrorDeAcceso();
   sessionStorage.setItem(CLAVE_SESION, String(donante.id));
   document.getElementById("error-acceso").hidden = true;
   mostrarArea();
@@ -125,8 +125,9 @@ function descargarMisDatos() {
 }
 
 async function suprimirMisDatos() {
-  const sesion = leerSesion();
-  if (!sesion || !(await confirmar(MENSAJE_SUPRESION))) return;
+  if (!leerSesion() || !(await confirmar(MENSAJE_SUPRESION))) return;
+  const sesion = leerSesion(); // el diálogo pudo tardar: se vuelven a leer los datos y la sesión
+  if (!sesion) return cerrarSesion("Tu sesión ya no es válida.");
   suprimirDatosDelDonante(sesion.datos, sesion.donante.id);
   const { error } = guardarDatos(sesion.datos);
   if (error) return anunciar(error);
@@ -134,8 +135,9 @@ async function suprimirMisDatos() {
 }
 
 async function darmeDeBaja() {
-  const sesion = leerSesion();
-  if (!sesion || !(await confirmar("¿Seguro que quieres darte de baja como socio? Tus donaciones y certificados se conservan."))) return;
+  if (!leerSesion() || !(await confirmar("¿Seguro que quieres darte de baja como socio? Tus donaciones y certificados se conservan."))) return;
+  const sesion = leerSesion(); // datos y sesión actuales, no los de antes del diálogo
+  if (!sesion) return cerrarSesion("Tu sesión ya no es válida.");
   darDeBajaSocio(sesion.datos, sesion.donante.id, fechaDeHoy());
   const { error } = guardarDatos(sesion.datos);
   if (error) return anunciar(error);

@@ -22,78 +22,70 @@
       <nav aria-label="Principal">
         <ul>
           <li><a href="index.html" aria-current="page">Inicio</a></li>
+          <li><a href="#quienes">Quiénes somos</a></li>
           <li><a href="#proyectos">Proyectos</a></li>
-          <li><a href="#desgrava">Cómo desgrava</a></li>
+          <li><a href="#impacto">Impacto</a></li>
+          <li><a href="#transparencia">Transparencia</a></li>
           <li><a href="mi-area.html">Mi área</a></li>
         </ul>
       </nav>
-      <a class="boton boton-acento" href="donar.html">Dona</a>
+      <a class="boton boton-acento" href="donar.html">Donar ahora</a>
     </div>
   </header>
 
   <main id="contenido" class="portada" tabindex="-1">
     <div role="status"></div>
-    <section class="hero" aria-labelledby="titulo-principal">
+
+    <section class="hero-foto" aria-labelledby="titulo-principal">
+      <img class="hero-foto-imagen" src="img/hero-bambui.jpg" width="1920" height="933" fetchpriority="high"
+           alt="Colinas verdes y cultivos en los alrededores de Bambui, en la región del Noroeste de Camerún">
+      <div class="hero-foto-velo" aria-hidden="true"></div>
+      <div class="contenedor hero-foto-texto">
+        <p class="etiqueta-hero">COOPERACIÓN INTERNACIONAL · CAMERÚN</p>
+        <h1 id="titulo-principal">Construimos oportunidades que cambian vidas.</h1>
+        <p>Acompañamos a comunidades rurales de Camerún para que niños, jóvenes y mujeres tengan comida en la mesa, escuela, salud y un oficio con el que salir adelante.</p>
+        <div class="acciones">
+          <a class="boton boton-acento" href="donar.html">Quiero donar</a>
+          <a class="boton boton-claro" href="#proyectos">Conoce nuestros proyectos</a>
+        </div>
+      </div>
+      <p class="pie-foto pie-foto-hero">Imagen ilustrativa. Foto: Alain Kimbu, CC BY-SA 4.0, vía Wikimedia Commons (<a href="../docs/creditos-imagenes.md">créditos</a>)</p>
+    </section>
+
+    <section class="seccion" id="cifras" aria-labelledby="titulo-cifras">
       <div class="contenedor">
+        <h2 id="titulo-cifras">Lo que conseguimos juntos</h2>
+        <dl class="cifras">
+          <div class="cifra"><dt>Total recaudado</dt><dd id="cifra-total">0,00 €</dd></div>
+          <div class="cifra"><dt>Personas donantes</dt><dd id="cifra-donantes">0</dd></div>
+          <div class="cifra"><dt>Proyectos activos</dt><dd id="cifra-proyectos">0</dd></div>
+          <div class="cifra"><dt>Donaciones registradas</dt><dd id="cifra-donaciones">0</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="seccion suave" id="quienes" aria-labelledby="titulo-quienes">
+      <div class="contenedor dos-columnas">
+        <figure class="figura">
+          <img src="img/yaounde-lago.jpg" width="1600" height="472" loading="lazy"
+               alt="Vista del lago municipal de Yaundé, con la ciudad al fondo">
+          <figcaption class="pie-foto">Imagen ilustrativa. Foto: Kondah, CC BY-SA 4.0, vía Wikimedia Commons (<a href="../docs/creditos-imagenes.md">créditos</a>)</figcaption>
+        </figure>
         <div>
-          <h1 id="titulo-principal">Cada donación abre una oportunidad en Camerún</h1>
-          <p>Acompañamos a comunidades rurales para que niños, jóvenes y mujeres tengan comida en la mesa, escuela, salud y un oficio con el que salir adelante.</p>
-          <div class="acciones">
-            <a class="boton boton-acento" href="donar.html">Dona ahora</a>
-            <a class="boton boton-claro" href="#proyectos">Ver proyectos</a>
-          </div>
-        </div>
-        <div class="hero-ilustracion">
-          <svg viewBox="0 0 320 240" aria-hidden="true" focusable="false">
-            <circle cx="236" cy="70" r="34" fill="#F2A93B"/>
-            <path d="M0 170 Q70 110 150 160 T320 140 V240 H0Z" fill="#2E7D57"/>
-            <path d="M0 205 Q90 160 180 200 T320 185 V240 H0Z" fill="#0A3B24"/>
-            <path d="M110 205 V150" stroke="#FBF7F0" stroke-width="6" stroke-linecap="round" fill="none"/>
-            <path d="M110 160 C110 130 90 118 66 118 C66 146 84 160 110 160Z" fill="#FBF7F0"/>
-            <path d="M110 148 C110 124 128 112 152 112 C152 138 136 148 110 148Z" fill="#FBF7F0"/>
-            <rect x="206" y="152" width="56" height="40" fill="#FBF7F0"/>
-            <path d="M200 154 L234 126 L268 154Z" fill="#F2A93B"/>
-            <rect x="226" y="168" width="16" height="24" fill="#0F5132"/>
-          </svg>
+          <h2 id="titulo-quienes">Quiénes somos</h2>
+          <p id="mision-portada">Impulsamos oportunidades en comunidades rurales de Camerún a través de la alimentación, la educación, la salud, la igualdad y el emprendimiento.</p>
+          <h3>Nuestros valores</h3>
+          <ul class="lista-valores">
+            <li><strong>Cercanía:</strong> trabajamos con las comunidades, no para ellas.</li>
+            <li><strong>Transparencia:</strong> explicamos para qué sirve cada donación.</li>
+            <li><strong>Igualdad:</strong> mujeres y jóvenes con voz y oficio propios.</li>
+            <li><strong>Compromiso:</strong> proyectos a largo plazo, no gestos aislados.</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="seccion" id="ejes" aria-labelledby="titulo-ejes">
-      <div class="contenedor">
-        <h2 id="titulo-ejes">Cinco ejes para cambiar vidas</h2>
-        <p class="intro">Trabajamos en cinco frentes que se refuerzan entre sí.</p>
-        <ul class="rejilla">
-          <li class="tarjeta">
-            <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l-1.5 16h-9z"/><path d="M6.8 10h10.4"/></svg>
-            <h3>Alimentación</h3>
-            <p>Desayunos y comidas para que ningún niño empiece el día con hambre.</p>
-          </li>
-          <li class="tarjeta">
-            <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5c3-1 5.5-.8 8 1 2.5-1.8 5-2 8-1V19c-3-1-5.5-.8-8 1-2.5-1.8-5-2-8-1z"/><path d="M12 6.5V20"/></svg>
-            <h3>Educación</h3>
-            <p>Material escolar y becas para que estudiar sea posible.</p>
-          </li>
-          <li class="tarjeta">
-            <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
-            <h3>Salud</h3>
-            <p>Cuidados básicos y prevención cerca de cada comunidad.</p>
-          </li>
-          <li class="tarjeta">
-            <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9h14"/><path d="M5 15h14"/></svg>
-            <h3>Igualdad</h3>
-            <p>Mujeres con oficio, voz propia y autonomía.</p>
-          </li>
-          <li class="tarjeta">
-            <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21V11"/><path d="M12 13c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 11c0-3 2-5 6-5 0 3-2 5-6 5z"/></svg>
-            <h3>Emprendimiento</h3>
-            <p>Ideas pequeñas que se convierten en un medio de vida.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="seccion suave" id="proyectos" aria-labelledby="titulo-proyectos">
+    <section class="seccion" id="proyectos" aria-labelledby="titulo-proyectos">
       <div class="contenedor">
         <h2 id="titulo-proyectos">Proyectos que puedes apoyar</h2>
         <p class="intro">Elige a qué proyecto va tu donación y mira cuánto se ha conseguido.</p>
@@ -102,46 +94,134 @@
       </div>
     </section>
 
-    <section class="seccion" id="impacto-social" aria-labelledby="titulo-cifras">
+    <section class="seccion suave" id="impacto" aria-labelledby="titulo-impacto">
       <div class="contenedor">
-        <h2 id="titulo-cifras">Lo que conseguimos juntos</h2>
-        <dl class="cifras">
-          <div class="cifra"><dt>Total recaudado</dt><dd id="cifra-total">0,00 €</dd></div>
-          <div class="cifra"><dt>Donantes</dt><dd id="cifra-donantes">0</dd></div>
-          <div class="cifra"><dt>Donaciones</dt><dd id="cifra-donaciones">0</dd></div>
-        </dl>
-        <div id="impacto" hidden>
-          <p id="impacto-intro"></p>
-          <ul id="lista-impacto" class="lista-impacto"></ul>
-          <p class="aviso" id="impacto-aviso"></p>
+        <h2 id="titulo-impacto">Descubre lo que puede conseguir tu ayuda</h2>
+        <p class="intro">Elige un importe y mira qué podría significar. Estimaciones ilustrativas del prototipo.</p>
+        <form class="selector-impacto" id="selector-impacto" novalidate>
+          <fieldset>
+            <legend>Importe de tu aportación</legend>
+            <div class="opciones-importe">
+              <label class="opcion-importe"><input type="radio" name="importe-rapido" value="15"><span>15 €</span></label>
+              <label class="opcion-importe"><input type="radio" name="importe-rapido" value="30" checked><span>30 €</span></label>
+              <label class="opcion-importe"><input type="radio" name="importe-rapido" value="50"><span>50 €</span></label>
+              <label class="opcion-importe"><input type="radio" name="importe-rapido" value="100"><span>100 €</span></label>
+              <label class="opcion-importe"><input type="radio" name="importe-rapido" value="otro"><span>Otra cantidad</span></label>
+            </div>
+            <div class="campo" id="campo-otro" hidden>
+              <label for="importe-otro">Otra cantidad en euros</label>
+              <input id="importe-otro" type="text" inputmode="decimal" autocomplete="off" aria-describedby="error-otro">
+              <p class="error" id="error-otro" hidden></p>
+            </div>
+          </fieldset>
+        </form>
+        <div class="resultado-impacto" aria-live="polite" aria-atomic="true">
+          <p id="impacto-texto"></p>
+        </div>
+        <p><a class="boton boton-acento" id="enlace-donar-importe" href="donar.html">Donar</a></p>
+        <p class="aviso">Equivalencias ficticias para la demostración.</p>
+      </div>
+    </section>
+
+    <section class="seccion" id="transparencia" aria-labelledby="titulo-transparencia">
+      <div class="contenedor">
+        <h2 id="titulo-transparencia">Transparencia</h2>
+        <p class="intro">Queremos que sepas qué pasa con tu donación y con tus datos.</p>
+        <ul class="rejilla">
+          <li class="tarjeta">
+            <h3>Cómo se usan las donaciones</h3>
+            <p id="destino-donaciones">Las donaciones se destinan a financiar los proyectos de la entidad en comunidades rurales de Camerún, en cumplimiento de sus fines.</p>
+          </li>
+          <li class="tarjeta">
+            <h3>Certificado fiscal</h3>
+            <p>Somos una entidad acogida a la Ley 49/2002. Cada donación genera un certificado con los datos que exige su artículo 24.</p>
+          </li>
+          <li class="tarjeta">
+            <h3>Qué datos pedimos</h3>
+            <p>Solo los del certificado: nombre o razón social, NIF y domicilio fiscal. Nunca datos bancarios: el pago es simulado.</p>
+          </li>
+          <li class="tarjeta">
+            <h3>Cómo los protegemos</h3>
+            <p>Tus datos se guardan solo en este navegador. No hay cookies de terceros ni analítica.</p>
+          </li>
+          <li class="tarjeta">
+            <h3>Tu historial</h3>
+            <p>Consulta tus donaciones y certificados en <a href="mi-area.html">Mi área</a>.</p>
+          </li>
+        </ul>
+
+        <div class="bloque-desgrava" id="desgrava">
+          <h3>Tu donación desgrava</h3>
+          <p class="intro">Con el certificado puedes deducirte la donación en el IRPF.</p>
+          <ul class="rejilla">
+            <li class="tarjeta">
+              <p class="porcentaje">80 %</p>
+              <h4>De los primeros 250 €</h4>
+              <p>Lo que donas en el año hasta 250 euros se deduce al 80 %.</p>
+            </li>
+            <li class="tarjeta">
+              <p class="porcentaje">40 %</p>
+              <h4>Del resto</h4>
+              <p>Lo que supera los 250 euros se deduce al 40 %.</p>
+            </li>
+            <li class="tarjeta">
+              <p class="porcentaje">45 %</p>
+              <h4>Si donas cada año</h4>
+              <p>El resto sube al 45 % si los dos años anteriores donaste a la misma entidad, cada año igual o más que el anterior.</p>
+            </li>
+          </ul>
+          <p class="aviso">Cálculo orientativo. Consulta tu situación con una persona asesora.</p>
+          <p><a class="boton secundario" id="enlace-certificado" href="donar.html">Dona y recibe tu certificado</a></p>
         </div>
       </div>
     </section>
 
-    <section class="seccion suave" id="desgrava" aria-labelledby="titulo-desgrava">
-      <div class="contenedor">
-        <h2 id="titulo-desgrava">Tu donación desgrava</h2>
-        <p class="intro">Somos una entidad acogida a la Ley 49/2002. Al donar recibes un certificado con los datos que exige el artículo 24 para que te deduzcas la donación en el IRPF.</p>
-        <ul class="rejilla">
-          <li class="tarjeta">
-            <p class="porcentaje">80 %</p>
-            <h3>De los primeros 250 €</h3>
-            <p>Lo que donas en el año hasta 250 euros se deduce al 80 %.</p>
-          </li>
-          <li class="tarjeta">
-            <p class="porcentaje">40 %</p>
-            <h3>Del resto</h3>
-            <p>Lo que supera los 250 euros se deduce al 40 %.</p>
-          </li>
-          <li class="tarjeta">
-            <p class="porcentaje">45 %</p>
-            <h3>Si donas cada año</h3>
-            <p>El resto sube al 45 % si los dos años anteriores donaste a la misma entidad, cada año igual o más que el anterior.</p>
-          </li>
-        </ul>
-        <p class="aviso">Cálculo orientativo. Consulta tu situación con una persona asesora.</p>
-        <p><a class="boton secundario" id="enlace-certificado" href="donar.html">Dona y recibe tu certificado</a></p>
+    <section class="seccion suave" id="preguntas" aria-labelledby="titulo-preguntas">
+      <div class="contenedor contenedor-estrecho">
+        <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
+        <details class="pregunta">
+          <summary>¿Cómo puedo donar?</summary>
+          <p>Entra en <a href="donar.html">la página de donación</a>, rellena tus datos, elige el importe y acepta el consentimiento. El pago es simulado.</p>
+        </details>
+        <details class="pregunta">
+          <summary>¿Puedo elegir a qué proyecto va mi donación?</summary>
+          <p>Sí. En cada proyecto de esta página hay un botón para apoyarlo, y en el formulario puedes elegir «Donde más se necesite» o un proyecto concreto.</p>
+        </details>
+        <details class="pregunta">
+          <summary>¿Cómo obtengo mi certificado?</summary>
+          <p>Al terminar la donación se muestra tu certificado. Puedes imprimirlo o guardarlo como PDF, y volver a verlo desde <a href="mi-area.html">Mi área</a>.</p>
+        </details>
+        <details class="pregunta">
+          <summary>¿Puedo aportar una cantidad cada mes?</summary>
+          <p>Sí. En el formulario elige «Quiero hacerme socio». Puedes darte de baja desde Mi área.</p>
+        </details>
+        <details class="pregunta">
+          <summary>¿Cómo consulto mis donaciones?</summary>
+          <p>En <a href="mi-area.html">Mi área</a>, con tu NIF y la contraseña que creaste al donar.</p>
+        </details>
+        <details class="pregunta">
+          <summary>¿Cómo se calcula la deducción?</summary>
+          <p>Depende de tus donaciones del año y de si donas de forma recurrente. Pruébalo en el <a href="simulador.html">simulador</a>. Es un cálculo orientativo.</p>
+        </details>
+        <details class="pregunta">
+          <summary>¿Cómo suprimo mis datos?</summary>
+          <p>Desde Mi área puedes descargar tus datos y suprimirlos. Se conservan bloqueados los certificados ya emitidos y los datos fiscales, que la ley obliga a guardar.</p>
+        </details>
       </div>
+    </section>
+
+    <section class="llamada-final" aria-labelledby="titulo-llamada">
+      <img class="hero-foto-imagen" src="img/belo-paisaje.jpg" width="1200" height="900" loading="lazy"
+           alt="Camino de tierra roja que se adentra hacia unas montañas en Belo, región del Noroeste de Camerún">
+      <div class="hero-foto-velo" aria-hidden="true"></div>
+      <div class="contenedor hero-foto-texto">
+        <h2 id="titulo-llamada">Cada aportación abre una nueva oportunidad.</h2>
+        <div class="acciones">
+          <a class="boton boton-acento" href="donar.html">Donar ahora</a>
+          <a class="boton boton-claro" href="donar.html?periodicidad=mensual">Hazte socio</a>
+        </div>
+      </div>
+      <p class="pie-foto pie-foto-hero">Imagen ilustrativa. Foto: Bdx, CC BY-SA 4.0, vía Wikimedia Commons (<a href="../docs/creditos-imagenes.md">créditos</a>)</p>
     </section>
   </main>
 
@@ -160,6 +240,7 @@
             <li><a href="#desgrava">Cómo desgrava</a></li>
             <li><a href="donar.html">Donar</a></li>
             <li><a href="mi-area.html">Mi área</a></li>
+            <li><a href="../docs/creditos-imagenes.md">Créditos fotográficos</a></li>
           </ul>
         </nav>
         <section aria-labelledby="pie-contacto">

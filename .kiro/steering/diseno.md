@@ -43,6 +43,22 @@ Todas las combinaciones de texto y fondo de esta tabla tienen contraste de al me
 - **Barra de progreso**: `role="progressbar"` con `aria-valuenow`, `aria-valuemin`, `aria-valuemax` y nombre, más el texto "X € de Y € (Z %)" a la vista.
 - **Ilustraciones e iconos**: SVG en línea, con `aria-hidden="true"` si son decorativos, y trazo en `currentColor` para que sigan el contraste.
 
+## Fotografía
+- Solo se usan fotografías con **licencia libre verificada** en la página del archivo de Wikimedia Commons (CC0, CC BY, CC BY-SA o dominio público). Se anota el autor, la licencia, la URL y la fecha de verificación.
+- Los créditos van en `docs/creditos-imagenes.md` y el pie de la portada enlaza a ellos.
+- Las imágenes son **locales**, en `src/img/`, optimizadas (máximo 300 KB). Nada de enlaces a imágenes externas.
+- Cada imagen lleva `alt` en español que describe lo que se ve; las decorativas, `alt=""`.
+- Para poner texto sobre una foto se usa un **degradado oscuro**, y el texto mantiene un contraste de 4,5:1 contra la zona más clara bajo él.
+- Las fotos de archivo son ilustrativas: **nunca se presentan como proyectos reales ni como personas beneficiarias de la ONG**, y se rotulan como "Imagen ilustrativa".
+- Se evitan las imágenes que exploten el sufrimiento de las personas y las fotos de menores identificables.
+
+## Tokens de diseño
+- **Espaciado**: múltiplos de 8 px (0,5 · 1 · 1,5 · 2 · 3 · 4 rem), ya definidos arriba.
+- **Radios**: 8 px en botones y campos, 12 px en tarjetas y 999 px en etiquetas.
+- **Sombras suaves**: `0 2px 8px rgba(27, 31, 36, 0.12)` en reposo y `0 6px 16px rgba(27, 31, 36, 0.16)` al pasar el ratón o enfocar. Con alto contraste se sustituyen por bordes.
+- **Transiciones**: de 150 a 300 ms con `ease-out`, solo en color, sombra y desplazamiento. Se desactivan con `prefers-reduced-motion`.
+- Estos valores se definen como variables en `:root` y los componentes los usan, sin repetir números sueltos.
+
 ## Responsive y movimiento
 - Primero móvil, desde 320 px, sin desplazamiento horizontal. Rejillas con `repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`.
 - `@media (prefers-reduced-motion: reduce)` desactiva transiciones y animaciones. Las animaciones, si las hay, son mínimas.

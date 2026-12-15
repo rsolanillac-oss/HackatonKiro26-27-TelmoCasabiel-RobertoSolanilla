@@ -38,6 +38,6 @@ test("Extra 2.3: un importe grande cuenta en céntimos sin errores de redondeo",
 
 test("Extra 2.3: la frase deja claro que cada equivalencia es una alternativa", () => {
   const [kit] = calcularEquivalencias(10000);
-  assert.equal(fraseEquivalencia(kit), "O bien, lo recaudado equivale a 6 veces un kit de material escolar (15 € cada uno).");
+  assert.equal(fraseEquivalencia(kit), "O bien, equivale a 6 veces un kit de material escolar (15 € cada uno).");
   assert.match(fraseEquivalencia({ ...kit, veces: 1 }), /equivale a 1 vez /);
 });
