@@ -3,6 +3,7 @@ import { leerDatos } from "../almacen.js";
 import { calcularDeduccion, donantesRecurrentes, esRecurrente, importeDelEjercicio } from "../deduccion.js";
 import { formatearEuros, fechaDeHoy } from "../formato.js";
 import { convertirImporteACentimos } from "../validacion.js";
+import { crearCsv, filasModelo182 } from "../modelo182.js";
 import { anunciar, marcarPaginaActual, mostrarErrores } from "./comun.js";
 
 const { datos, error } = leerDatos();
@@ -93,6 +94,24 @@ function alCalcular(evento) {
   pintarResultado(donante, Number(selectorEjercicio.value), lectura.base);
 }
 
+// El BOM al principio hace que Excel lea bien las tildes.
+function descargarCsv(texto, nombreFichero) {
+  const fichero = new Blob(["\uFEFF" + texto], { type: "text/csv;charset=utf-8" });
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(fichero);
+  enlace.download = nombreFichero;
+  enlace.click();
+  URL.revokeObjectURL(enlace.href);
+}
+
+function alExportar() {
+  const ejercicio = Number(selectorEjercicio.value);
+  const filas = filasModelo182(datos.donantes, datos.donaciones, ejercicio);
+  if (filas.length === 0) return anunciar(`No hay donaciones en ${ejercicio}: no se ha descargado nada.`);
+  descargarCsv(crearCsv(filas), `modelo182-${ejercicio}.csv`);
+  anunciar(`Descargado modelo182-${ejercicio}.csv con ${filas.length} donantes.`);
+}
+
 function alCambiarEjercicio() {
   document.getElementById("resultado").hidden = true;
   document.getElementById("res-limite").hidden = true;
@@ -109,6 +128,7 @@ function iniciar() {
   pintarRecurrentes(Number(selectorEjercicio.value));
   selectorEjercicio.addEventListener("change", alCambiarEjercicio);
   formulario.addEventListener("submit", alCalcular);
+  document.getElementById("exportar-182").addEventListener("click", alExportar);
 }
 
 iniciar();

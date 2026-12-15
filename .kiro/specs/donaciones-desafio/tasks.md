@@ -14,8 +14,8 @@ Orden: spec, simulador, exportación del modelo 182. Cada tarea es un commit, co
   - [x] 2.3 `simulador.html`: aviso, lista de recurrentes, formulario con base liquidable opcional, resultado en `role="status"` y enlace en la navegación de la zona de la ONG
     - _Requisitos: 1.2, 1.3, 1.5, 1.6, 1.7_
 
-- [ ] 3. Exportación para el modelo 182
-  - [ ] 3.1 `modelo182.js`: `filasModelo182` y `crearCsv`, con tests en `tests/modelo182.test.js`
+- [x] 3. Exportación para el modelo 182
+  - [x] 3.1 `modelo182.js`: `filasModelo182` y `crearCsv`, con tests en `tests/modelo182.test.js`
     - _Requisitos: 2.2, 2.3, 2.6_
-  - [ ] 3.2 Botón "Exportar datos para el modelo 182 (CSV)" en `simulador.html`, con el aviso de fichero de apoyo y el mensaje si no hay donaciones
+  - [x] 3.2 Botón "Exportar datos para el modelo 182 (CSV)" en `simulador.html`, con el aviso de fichero de apoyo y el mensaje si no hay donaciones
     - _Requisitos: 2.1, 2.4, 2.5_
