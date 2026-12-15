@@ -20,7 +20,7 @@ function iniciar() {
   const boton = crearBoton();
   const parrafo = document.createElement("p");
   parrafo.append(boton);
-  cabecera.append(parrafo);
+  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
   aplicar(boton, leerContraste());
   boton.addEventListener("click", () => {
     const activo = boton.getAttribute("aria-pressed") !== "true";

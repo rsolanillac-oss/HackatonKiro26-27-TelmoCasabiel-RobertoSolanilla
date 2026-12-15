@@ -1,11 +1,11 @@
 // Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
 
 export const EJES = [
-  { id: "alimentacion", nombre: "Alimentación", frase: "Que ningún niño empiece el día sin desayunar." },
-  { id: "educacion", nombre: "Educación", frase: "Escuela, material y becas para que estudiar sea posible." },
-  { id: "salud", nombre: "Salud", frase: "Cuidados básicos cerca de cada comunidad." },
-  { id: "igualdad", nombre: "Igualdad", frase: "Mujeres con oficio, voz y autonomía." },
-  { id: "emprendimiento", nombre: "Emprendimiento", frase: "Ideas pequeñas que se convierten en medios de vida." },
+  { id: "alimentacion", nombre: "Alimentación" },
+  { id: "educacion", nombre: "Educación" },
+  { id: "salud", nombre: "Salud" },
+  { id: "igualdad", nombre: "Igualdad" },
+  { id: "emprendimiento", nombre: "Emprendimiento" },
 ];
 
 export function nombreDelEje(ejeId) {

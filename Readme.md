@@ -10,7 +10,7 @@ Los módulos ES no funcionan abriendo el fichero con `file://`, así que hay que
 python -m http.server 8000
 ```
 
-Después se abre <http://localhost:8000/src/>. En la página de inicio, el botón **Cargar datos de demostración** rellena la ficha de la entidad, los donantes y las donaciones ficticias.
+Después se abre <http://localhost:8000/src/>, que es la portada pública. La zona de la ONG está en <http://localhost:8000/src/gestion.html>: allí el botón **Cargar datos de demostración** rellena la ficha de la entidad, los donantes, los proyectos y las donaciones ficticias.
 
 No hay nada que instalar: sin frameworks, sin dependencias y sin servicios externos.
 

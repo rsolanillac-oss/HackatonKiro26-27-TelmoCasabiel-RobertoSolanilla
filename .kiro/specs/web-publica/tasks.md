@@ -12,9 +12,9 @@ Cada tarea es un commit, con `node --test tests/` en verde.
   - [x] 3.2 `proyectos.js` con tests
   - [x] 3.3 Selector "Destino de tu donación" en `donar.html`
     - _Requisitos: 2.1, 2.3, 3_
-- [ ] 4. Portada pública
-  - [ ] 4.1 `index.html` y `portada.js`, con los estilos del sistema de diseño
-  - [ ] 4.2 `mi-area.html` como marcador
+- [x] 4. Portada pública
+  - [x] 4.1 `index.html` y `portada.js`, con los estilos del sistema de diseño
+  - [x] 4.2 `mi-area.html` como marcador
     - _Requisitos: 1, 2, 5.1_
 - [ ] 5. Mi área (más adelante)
   - [ ] 5.1 Identificación por NIF y nombre, histórico, certificados y derechos sobre los datos
