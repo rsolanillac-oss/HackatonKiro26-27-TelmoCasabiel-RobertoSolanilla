@@ -429,7 +429,7 @@ main.portada { max-width: none; padding: 0; }
     min-height: 44px; padding: 0 1rem; border: 2px solid var(--principal); border-radius: 8px;
     color: var(--principal); background: var(--fondo); font-weight: 700; cursor: pointer;
   }
-  .cabecera-publica .contenedor > nav { display: none; }
+  .menu-js .cabecera-publica .contenedor > nav:not(.abierto) { display: none; }
   .cabecera-publica .contenedor > nav.abierto { display: block; order: 3; flex: 1 1 100%; flex-basis: 100%; }
   .cabecera-publica nav.abierto ul { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; }
   .cabecera-publica nav.abierto a { display: flex; align-items: center; min-height: 44px; white-space: normal; }

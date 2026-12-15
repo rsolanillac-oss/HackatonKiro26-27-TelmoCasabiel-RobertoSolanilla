@@ -41,12 +41,22 @@ export function guardarDatos(datos) {
   }
 }
 
+function cerrarSesion() {
+  try {
+    if (typeof sessionStorage !== "undefined") sessionStorage.removeItem("donaciones.sesion");
+  } catch {
+    // Sin sessionStorage no hay sesión que cerrar.
+  }
+}
+
 export function reemplazarDatos(datos) {
+  cerrarSesion();
   return guardarDatos(datos);
 }
 
 export function borrarTodo() {
-  guardarDatos(datosVacios()); // con la clave presente, la portada no vuelve a cargar la demo sola
+  cerrarSesion();
+  return guardarDatos(datosVacios()); // con la clave presente, la portada no vuelve a cargar la demo sola
 }
 
 // Preferencia de alto contraste. Va con su propia clave porque no es un dato de donaciones:

@@ -19,7 +19,8 @@ async function cargarDemo() {
 
 async function borrarDatos() {
   if (!(await confirmar("Se borrarán todos los datos guardados en este navegador. ¿Seguro?"))) return;
-  borrarTodo();
+  const { error } = borrarTodo();
+  if (error) return anunciar(error);
   anunciar("Todos los datos se han borrado.");
 }
 

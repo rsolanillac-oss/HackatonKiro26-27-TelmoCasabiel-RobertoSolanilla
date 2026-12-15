@@ -236,20 +236,44 @@ function primerError(errores) {
 // Comprueba un fichero entero (demo o importado). Devuelve un texto de error o "" si todo es correcto.
 // Reutiliza los validadores de la ficha, los donantes y las donaciones; un solo dato erróneo rechaza el fichero.
 export function validarDatosImportados(datos, hoy) {
-  if (!datos || !datos.entidad || !Array.isArray(datos.donantes) || !Array.isArray(datos.donaciones)) {
+  if (!datos || !Array.isArray(datos.donantes) || !Array.isArray(datos.donaciones)) {
     return "El fichero no tiene el formato esperado.";
   }
-  const errorEntidad = primerError(validarEntidad(datos.entidad));
-  if (errorEntidad) return `Entidad: ${errorEntidad}`;
+  if (datos.version !== 1) return "Versión de copia no compatible.";
+  const esObjeto = (x) => x !== null && typeof x === "object";
+  if (!datos.donantes.every(esObjeto) || !datos.donaciones.every(esObjeto)) {
+    return "El fichero no tiene el formato esperado.";
+  }
+  const idsDonantes = datos.donantes.map((d) => d.id);
+  const idsDonaciones = datos.donaciones.map((d) => d.id);
+  if (new Set(idsDonantes).size !== idsDonantes.length || new Set(idsDonaciones).size !== idsDonaciones.length) {
+    return "Hay identificadores repetidos.";
+  }
+  const idsProyectos = (Array.isArray(datos.proyectos) ? datos.proyectos : []).map((p) => p?.id);
+  const numericos = [...idsDonantes, ...idsDonaciones, ...idsProyectos].filter((id) => typeof id === "number");
+  if (!Number.isInteger(datos.siguienteId) || datos.siguienteId <= Math.max(0, ...numericos)) {
+    return "El siguiente identificador no es válido.";
+  }
+  if (datos.entidad !== null && datos.entidad !== undefined) {
+    const errorEntidad = primerError(validarEntidad(datos.entidad));
+    if (errorEntidad) return `Entidad: ${errorEntidad}`;
+  }
   const errorProyectos = validarListaProyectos(datos.proyectos);
   if (errorProyectos) return errorProyectos;
   for (const donante of datos.donantes) {
+    // Un donante suprimido está anonimizado: solo se exige su id.
+    if (donante.suprimido === true) {
+      if (donante.id === undefined || donante.id === null) return "Donante suprimido sin identificador.";
+      continue;
+    }
     const errorDonante = primerError(validarDonante(donante, datos.donantes, donante.id));
     if (errorDonante) return `Donante ${donante.nombre ?? ""}: ${errorDonante}`;
   }
+  // Las donaciones de donantes suprimidos se conservan por obligación fiscal: se validan con un donante no suprimido.
+  const donantesParaDonaciones = datos.donantes.map((d) => ({ ...d, suprimido: false }));
   for (const donacion of datos.donaciones) {
     const formulario = { ...donacion, importe: String((donacion.importeCentimos ?? 0) / 100) };
-    const errorDonacion = primerError(validarDonacion(formulario, datos.donantes, hoy).errores);
+    const errorDonacion = primerError(validarDonacion(formulario, donantesParaDonaciones, hoy).errores);
     if (errorDonacion) return `Donación ${donacion.id}: ${errorDonacion}`;
     const errorProyecto = validarProyecto(donacion.proyectoId, datos.proyectos ?? []);
     if (errorProyecto) return `Donación ${donacion.id}: ${errorProyecto}`;

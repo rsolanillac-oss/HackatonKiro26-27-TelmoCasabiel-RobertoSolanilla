@@ -45,12 +45,22 @@ function guardarDatos(datos) {
   }
 }
 
+function cerrarSesion() {
+  try {
+    if (typeof sessionStorage !== "undefined") sessionStorage.removeItem("donaciones.sesion");
+  } catch {
+    // Sin sessionStorage no hay sesión que cerrar.
+  }
+}
+
 function reemplazarDatos(datos) {
+  cerrarSesion();
   return guardarDatos(datos);
 }
 
 function borrarTodo() {
-  guardarDatos(datosVacios()); // con la clave presente, la portada no vuelve a cargar la demo sola
+  cerrarSesion();
+  return guardarDatos(datosVacios()); // con la clave presente, la portada no vuelve a cargar la demo sola
 }
 
 // Preferencia de alto contraste. Va con su propia clave porque no es un dato de donaciones:
@@ -392,6 +402,7 @@ function iniciarMenu() {
   boton.setAttribute("aria-controls", lista.id);
   boton.textContent = "Menú";
   nav.parentNode.insertBefore(boton, nav);
+  document.documentElement.classList.add("menu-js");
 
   function poner(abierto) {
     boton.setAttribute("aria-expanded", String(abierto));

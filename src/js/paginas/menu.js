@@ -13,6 +13,7 @@ function iniciarMenu() {
   boton.setAttribute("aria-controls", lista.id);
   boton.textContent = "Menú";
   nav.parentNode.insertBefore(boton, nav);
+  document.documentElement.classList.add("menu-js");
 
   function poner(abierto) {
     boton.setAttribute("aria-expanded", String(abierto));

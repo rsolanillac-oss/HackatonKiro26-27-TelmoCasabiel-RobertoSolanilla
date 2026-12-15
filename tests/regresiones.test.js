@@ -108,3 +108,53 @@ test("restaurar copia: el validador rechaza un JSON inválido y acepta la demo",
   assert.notEqual(validarDatosImportados({ foo: 1 }, "2026-12-15"), "");
   assert.equal(validarDatosImportados(demo, "2026-12-15"), "");
 });
+
+
+// --- Validación de copias importadas ---
+import { readFileSync } from "node:fs";
+import { validarDatosImportados } from "../src/js/validacion.js";
+
+const HOY = "2026-12-15";
+const demo = () => JSON.parse(readFileSync(new URL("../data/demo.json", import.meta.url), "utf8"));
+
+test("importar: demo.json es válido", () => {
+  assert.equal(validarDatosImportados(demo(), HOY), "");
+});
+
+test("importar: versión 999 rechazada", () => {
+  const d = demo();
+  d.version = 999;
+  assert.match(validarDatosImportados(d, HOY), /Versión de copia no compatible/);
+});
+
+test("importar: donante null da error sin excepción", () => {
+  const d = demo();
+  d.donantes[0] = null;
+  assert.notEqual(validarDatosImportados(d, HOY), "");
+});
+
+test("importar: id de donación duplicado rechazado", () => {
+  const d = demo();
+  d.donaciones[1].id = d.donaciones[0].id;
+  assert.equal(validarDatosImportados(d, HOY), "Hay identificadores repetidos.");
+});
+
+test("importar: siguienteId ya usado rechazado", () => {
+  const d = demo();
+  d.siguienteId = d.donaciones[0].id;
+  assert.notEqual(validarDatosImportados(d, HOY), "");
+});
+
+test("importar: donante suprimido con sus donaciones aceptado", () => {
+  const d = demo();
+  const id = d.donaciones[0].donanteId;
+  const i = d.donantes.findIndex((x) => x.id === id);
+  d.donantes[i] = { id, suprimido: true };
+  assert.equal(validarDatosImportados(d, HOY), "");
+});
+
+test("importar: entidad null aceptada", () => {
+  const d = demo();
+  d.entidad = null;
+  assert.equal(validarDatosImportados(d, HOY), "");
+});
