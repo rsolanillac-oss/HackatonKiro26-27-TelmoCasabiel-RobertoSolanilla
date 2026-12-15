@@ -132,6 +132,9 @@ export function pintarImpacto(introduccion, importeCentimos) {
 
 // En la zona pública, sustituye "Gestor de donaciones" por el logo y la denominación.
 export function pintarCabeceraPublica(entidad) {
+  if (entidad?.denominacion) {
+    document.querySelectorAll(".nombre-entidad").forEach((sitio) => { sitio.textContent = entidad.denominacion; });
+  }
   const marca = document.getElementById("marca");
   if (!marca || !entidad || !entidad.denominacion) return;
   marca.textContent = "";

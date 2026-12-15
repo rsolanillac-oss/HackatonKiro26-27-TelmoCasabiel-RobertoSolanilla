@@ -8,14 +8,27 @@
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido principal</a>
-  <header>
-    <p class="marca" id="marca">Gestor de donaciones</p>
-    <nav aria-label="Principal">
-      <ul>
-        <li><a href="donar.html" aria-current="page">Donar</a></li>
-        <li><a href="gestion.html">Acceso de la ONG</a></li>
-      </ul>
-    </nav>
+  <header class="cabecera-publica">
+    <div class="contenedor">
+      <a class="logo-enlace" href="index.html">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle class="logo-fondo" cx="24" cy="24" r="22"/>
+          <path class="logo-hoja" d="M24 37V23" stroke-width="3" stroke-linecap="round"/>
+          <path class="logo-hoja" d="M24 26c0-6-4-9-10-9 0 6 4 9 10 9z"/>
+          <path class="logo-hoja" d="M24 30c0-5 3-8 9-8 0 5-3 8-9 8z"/>
+        </svg>
+        <span class="nombre-entidad">Singa Camerun</span>
+      </a>
+      <nav aria-label="Principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="index.html#proyectos">Proyectos</a></li>
+          <li><a href="index.html#desgrava">Cómo desgrava</a></li>
+          <li><a href="mi-area.html">Mi área</a></li>
+        </ul>
+      </nav>
+      <a class="boton boton-acento" href="donar.html" aria-current="page">Dona</a>
+    </div>
   </header>
   <main id="contenido" tabindex="-1">
     <h1 id="titulo">Donar</h1>
@@ -135,12 +148,40 @@
       <p><button type="submit">Donar</button></p>
     </form>
   </main>
-  <footer>
-    <ul class="pie-enlaces">
-      <li><a href="aviso-legal.html">Aviso legal</a></li>
-      <li><a href="privacidad.html">Política de privacidad</a></li>
-    </ul>
-    <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+  <footer class="pie-publico">
+    <div class="contenedor">
+      <div class="pie-columnas">
+        <section aria-labelledby="pie-ong">
+          <h2 id="pie-ong" class="nombre-entidad">Singa Camerun</h2>
+          <p>Oportunidades para comunidades rurales de Camerún a través de la alimentación, la educación, la salud, la igualdad y el emprendimiento.</p>
+        </section>
+        <nav aria-label="Enlaces del pie">
+          <h2>Enlaces</h2>
+          <ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="index.html#proyectos">Proyectos</a></li>
+            <li><a href="index.html#desgrava">Cómo desgrava</a></li>
+            <li><a href="donar.html">Donar</a></li>
+            <li><a href="mi-area.html">Mi área</a></li>
+          </ul>
+        </nav>
+        <section aria-labelledby="pie-contacto">
+          <h2 id="pie-contacto">Contacto</h2>
+          <p><a href="mailto:contacto@singa-demo.example">contacto@singa-demo.example</a></p>
+          <p><a href="tel:+34910000000">910000000</a></p>
+          <p>Datos de contacto ficticios.</p>
+        </section>
+        <nav aria-label="Información legal">
+          <h2>Legal</h2>
+          <ul>
+            <li><a href="aviso-legal.html">Aviso legal</a></li>
+            <li><a href="privacidad.html">Política de privacidad</a></li>
+            <li><a href="gestion.html">Acceso de la ONG</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+    </div>
   </footer>
   <script type="module" src="js/paginas/donar.js"></script>
 </body>

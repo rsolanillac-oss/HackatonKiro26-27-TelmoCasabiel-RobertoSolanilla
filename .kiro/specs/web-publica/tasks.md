@@ -19,4 +19,4 @@ Cada tarea es un commit, con `node --test tests/` en verde.
 - [x] 5. Mi área
   - [x] 5.1 Cuenta con contraseña cifrada (PBKDF2, `cuenta.js`), acceso por NIF y contraseña, histórico, certificados, baja de socio y derechos sobre los datos
     - _Requisitos: 5_
-- [ ] 6. Llevar la cabecera y el pie nuevos a `donar`, `certificado`, `aviso-legal` y `privacidad` (más adelante)
+- [x] 6. Llevar la cabecera y el pie nuevos a `donar`, `certificado`, `aviso-legal`, `privacidad` y `mi-area` (la hoja de impresión del certificado sigue ocultando `header` y `footer`)
