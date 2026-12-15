@@ -22,6 +22,7 @@ La parte pública pasa a ser la web principal de la ONG: una portada cuidada, pr
 3. El recaudado de un proyecto es la suma de las donaciones que lo eligieron. El porcentaje se limita a 100 en la barra.
 4. Cada tarjeta tiene un botón "Donar a este proyecto" que lleva a `donar.html?proyecto=<id>`.
 5. Sin proyectos guardados, la portada lo dice con un texto y no falla.
+6. Si al abrir `index.html`, `donar.html` o `mi-area.html` no existe la clave `donaciones.v1` en `localStorage`, se carga sola `data/demo.json` con la misma función y validación que el botón "Cargar datos de demostración" de `gestion.html`, y la zona `role="status"` anuncia "Se han cargado datos de demostración ficticios.". Nunca se sobrescriben datos existentes, ni siquiera dañados.
 
 ### 3. Elegir proyecto al donar
 **Historia:** como persona donante, quiero decidir a qué proyecto va mi dinero.

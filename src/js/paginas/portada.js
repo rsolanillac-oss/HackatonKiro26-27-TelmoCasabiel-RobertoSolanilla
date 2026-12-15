@@ -5,6 +5,7 @@ import { nombreDelEje, progresoDeProyectos } from "../proyectos.js";
 import { calcularResumen } from "../resumen.js";
 import { normalizarTelefono } from "../validacion.js";
 import { pintarImpacto } from "./comun.js";
+import { cargarDemoSiNoHayDatos } from "./demo.js";
 
 function crear(etiqueta, clase, texto) {
   const elemento = document.createElement(etiqueta);
@@ -85,4 +86,5 @@ function iniciar() {
   if (datos.entidad?.denominacion && datos.entidad.correo && datos.entidad.telefono) pintarContacto(datos.entidad);
 }
 
+await cargarDemoSiNoHayDatos(); // antes de pintar, para que la portada ya vea los datos
 iniciar();

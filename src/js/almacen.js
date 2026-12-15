@@ -22,6 +22,15 @@ export function leerDatos() {
   }
 }
 
+// true si ya existe algo bajo la clave, aunque no se pueda leer.
+export function hayClaveGuardada() {
+  try {
+    return localStorage.getItem(CLAVE) !== null;
+  } catch {
+    return true; // sin acceso al almacenamiento no se intenta escribir
+  }
+}
+
 // Si el almacenamiento está lleno, setItem falla y lo anterior se queda como estaba.
 export function guardarDatos(datos) {
   try {

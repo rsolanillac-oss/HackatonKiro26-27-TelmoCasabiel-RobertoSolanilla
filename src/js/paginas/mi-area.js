@@ -6,6 +6,7 @@ import { MENSAJE_SUPRESION, exportarDatosDelDonante, suprimirDatosDelDonante } f
 import { historicoDelDonante } from "../resumen.js";
 import { normalizarNif } from "../validacion.js";
 import { anunciar, confirmar, descargarJson, pintarImpacto } from "./comun.js";
+import { cargarDemoSiNoHayDatos } from "./demo.js";
 
 const CLAVE_SESION = "donaciones.sesion"; // solo el id del donante, y solo mientras dura la pestaña
 const formulario = document.getElementById("formulario-acceso");
@@ -147,4 +148,5 @@ document.getElementById("cerrar-sesion").addEventListener("click", () => cerrarS
 document.getElementById("descargar-datos").addEventListener("click", descargarMisDatos);
 document.getElementById("suprimir-datos").addEventListener("click", suprimirMisDatos);
 document.getElementById("baja-socio").addEventListener("click", darmeDeBaja);
+await cargarDemoSiNoHayDatos(); // antes de pintar, para que la página ya vea los datos
 mostrarArea();

@@ -1,8 +1,8 @@
 // Página de inicio: cargar los datos de demostración y borrar todos los datos.
-import { leerDatos, reemplazarDatos, borrarTodo } from "../almacen.js";
-import { validarDatosImportados } from "../validacion.js";
+import { leerDatos, borrarTodo } from "../almacen.js";
 import { fechaDeHoy } from "../formato.js";
 import { anunciar, confirmar, descargarJson, marcarPaginaActual } from "./comun.js";
+import { cargarDemoDesdeFichero } from "./demo.js";
 
 function hayDatosGuardados() {
   const { datos, error } = leerDatos();
@@ -10,23 +10,10 @@ function hayDatosGuardados() {
   return Boolean(datos.entidad) || datos.donantes.length > 0 || datos.donaciones.length > 0;
 }
 
-async function descargarDemo() {
-  const respuesta = await fetch("../data/demo.json");
-  if (!respuesta.ok) throw new Error("No se encuentra el fichero de demostración.");
-  return respuesta.json();
-}
-
 async function cargarDemo() {
   if (hayDatosGuardados() && !(await confirmar("Ya hay datos guardados. ¿Quieres sustituirlos por los de demostración?"))) return;
-  try {
-    const demo = await descargarDemo();
-    const errorDeFormato = validarDatosImportados(demo, fechaDeHoy());
-    if (errorDeFormato) throw new Error(errorDeFormato);
-    const { error } = reemplazarDatos(demo);
-    anunciar(error ?? "Datos de demostración cargados.");
-  } catch (fallo) {
-    anunciar(`No se han podido cargar los datos de demostración. ${fallo.message}`);
-  }
+  const error = await cargarDemoDesdeFichero();
+  anunciar(error ?? "Datos de demostración cargados.");
 }
 
 async function borrarDatos() {

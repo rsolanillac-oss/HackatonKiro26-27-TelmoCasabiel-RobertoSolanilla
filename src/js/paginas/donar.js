@@ -6,6 +6,7 @@ import { fechaDeHoy } from "../formato.js";
 import { validarProyecto } from "../proyectos.js";
 import { convertirImporteACentimos, normalizarNif, normalizarTelefono, validarDonativoPublico } from "../validacion.js";
 import { anunciar, mostrarErrores, pintarCabeceraPublica } from "./comun.js";
+import { cargarDemoSiNoHayDatos } from "./demo.js";
 
 const VERSION_POLITICA = "1.0";
 const formulario = document.getElementById("formulario-donar");
@@ -140,4 +141,5 @@ function iniciar() {
   formulario.addEventListener("submit", donar);
 }
 
+await cargarDemoSiNoHayDatos(); // antes de pintar, para que la página ya vea los datos
 iniciar();
