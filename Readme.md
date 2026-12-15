@@ -21,6 +21,10 @@ No hay nada que instalar: sin frameworks, sin dependencias y sin servicios exter
 - **Desafío**: simulador de la deducción por donativos en el IRPF (`simulador.html`: 80 % de los primeros 250 euros, 40 % del resto y 45 % del exceso para donantes recurrentes, con límite del 10 % de la base liquidable), detección automática de donantes recurrentes y exportación en CSV de apoyo para el modelo 182. Es un cálculo orientativo y el CSV no es el formato oficial de la AEAT.
 - **Aragón**: el simulador pregunta si el donante reside en Aragón y suma la deducción autonómica (20 % de lo donado, con límite del 10 % de la cuota íntegra autonómica) solo si la entidad está registrada en Aragón con finalidad ecológica o de I+D. Singa Camerun no cumple, así que el simulador explica por qué no aplica y que sí aplica la estatal. Puede cambiar con los presupuestos de Aragón de 2027.
 - **Extras de accesibilidad**: lectura del certificado en voz alta (`speechSynthesis`, con botón de parar y oculta si el navegador no la admite) e interruptor de alto contraste con la preferencia guardada.
+- **Extras de la spec `donaciones-extras`**:
+  - **Certificados emitidos que no cambian**: la primera vez que se muestra un certificado (individual o anual) se guarda una copia con su fecha de emisión, y después se muestra siempre esa copia aunque cambien la ficha o el donante. El botón "Volver a emitir con los datos actuales" pide confirmación.
+  - **Impacto social**: en `panel.html` y en la pantalla tras donar, el dinero se traduce en equivalencias (un kit de material escolar, un mes de vaso de leche, material para cuatro estudiantes, parte de una beca agrícola) con el aviso "Equivalencias ficticias para la demostración".
+  - **Datos propios**: en `donantes.html`, "Descargar sus datos (JSON)" y "Suprimir sus datos" (se conservan bloqueados los certificados ya emitidos y los datos fiscales); en `index.html`, "Descargar copia de seguridad (JSON)".
 
 ## Recorrido en cuatro pasos
 
@@ -44,6 +48,7 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificados, r
   - `donaciones-nucleo`: el recorrido completo.
   - `donaciones-mejoras`: certificado anual, histórico y donaciones periódicas.
   - `donaciones-desafio`: simulador del IRPF con donantes recurrentes y exportación para el modelo 182.
+  - `donaciones-extras`: certificados emitidos que no cambian, impacto social y derechos sobre los datos personales.
 - **Skills** (`.kiro/skills/`), una carpeta por skill con su `SKILL.md`:
   - `generar-certificado-fiscal`: cómo emitir y revisar un certificado con los apartados a-f del artículo 24.3.
   - `auditar-accesibilidad`: lista WCAG 2.1 AA y responsive desde 320 px, y cómo comprobarla.
@@ -68,9 +73,14 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificados, r
 - [x] Extra: interruptor de alto contraste con `aria-pressed` y preferencia guardada
 - [x] Extra: lectura del certificado en voz alta con botón de parar (oculta si no hay soporte)
 - [x] Simulador: errores junto al campo y resultado anunciado en `role="status"`
-- [ ] Contraste medido con herramienta en todas las pantallas
-- [ ] Prueba con lector de pantalla (NVDA o Narrador)
-- [ ] Revisión completa al 200 % de zoom
+- [x] Contraste medido con un script de la fórmula WCAG en las 10 páginas, sin fallos (comprobado el 15/12/2026)
+- [ ] Prueba con lector de pantalla (Narrador)
+- [x] Revisión a 200 % de zoom: equivale a 320 px de ancho y se ha comprobado que no hay desplazamiento horizontal (comprobado el 15/12/2026)
+- [x] Un `<h1>` por página en las 10 páginas (comprobado el 15/12/2026)
+- [x] `<html lang="es">` en todas las páginas (comprobado el 15/12/2026)
+- [x] Todos los campos con `<label>` (comprobado el 15/12/2026)
+- [x] Todas las imágenes con `alt` (comprobado el 15/12/2026)
+- [x] Teclado: enlace "Saltar al contenido principal" y foco visible en todas las páginas (comprobado el 15/12/2026)
 
 ## Lista de comprobación de diseño responsive
 
@@ -79,7 +89,7 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificados, r
 - [x] Tablas como tarjetas apiladas por debajo de 600 px
 - [x] Hoja `@media print` para el certificado (A4, sin menús ni botones, también con alto contraste)
 - [x] `simulador.html` con tabla de recurrentes como tarjetas por debajo de 600 px
-- [ ] Revisado en 320 px, página por página, sin desplazamiento horizontal
+- [x] Sin desplazamiento horizontal a 320 px en todas las páginas (comprobado el 15/12/2026)
 
 ## Protección de datos
 

@@ -22,7 +22,7 @@ La ONG emite certificados válidos sin tocar una hoja de cálculo y ve de un vis
 2. **Donar** (`donar.html`), 15 s: importe rápido (por ejemplo, 35 €), datos, consentimiento y donar. Se enseña la opción "Quiero hacerme socio (cada mes)" y el aviso de pago simulado.
 3. **Certificado** (`certificado.html`), 15 s: aparece al instante con los datos del artículo 24. Se pulsa "Leer el certificado en voz alta" y después "Parar la lectura". Se muestra la vista previa A4 de "Imprimir o guardar como PDF".
 4. **Mejoras** (`donantes.html`), 15 s: "Ver histórico" de Lucía Marín y su **certificado anual** con todas las donaciones del año y la suma.
-5. **Panel** (`panel.html`), 10 s: total recaudado, donantes, donaciones y barras por mes.
+5. **Panel** (`panel.html`), 15 s: total recaudado, donantes, donaciones y barras por mes. Debajo, el **impacto social**: el dinero recaudado traducido en equivalencias (kits de material escolar, meses de vaso de leche, becas agrícolas), con el aviso "Equivalencias ficticias para la demostración". Tras donar, la persona ve lo mismo con su importe.
 6. **Desafío** (`simulador.html`), 20 s: la lista de donantes recurrentes se detecta sola. Se simula la deducción de Carmen Soler (recurrente, 225,50 € donados) y se explica el tramo del 45 % con los ejemplos de los tests: 500 € dan 300 € si no es recurrente y 312,50 € si lo es. Se pulsa "Exportar datos para el modelo 182 (CSV)" y se señala el aviso de que es un fichero de apoyo.
    El simulador también contempla Aragón: detecta que la deducción aragonesa (20 % para entidades registradas en Aragón con finalidad ecológica o de I+D) no aplica a Singa, y explica por qué y que sí aplica la estatal.
 
