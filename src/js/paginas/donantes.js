@@ -1,6 +1,7 @@
 // Zona de la ONG: alta, edición y listado de donantes.
 import { leerDatos, guardarDatos, siguienteId } from "../almacen.js";
-import { enmascararNif, fechaDeHoy } from "../formato.js";
+import { enmascararNif, fechaDeHoy, formatearEuros, formatearFecha, formatearFormaDePago } from "../formato.js";
+import { historicoDelDonante } from "../resumen.js";
 import { normalizarNif, validarDonante } from "../validacion.js";
 import { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } from "./comun.js";
 
@@ -54,17 +55,80 @@ function crearCelda(etiqueta, texto, esCabecera) {
   return celda;
 }
 
-function crearCeldaEditar(donante) {
-  const celda = document.createElement("td");
-  celda.dataset.label = "Acciones";
+function crearBotonDeFila(texto, etiquetaAria, alPulsar) {
   const boton = document.createElement("button");
   boton.type = "button";
   boton.className = "secundario";
-  boton.textContent = "Editar";
-  boton.setAttribute("aria-label", `Editar a ${donante.nombre}`);
-  boton.addEventListener("click", () => empezarEdicion(donante));
-  celda.append(boton);
+  boton.textContent = texto;
+  boton.setAttribute("aria-label", etiquetaAria);
+  boton.addEventListener("click", alPulsar);
+  return boton;
+}
+
+function crearCeldaAcciones(donante) {
+  const celda = document.createElement("td");
+  celda.dataset.label = "Acciones";
+  celda.append(
+    crearBotonDeFila("Editar", `Editar a ${donante.nombre}`, () => empezarEdicion(donante)),
+    crearBotonDeFila("Ver histórico", `Ver histórico de ${donante.nombre}`, () => mostrarHistorico(donante)),
+  );
   return celda;
+}
+
+function crearCeldaEnlace(etiqueta, texto, enlace, textoAria) {
+  const celda = document.createElement("td");
+  celda.dataset.label = etiqueta;
+  const vinculo = document.createElement("a");
+  vinculo.href = enlace;
+  vinculo.textContent = texto;
+  vinculo.setAttribute("aria-label", textoAria);
+  celda.append(vinculo);
+  return celda;
+}
+
+function pintarTotalesPorAnio(donante, porAnio) {
+  const cuerpo = document.querySelector("#tabla-anios tbody");
+  cuerpo.replaceChildren();
+  for (const fila of porAnio) {
+    const tr = document.createElement("tr");
+    tr.append(
+      crearCelda("Año", String(fila.anio), true),
+      crearCelda("Donaciones", String(fila.cantidad)),
+      crearCelda("Total", formatearEuros(fila.totalCentimos)),
+      crearCeldaEnlace("Certificado", "Certificado anual", `certificado.html?donante=${donante.id}&ejercicio=${fila.anio}`, `Certificado anual ${fila.anio} de ${donante.nombre}`),
+    );
+    cuerpo.append(tr);
+  }
+}
+
+function pintarDonacionesDelDonante(donante, donaciones) {
+  const cuerpo = document.querySelector("#tabla-historico tbody");
+  cuerpo.replaceChildren();
+  for (const donacion of donaciones) {
+    const tr = document.createElement("tr");
+    tr.append(
+      crearCelda("Fecha", formatearFecha(donacion.fecha), true),
+      crearCelda("Importe", formatearEuros(donacion.importeCentimos)),
+      crearCelda("Forma de pago", formatearFormaDePago(donacion.formaPago)),
+      crearCeldaEnlace("Certificado", "Ver certificado", `certificado.html?donacion=${donacion.id}`, `Ver certificado del ${formatearFecha(donacion.fecha)} de ${donante.nombre}`),
+    );
+    cuerpo.append(tr);
+  }
+}
+
+function mostrarHistorico(donante) {
+  const { datos } = leerDatos();
+  const historico = historicoDelDonante(datos?.donaciones ?? [], donante.id);
+  const vacio = historico.donaciones.length === 0;
+  document.getElementById("titulo-historico").textContent = `Histórico de ${donante.nombre}`;
+  document.getElementById("historico-vacio").hidden = !vacio;
+  document.getElementById("tabla-anios").hidden = vacio;
+  document.getElementById("tabla-historico").hidden = vacio;
+  pintarTotalesPorAnio(donante, historico.porAnio);
+  pintarDonacionesDelDonante(donante, historico.donaciones);
+  document.getElementById("historico").hidden = false;
+  document.getElementById("titulo-historico").focus();
+  anunciar(vacio ? `${donante.nombre} no tiene donaciones` : `Histórico de ${donante.nombre}: ${formatearEuros(historico.totalCentimos)} en ${historico.donaciones.length} donaciones`);
 }
 
 function pintarListado(donantes) {
@@ -78,7 +142,7 @@ function pintarListado(donantes) {
       crearCelda("Nombre o razón social", donante.nombre, true),
       crearCelda("NIF", enmascararNif(donante.nif)),
       crearCelda("Municipio", donante.municipio),
-      crearCeldaEditar(donante),
+      crearCeldaAcciones(donante),
     );
     cuerpo.append(fila);
   }

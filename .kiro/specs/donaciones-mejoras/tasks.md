@@ -12,10 +12,10 @@ Orden: certificado anual, histórico y donaciones periódicas. Cada tarea es un 
   - [x] 2.2 `certificado.html?donante=&ejercicio=`: pintar el certificado anual con la tabla de donaciones y el total, con los mismos bloqueos y el mismo diseño de impresión; mensaje si no hay donaciones
     - _Requisitos: 1.4, 1.5, 1.6_
 
-- [ ] 3. Histórico por donante
-  - [ ] 3.1 `resumen.js`: `historicoDelDonante`, con tests en `tests/historico.test.js`
+- [x] 3. Histórico por donante
+  - [x] 3.1 `resumen.js`: `historicoDelDonante`, con tests en `tests/historico.test.js`
     - _Requisitos: 2.1, 2.3_
-  - [ ] 3.2 `donantes.html`: botón "Ver histórico", tablas de donaciones y de totales por año con enlaces a los certificados, y anuncio en `role="status"`
+  - [x] 3.2 `donantes.html`: botón "Ver histórico", tablas de donaciones y de totales por año con enlaces a los certificados, y anuncio en `role="status"`
     - _Requisitos: 2.1, 2.2, 2.3, 2.4_
 
 - [ ] 4. Donaciones periódicas (hacerse socio)

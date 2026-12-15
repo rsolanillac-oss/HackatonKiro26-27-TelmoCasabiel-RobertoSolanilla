@@ -165,6 +165,8 @@ button[aria-pressed="true"]::before { content: "✓ "; }
 table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; font-weight: bold; padding: 0.5rem 0; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borde); }
+td button { margin: 0 0.5rem 0.5rem 0; }
+#historico { margin-top: 2rem; }
 
 @media (max-width: 599px) {
   thead { position: absolute; left: -9999px; }

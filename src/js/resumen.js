@@ -28,3 +28,22 @@ export function calcularResumen(datos) {
     porMes: anadirPorcentajes(agruparPorMes(donaciones)),
   };
 }
+
+// Donaciones de un donante (de la más reciente a la más antigua) y sus totales por año.
+export function historicoDelDonante(donaciones, donanteId) {
+  const suyas = donaciones
+    .filter((d) => d.donanteId === donanteId)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+  const anios = {};
+  for (const d of suyas) {
+    const anio = Number(d.fecha.slice(0, 4));
+    anios[anio] ??= { anio, cantidad: 0, totalCentimos: 0 };
+    anios[anio].cantidad += 1;
+    anios[anio].totalCentimos += d.importeCentimos;
+  }
+  return {
+    donaciones: suyas,
+    totalCentimos: suyas.reduce((suma, d) => suma + d.importeCentimos, 0),
+    porAnio: Object.values(anios).sort((a, b) => b.anio - a.anio),
+  };
+}
