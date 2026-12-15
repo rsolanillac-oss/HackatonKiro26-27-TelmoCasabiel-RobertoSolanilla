@@ -19,3 +19,13 @@ test("ningún HTML usa type=module ni carga módulos sueltos", () => {
     assert.doesNotMatch(html, /src\s*=\s*["']?js\/paginas\//i, `${nombre} carga js/paginas`);
   }
 });
+
+
+test("en cada bundle, cada 'const {...} = __mN' va después de definir __mN", () => {
+  for (const [ruta, codigo] of Object.entries(generarBundles())) {
+    for (const m of codigo.matchAll(/^const \{[^}]*\} = (__m\d+);/gm)) {
+      const definicion = codigo.indexOf(`const ${m[1]} = (() =>`);
+      assert.ok(definicion >= 0 && definicion < m.index, `${ruta}: ${m[1]} se usa antes de definirse`);
+    }
+  }
+});

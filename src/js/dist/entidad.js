@@ -1,100 +1,7 @@
 // Generado por scripts/empaquetar.mjs: no editar
 (async () => {
-// --- js/paginas/entidad.js ---
-// Ficha de la entidad: formulario, guardado y enlace a la página pública.
-const { leerDatos, guardarDatos } = __m1;
-const { validarEntidad, validarLogo } = __m2;
-const { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } = __m4;
-
-const CAMPOS_DE_TEXTO = ["denominacion", "nif", "domicilio", "lugarExpedicion", "firmanteNombre", "firmanteCargo", "mision", "destino", "correo", "telefono"];
-const formulario = document.getElementById("formulario-entidad");
-let logoActual = ""; // data: del logo elegido; vacío si no hay
-
-function pintarLogo() {
-  const vista = document.getElementById("vista-logo");
-  vista.src = logoActual;
-  vista.alt = formulario.elements.logoAlt.value.trim() || "Vista previa del logo";
-  document.getElementById("bloque-vista-logo").hidden = !logoActual;
-}
-
-function elegirLogo() {
-  const fichero = formulario.elements.logo.files[0];
-  if (!fichero) return;
-  const lector = new FileReader();
-  lector.onload = () => {
-    const error = validarLogo(lector.result, "x"); // el texto alternativo se pide al guardar
-    if (error) {
-      formulario.elements.logo.value = "";
-      return mostrarErrores(formulario, { logo: error });
-    }
-    mostrarErrores(formulario, {});
-    logoActual = lector.result;
-    pintarLogo();
-  };
-  lector.readAsDataURL(fichero);
-}
-
-function quitarLogo() {
-  logoActual = "";
-  formulario.elements.logo.value = "";
-  formulario.elements.logoAlt.value = "";
-  pintarLogo();
-  formulario.elements.logo.focus();
-  anunciar("Logo quitado. Guarda los datos para confirmar el cambio.");
-}
-
-function rellenarFormulario(entidad) {
-  for (const campo of CAMPOS_DE_TEXTO) formulario.elements[campo].value = entidad[campo] ?? "";
-  formulario.elements.acogidaLey49.checked = Boolean(entidad.acogidaLey49);
-  formulario.elements.aragonEcoId.checked = Boolean(entidad.aragonEcoId);
-  formulario.elements.logoAlt.value = entidad.logoAlt ?? "";
-  logoActual = entidad.logo ?? "";
-  pintarLogo();
-}
-
-function leerFormulario() {
-  const entidad = {};
-  for (const campo of CAMPOS_DE_TEXTO) entidad[campo] = formulario.elements[campo].value.trim();
-  entidad.acogidaLey49 = formulario.elements.acogidaLey49.checked;
-  entidad.aragonEcoId = formulario.elements.aragonEcoId.checked;
-  entidad.logo = logoActual;
-  entidad.logoAlt = logoActual ? formulario.elements.logoAlt.value.trim() : "";
-  return entidad;
-}
-
-function actualizarAvisos(entidad) {
-  document.getElementById("aviso-no-acogida").hidden = !entidad || entidad.acogidaLey49;
-  document.getElementById("enlace-publico").hidden = !entidad;
-}
-
-async function guardarFicha(evento) {
-  evento.preventDefault();
-  const entidad = leerFormulario();
-  const errores = validarEntidad(entidad);
-  mostrarErrores(formulario, errores);
-  if (Object.keys(errores).length > 0) return;
-  const datos = await datosParaGuardar();
-  if (!datos) return;
-  datos.entidad = { ...datos.entidad, ...entidad }; // conserva campos que este formulario no toca
-  const { error } = guardarDatos(datos);
-  if (error) return anunciar(error);
-  actualizarAvisos(datos.entidad);
-  anunciar("Datos de la entidad guardados");
-}
-
-marcarPaginaActual();
-const { datos, error } = leerDatos();
-if (error) anunciar(error);
-if (datos?.entidad) rellenarFormulario(datos.entidad);
-actualizarAvisos(datos?.entidad);
-formulario.addEventListener("submit", guardarFicha);
-formulario.elements.logo.addEventListener("change", elegirLogo);
-formulario.elements.logoAlt.addEventListener("input", pintarLogo);
-document.getElementById("quitar-logo").addEventListener("click", quitarLogo);
-
-
 // --- js/almacen.js ---
-const __m1 = (() => {
+const __m0 = (() => {
 // Único módulo que toca localStorage. Todos los datos van bajo una sola clave versionada.
 
 const CLAVE = "donaciones.v1";
@@ -176,10 +83,75 @@ function siguienteId(datos) {
 return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos, borrarTodo, leerContraste, guardarContraste, siguienteId };
 })();
 
+// --- js/proyectos.js ---
+const __m1 = (() => {
+// Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
+
+const EJES = [
+  { id: "alimentacion", nombre: "Alimentación" },
+  { id: "educacion", nombre: "Educación" },
+  { id: "salud", nombre: "Salud" },
+  { id: "igualdad", nombre: "Igualdad" },
+  { id: "emprendimiento", nombre: "Emprendimiento" },
+];
+
+function nombreDelEje(ejeId) {
+  return EJES.find((eje) => eje.id === ejeId)?.nombre ?? "";
+}
+
+function recaudadoDelProyecto(donaciones, proyectoId) {
+  return donaciones
+    .filter((d) => d.proyectoId === proyectoId)
+    .reduce((suma, d) => suma + d.importeCentimos, 0);
+}
+
+// La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
+function calcularProgreso(proyecto, donaciones) {
+  const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
+  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
+  return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
+}
+
+function progresoDeProyectos(datos) {
+  return (datos.proyectos ?? []).map((proyecto) => ({ ...proyecto, ...calcularProgreso(proyecto, datos.donaciones) }));
+}
+
+// Sin proyecto elegido ("" o sin dato) significa "Donde más se necesite".
+function validarProyecto(proyectoId, proyectos) {
+  if (proyectoId === undefined || proyectoId === null || proyectoId === "") return "";
+  return proyectos.some((p) => p.id === proyectoId) ? "" : "Elige un proyecto de la lista o «Donde más se necesite».";
+}
+
+function validarUnProyecto(proyecto, anteriores) {
+  if (!/^[a-z0-9-]+$/.test(String(proyecto.id ?? ""))) return "cada proyecto necesita un identificador con letras minúsculas, números y guiones.";
+  if (anteriores.includes(proyecto.id)) return `el identificador «${proyecto.id}» está repetido.`;
+  if (!String(proyecto.titulo ?? "").trim()) return `el proyecto «${proyecto.id}» necesita título.`;
+  if (!nombreDelEje(proyecto.eje)) return `el proyecto «${proyecto.id}» tiene un eje desconocido.`;
+  if (!String(proyecto.descripcion ?? "").trim()) return `el proyecto «${proyecto.id}» necesita descripción.`;
+  if (!Number.isInteger(proyecto.objetivoCentimos) || proyecto.objetivoCentimos <= 0) return `el objetivo de «${proyecto.id}» debe ser un importe positivo.`;
+  return "";
+}
+
+// Devuelve un texto de error o "" si la lista es correcta.
+function validarListaProyectos(proyectos) {
+  if (proyectos === undefined) return "";
+  if (!Array.isArray(proyectos)) return "Proyectos: la lista no tiene el formato esperado.";
+  const ids = [];
+  for (const proyecto of proyectos) {
+    const error = validarUnProyecto(proyecto, ids);
+    if (error) return `Proyectos: ${error}`;
+    ids.push(proyecto.id);
+  }
+  return "";
+}
+
+return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+})();
+
 // --- js/validacion.js ---
 const __m2 = (() => {
 // Validación (lógica pura). Cada función devuelve un texto de error o "" si todo va bien.
-const { validarListaProyectos, validarProyecto } = __m3;
+const { validarListaProyectos, validarProyecto } = __m1;
 
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 const LETRAS_JURIDICA = "ABCDEFGHJNPQRSUVW";
@@ -445,77 +417,136 @@ function validarPeriodicidad(valor) {
 return { normalizarNif, tipoDeNif, validarNif, convertirImporteACentimos, validarCodigoPostal, validarCorreo, normalizarTelefono, validarTelefono, validarLogo, validarEntidad, FORMAS_DE_PAGO_PUBLICAS, FORMAS_DE_PAGO_MANUALES, validarDonativoPublico, validarFecha, validarDonante, validarDonacion, validarDatosImportados, PERIODICIDADES, validarPeriodicidad };
 })();
 
-// --- js/proyectos.js ---
+// --- js/formato.js ---
 const __m3 = (() => {
-// Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
+// Formato para mostrar (lógica pura).
 
-const EJES = [
-  { id: "alimentacion", nombre: "Alimentación" },
-  { id: "educacion", nombre: "Educación" },
-  { id: "salud", nombre: "Salud" },
-  { id: "igualdad", nombre: "Igualdad" },
-  { id: "emprendimiento", nombre: "Emprendimiento" },
+const FORMAS_DE_PAGO = {
+  transferencia: "Transferencia",
+  domiciliacion: "Domiciliación bancaria",
+  tarjeta: "Tarjeta",
+  bizum: "Bizum",
+  efectivo: "Efectivo",
+};
+
+// useGrouping "always" para que 1234,56 salga como 1.234,56 €
+const formatoEuros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" });
+const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
+
+function formatearEuros(centimos) {
+  return formatoEuros.format(centimos / 100);
+}
+
+function formatearFecha(aaaaMmDd) {
+  const [anio, mes, dia] = aaaaMmDd.split("-");
+  return `${dia}/${mes}/${anio}`;
+}
+
+function formatearMes(aaaaMm) {
+  const [anio, mes] = aaaaMm.split("-").map(Number);
+  return formatoMes.format(new Date(Date.UTC(anio, mes - 1, 1)));
+}
+
+function formatearFormaDePago(clave) {
+  return FORMAS_DE_PAGO[clave] ?? clave;
+}
+
+// Solo para listados: deja visibles 4 cifras. En la ficha y el certificado va completo.
+function enmascararNif(nif) {
+  return `***${nif.slice(3, 7)}**`;
+}
+
+
+// Fecha de hoy en hora local, como AAAA-MM-DD.
+function fechaDeHoy() {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+}
+
+function formatearPeriodicidad(periodicidad) {
+  return periodicidad === "mensual" ? "Mensual (socio)" : "Una vez";
+}
+
+return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif, fechaDeHoy, formatearPeriodicidad };
+})();
+
+// --- js/impacto.js ---
+const __m4 = (() => {
+// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+
+const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+
+// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
+const EQUIVALENCIAS = [
+  { euros: 15, texto: "un kit de material escolar" },
+  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
+  { euros: 60, texto: "material educativo para cuatro estudiantes" },
+  { euros: 150, texto: "parte de una beca agrícola" },
 ];
 
-function nombreDelEje(ejeId) {
-  return EJES.find((eje) => eje.id === ejeId)?.nombre ?? "";
+// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
+function calcularEquivalencias(importeCentimos) {
+  return EQUIVALENCIAS
+    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
+    .filter((e) => e.veces >= 1);
 }
 
-function recaudadoDelProyecto(donaciones, proyectoId) {
-  return donaciones
-    .filter((d) => d.proyectoId === proyectoId)
-    .reduce((suma, d) => suma + d.importeCentimos, 0);
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
 }
 
-// La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
-function calcularProgreso(proyecto, donaciones) {
-  const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
-  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
-  return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
+return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
+})();
+
+// --- js/paginas/contraste.js ---
+const __m5 = (() => {
+// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
+const { guardarContraste, leerContraste } = __m0;
+
+function aplicar(boton, activo) {
+  document.documentElement.classList.toggle("alto-contraste", activo);
+  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
 }
 
-function progresoDeProyectos(datos) {
-  return (datos.proyectos ?? []).map((proyecto) => ({ ...proyecto, ...calcularProgreso(proyecto, datos.donaciones) }));
+function crearBoton() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "secundario";
+  boton.textContent = "Alto contraste";
+  return boton;
 }
 
-// Sin proyecto elegido ("" o sin dato) significa "Donde más se necesite".
-function validarProyecto(proyectoId, proyectos) {
-  if (proyectoId === undefined || proyectoId === null || proyectoId === "") return "";
-  return proyectos.some((p) => p.id === proyectoId) ? "" : "Elige un proyecto de la lista o «Donde más se necesite».";
+function iniciar() {
+  const cabecera = document.querySelector("header");
+  if (!cabecera) return;
+  const boton = crearBoton();
+  const parrafo = document.createElement("p");
+  parrafo.append(boton);
+  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
+  aplicar(boton, leerContraste());
+  boton.addEventListener("click", () => {
+    const activo = boton.getAttribute("aria-pressed") !== "true";
+    aplicar(boton, activo);
+    guardarContraste(activo);
+  });
 }
 
-function validarUnProyecto(proyecto, anteriores) {
-  if (!/^[a-z0-9-]+$/.test(String(proyecto.id ?? ""))) return "cada proyecto necesita un identificador con letras minúsculas, números y guiones.";
-  if (anteriores.includes(proyecto.id)) return `el identificador «${proyecto.id}» está repetido.`;
-  if (!String(proyecto.titulo ?? "").trim()) return `el proyecto «${proyecto.id}» necesita título.`;
-  if (!nombreDelEje(proyecto.eje)) return `el proyecto «${proyecto.id}» tiene un eje desconocido.`;
-  if (!String(proyecto.descripcion ?? "").trim()) return `el proyecto «${proyecto.id}» necesita descripción.`;
-  if (!Number.isInteger(proyecto.objetivoCentimos) || proyecto.objetivoCentimos <= 0) return `el objetivo de «${proyecto.id}» debe ser un importe positivo.`;
-  return "";
-}
+iniciar();
 
-// Devuelve un texto de error o "" si la lista es correcta.
-function validarListaProyectos(proyectos) {
-  if (proyectos === undefined) return "";
-  if (!Array.isArray(proyectos)) return "Proyectos: la lista no tiene el formato esperado.";
-  const ids = [];
-  for (const proyecto of proyectos) {
-    const error = validarUnProyecto(proyecto, ids);
-    if (error) return `Proyectos: ${error}`;
-    ids.push(proyecto.id);
-  }
-  return "";
-}
-
-return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+return {  };
 })();
 
 // --- js/paginas/comun.js ---
-const __m4 = (() => {
+const __m6 = (() => {
 // Funciones de página compartidas por varias pantallas.
-const { leerDatos, datosVacios } = __m1;
-const { formatearEuros } = __m5;
-const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m6;
+const { leerDatos, datosVacios } = __m0;
+const { formatearEuros } = __m3;
+const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m4;
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -664,127 +695,96 @@ function pintarCabeceraPublica(entidad) {
 return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarErrores, descargarJson, pintarImpacto, pintarCabeceraPublica };
 })();
 
-// --- js/formato.js ---
-const __m5 = (() => {
-// Formato para mostrar (lógica pura).
+// --- js/paginas/entidad.js ---
+// Ficha de la entidad: formulario, guardado y enlace a la página pública.
+const { leerDatos, guardarDatos } = __m0;
+const { validarEntidad, validarLogo } = __m2;
+const { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } = __m6;
 
-const FORMAS_DE_PAGO = {
-  transferencia: "Transferencia",
-  domiciliacion: "Domiciliación bancaria",
-  tarjeta: "Tarjeta",
-  bizum: "Bizum",
-  efectivo: "Efectivo",
-};
+const CAMPOS_DE_TEXTO = ["denominacion", "nif", "domicilio", "lugarExpedicion", "firmanteNombre", "firmanteCargo", "mision", "destino", "correo", "telefono"];
+const formulario = document.getElementById("formulario-entidad");
+let logoActual = ""; // data: del logo elegido; vacío si no hay
 
-// useGrouping "always" para que 1234,56 salga como 1.234,56 €
-const formatoEuros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" });
-const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
-
-function formatearEuros(centimos) {
-  return formatoEuros.format(centimos / 100);
+function pintarLogo() {
+  const vista = document.getElementById("vista-logo");
+  vista.src = logoActual;
+  vista.alt = formulario.elements.logoAlt.value.trim() || "Vista previa del logo";
+  document.getElementById("bloque-vista-logo").hidden = !logoActual;
 }
 
-function formatearFecha(aaaaMmDd) {
-  const [anio, mes, dia] = aaaaMmDd.split("-");
-  return `${dia}/${mes}/${anio}`;
+function elegirLogo() {
+  const fichero = formulario.elements.logo.files[0];
+  if (!fichero) return;
+  const lector = new FileReader();
+  lector.onload = () => {
+    const error = validarLogo(lector.result, "x"); // el texto alternativo se pide al guardar
+    if (error) {
+      formulario.elements.logo.value = "";
+      return mostrarErrores(formulario, { logo: error });
+    }
+    mostrarErrores(formulario, {});
+    logoActual = lector.result;
+    pintarLogo();
+  };
+  lector.readAsDataURL(fichero);
 }
 
-function formatearMes(aaaaMm) {
-  const [anio, mes] = aaaaMm.split("-").map(Number);
-  return formatoMes.format(new Date(Date.UTC(anio, mes - 1, 1)));
+function quitarLogo() {
+  logoActual = "";
+  formulario.elements.logo.value = "";
+  formulario.elements.logoAlt.value = "";
+  pintarLogo();
+  formulario.elements.logo.focus();
+  anunciar("Logo quitado. Guarda los datos para confirmar el cambio.");
 }
 
-function formatearFormaDePago(clave) {
-  return FORMAS_DE_PAGO[clave] ?? clave;
+function rellenarFormulario(entidad) {
+  for (const campo of CAMPOS_DE_TEXTO) formulario.elements[campo].value = entidad[campo] ?? "";
+  formulario.elements.acogidaLey49.checked = Boolean(entidad.acogidaLey49);
+  formulario.elements.aragonEcoId.checked = Boolean(entidad.aragonEcoId);
+  formulario.elements.logoAlt.value = entidad.logoAlt ?? "";
+  logoActual = entidad.logo ?? "";
+  pintarLogo();
 }
 
-// Solo para listados: deja visibles 4 cifras. En la ficha y el certificado va completo.
-function enmascararNif(nif) {
-  return `***${nif.slice(3, 7)}**`;
+function leerFormulario() {
+  const entidad = {};
+  for (const campo of CAMPOS_DE_TEXTO) entidad[campo] = formulario.elements[campo].value.trim();
+  entidad.acogidaLey49 = formulario.elements.acogidaLey49.checked;
+  entidad.aragonEcoId = formulario.elements.aragonEcoId.checked;
+  entidad.logo = logoActual;
+  entidad.logoAlt = logoActual ? formulario.elements.logoAlt.value.trim() : "";
+  return entidad;
 }
 
-
-// Fecha de hoy en hora local, como AAAA-MM-DD.
-function fechaDeHoy() {
-  const hoy = new Date();
-  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-  const dia = String(hoy.getDate()).padStart(2, "0");
-  return `${hoy.getFullYear()}-${mes}-${dia}`;
+function actualizarAvisos(entidad) {
+  document.getElementById("aviso-no-acogida").hidden = !entidad || entidad.acogidaLey49;
+  document.getElementById("enlace-publico").hidden = !entidad;
 }
 
-function formatearPeriodicidad(periodicidad) {
-  return periodicidad === "mensual" ? "Mensual (socio)" : "Una vez";
+async function guardarFicha(evento) {
+  evento.preventDefault();
+  const entidad = leerFormulario();
+  const errores = validarEntidad(entidad);
+  mostrarErrores(formulario, errores);
+  if (Object.keys(errores).length > 0) return;
+  const datos = await datosParaGuardar();
+  if (!datos) return;
+  datos.entidad = { ...datos.entidad, ...entidad }; // conserva campos que este formulario no toca
+  const { error } = guardarDatos(datos);
+  if (error) return anunciar(error);
+  actualizarAvisos(datos.entidad);
+  anunciar("Datos de la entidad guardados");
 }
 
-return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif, fechaDeHoy, formatearPeriodicidad };
-})();
+marcarPaginaActual();
+const { datos, error } = leerDatos();
+if (error) anunciar(error);
+if (datos?.entidad) rellenarFormulario(datos.entidad);
+actualizarAvisos(datos?.entidad);
+formulario.addEventListener("submit", guardarFicha);
+formulario.elements.logo.addEventListener("change", elegirLogo);
+formulario.elements.logoAlt.addEventListener("input", pintarLogo);
+document.getElementById("quitar-logo").addEventListener("click", quitarLogo);
 
-// --- js/impacto.js ---
-const __m6 = (() => {
-// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
-
-const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
-
-// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
-const EQUIVALENCIAS = [
-  { euros: 15, texto: "un kit de material escolar" },
-  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
-  { euros: 60, texto: "material educativo para cuatro estudiantes" },
-  { euros: 150, texto: "parte de una beca agrícola" },
-];
-
-// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
-function calcularEquivalencias(importeCentimos) {
-  return EQUIVALENCIAS
-    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
-    .filter((e) => e.veces >= 1);
-}
-
-
-// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
-function fraseEquivalencia(e) {
-  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
-}
-
-return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
-})();
-
-// --- js/paginas/contraste.js ---
-const __m7 = (() => {
-// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
-const { guardarContraste, leerContraste } = __m1;
-
-function aplicar(boton, activo) {
-  document.documentElement.classList.toggle("alto-contraste", activo);
-  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
-}
-
-function crearBoton() {
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "secundario";
-  boton.textContent = "Alto contraste";
-  return boton;
-}
-
-function iniciar() {
-  const cabecera = document.querySelector("header");
-  if (!cabecera) return;
-  const boton = crearBoton();
-  const parrafo = document.createElement("p");
-  parrafo.append(boton);
-  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
-  aplicar(boton, leerContraste());
-  boton.addEventListener("click", () => {
-    const activo = boton.getAttribute("aria-pressed") !== "true";
-    aplicar(boton, activo);
-    guardarContraste(activo);
-  });
-}
-
-iniciar();
-
-return {  };
-})();
 })();

@@ -35,17 +35,18 @@ function exportadosDe(codigo) {
 
 // Recorre los imports en profundidad: cada módulo entra después de sus dependencias.
 function ordenarModulos(entrada) {
-  const modulos = new Map();
+  const visitados = new Set();
+  const orden = [];
   const visitar = (ruta) => {
-    if (modulos.has(ruta)) return;
-    modulos.set(ruta, null); // marca de "en curso" para no repetir
+    if (visitados.has(ruta)) return;
+    visitados.add(ruta); // marca para no repetir ni entrar en ciclos
     const codigo = leer(ruta);
     const imports = importsDe(codigo, ruta);
     imports.forEach((i) => visitar(i.destino));
-    modulos.set(ruta, { ruta, codigo, imports, exportados: exportadosDe(codigo) });
+    orden.push({ ruta, codigo, imports, exportados: exportadosDe(codigo) });
   };
   visitar(entrada);
-  return [...modulos.values()];
+  return orden;
 }
 
 function codigoSinImports(modulo, ids) {

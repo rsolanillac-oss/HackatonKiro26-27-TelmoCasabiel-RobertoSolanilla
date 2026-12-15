@@ -1,162 +1,7 @@
 // Generado por scripts/empaquetar.mjs: no editar
 (async () => {
-// --- js/paginas/mi-area.js ---
-// Mi área del donante: entra con NIF y contraseña y ve sus donaciones, certificados y derechos sobre sus datos.
-const { leerDatos, guardarDatos } = __m1;
-const { comprobarCredencial, darDeBajaSocio, esSocio } = __m2;
-const { fechaDeHoy, formatearEuros, formatearFecha, formatearPeriodicidad } = __m3;
-const { MENSAJE_SUPRESION, exportarDatosDelDonante, suprimirDatosDelDonante } = __m4;
-const { historicoDelDonante } = __m5;
-const { normalizarNif } = __m6;
-const { anunciar, confirmar, descargarJson, pintarImpacto } = __m8;
-const { cargarDemoSiNoHayDatos } = __m11;
-
-const CLAVE_SESION = "donaciones.sesion"; // solo el id del donante, y solo mientras dura la pestaña
-const formulario = document.getElementById("formulario-acceso");
-const MENSAJE_ERROR = "NIF o contraseña incorrectos";
-
-function mostrar(id, visible) {
-  document.getElementById(id).hidden = !visible;
-}
-
-function crearCelda(etiqueta, contenido, esCabecera) {
-  const celda = document.createElement(esCabecera ? "th" : "td");
-  if (esCabecera) celda.scope = "row";
-  celda.dataset.label = etiqueta;
-  if (typeof contenido === "string") celda.textContent = contenido;
-  else celda.append(contenido);
-  return celda;
-}
-
-function crearEnlace(texto, destino, textoAria) {
-  const enlace = document.createElement("a");
-  enlace.href = destino;
-  enlace.textContent = texto;
-  enlace.setAttribute("aria-label", textoAria);
-  return enlace;
-}
-
-function pintarTabla(historico) {
-  document.getElementById("sin-donaciones").hidden = historico.donaciones.length > 0;
-  document.getElementById("tabla-donaciones").hidden = historico.donaciones.length === 0;
-  const cuerpo = document.querySelector("#tabla-donaciones tbody");
-  cuerpo.replaceChildren();
-  for (const d of historico.donaciones) {
-    const certificado = crearEnlace("Ver certificado", `certificado.html?donacion=${d.id}`, `Ver certificado del ${formatearFecha(d.fecha)}`);
-    const fila = document.createElement("tr");
-    fila.append(
-      crearCelda("Fecha", formatearFecha(d.fecha), true),
-      crearCelda("Importe", formatearEuros(d.importeCentimos)),
-      crearCelda("Periodicidad", formatearPeriodicidad(d.periodicidad)),
-      crearCelda("Certificado", certificado),
-    );
-    cuerpo.append(fila);
-  }
-}
-
-function pintarCertificadosAnuales(donante, porAnio) {
-  const lista = document.getElementById("lista-anuales");
-  lista.replaceChildren();
-  for (const fila of porAnio) {
-    const item = document.createElement("li");
-    item.append(crearEnlace(`Certificado anual ${fila.anio}`, `certificado.html?donante=${donante.id}&ejercicio=${fila.anio}`, `Certificado anual del ejercicio ${fila.anio}`));
-    lista.append(item);
-  }
-}
-
-function pintarArea(datos, donante) {
-  const historico = historicoDelDonante(datos.donaciones, donante.id);
-  const socio = esSocio(datos, donante.id);
-  document.getElementById("saludo").textContent = `Hola, ${donante.nombre}`;
-  document.getElementById("total-donado").textContent = formatearEuros(historico.totalCentimos);
-  document.getElementById("num-donaciones").textContent = String(historico.donaciones.length);
-  document.getElementById("es-socio").textContent = socio ? "Sí" : "No";
-  mostrar("baja-socio", socio);
-  if (historico.totalCentimos > 0) pintarImpacto("Con lo que has donado:", historico.totalCentimos);
-  else mostrar("impacto", false);
-  pintarTabla(historico);
-  pintarCertificadosAnuales(donante, historico.porAnio);
-}
-
-// Devuelve { datos, donante } de la sesión abierta, o null si no hay sesión o ya no es válida.
-function leerSesion() {
-  const id = Number(sessionStorage.getItem(CLAVE_SESION));
-  const { datos } = leerDatos();
-  const donante = datos?.donantes.find((d) => d.id === id);
-  return donante && !donante.suprimido ? { datos, donante } : null;
-}
-
-function mostrarArea() {
-  const sesion = leerSesion();
-  mostrar("acceso", !sesion);
-  mostrar("area", Boolean(sesion));
-  if (!sesion) return;
-  pintarArea(sesion.datos, sesion.donante);
-  document.getElementById("saludo").focus();
-}
-
-function mostrarErrorDeAcceso() {
-  const error = document.getElementById("error-acceso");
-  error.textContent = MENSAJE_ERROR; // el mismo texto sea cual sea el fallo
-  error.hidden = false;
-}
-
-async function entrar(evento) {
-  evento.preventDefault();
-  const { datos } = leerDatos();
-  const nif = normalizarNif(formulario.elements.nif.value);
-  const donante = datos?.donantes.find((d) => d.nif === nif);
-  const valida = await comprobarCredencial(formulario.elements.contrasena.value, donante?.credencial);
-  formulario.elements.contrasena.value = "";
-  if (!valida) return mostrarErrorDeAcceso();
-  sessionStorage.setItem(CLAVE_SESION, String(donante.id));
-  document.getElementById("error-acceso").hidden = true;
-  mostrarArea();
-}
-
-function cerrarSesion(mensaje) {
-  sessionStorage.removeItem(CLAVE_SESION);
-  mostrarArea();
-  anunciar(mensaje);
-}
-
-function descargarMisDatos() {
-  const sesion = leerSesion();
-  if (!sesion) return;
-  descargarJson(`mis-datos-${sesion.donante.id}.json`, exportarDatosDelDonante(sesion.datos, sesion.donante.id));
-  anunciar("Descargados tus datos.");
-}
-
-async function suprimirMisDatos() {
-  const sesion = leerSesion();
-  if (!sesion || !(await confirmar(MENSAJE_SUPRESION))) return;
-  suprimirDatosDelDonante(sesion.datos, sesion.donante.id);
-  const { error } = guardarDatos(sesion.datos);
-  if (error) return anunciar(error);
-  cerrarSesion("Tus datos se han suprimido. Se conservan bloqueados los certificados emitidos y los datos fiscales.");
-}
-
-async function darmeDeBaja() {
-  const sesion = leerSesion();
-  if (!sesion || !(await confirmar("¿Seguro que quieres darte de baja como socio? Tus donaciones y certificados se conservan."))) return;
-  darDeBajaSocio(sesion.datos, sesion.donante.id, fechaDeHoy());
-  const { error } = guardarDatos(sesion.datos);
-  if (error) return anunciar(error);
-  pintarArea(sesion.datos, sesion.donante);
-  anunciar("Te has dado de baja como socio.");
-}
-
-formulario.addEventListener("submit", entrar);
-document.getElementById("cerrar-sesion").addEventListener("click", () => cerrarSesion("Has cerrado la sesión."));
-document.getElementById("descargar-datos").addEventListener("click", descargarMisDatos);
-document.getElementById("suprimir-datos").addEventListener("click", suprimirMisDatos);
-document.getElementById("baja-socio").addEventListener("click", darmeDeBaja);
-await cargarDemoSiNoHayDatos(); // antes de pintar, para que la página ya vea los datos
-mostrarArea();
-
-
 // --- js/almacen.js ---
-const __m1 = (() => {
+const __m0 = (() => {
 // Único módulo que toca localStorage. Todos los datos van bajo una sola clave versionada.
 
 const CLAVE = "donaciones.v1";
@@ -239,7 +84,7 @@ return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos
 })();
 
 // --- js/cuenta.js ---
-const __m2 = (() => {
+const __m1 = (() => {
 // Cuenta del donante (Mi área): contraseña cifrada con PBKDF2 y estado de socio. Lógica pura.
 // La contraseña nunca se guarda: solo se guardan la sal y el hash, en base64.
 
@@ -298,7 +143,7 @@ return { MINIMO_CONTRASENA, crearCredencial, comprobarCredencial, validarContras
 })();
 
 // --- js/formato.js ---
-const __m3 = (() => {
+const __m2 = (() => {
 // Formato para mostrar (lógica pura).
 
 const FORMAS_DE_PAGO = {
@@ -353,7 +198,7 @@ return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enm
 })();
 
 // --- js/privacidad-datos.js ---
-const __m4 = (() => {
+const __m3 = (() => {
 // Derechos sobre los datos personales: descargar y suprimir los datos de un donante (lógica pura).
 
 const MENSAJE_SUPRESION =
@@ -397,7 +242,7 @@ return { MENSAJE_SUPRESION, exportarDatosDelDonante, suprimirDatosDelDonante };
 })();
 
 // --- js/resumen.js ---
-const __m5 = (() => {
+const __m4 = (() => {
 // Totales y donaciones por mes del panel (lógica pura). Todo en céntimos.
 
 const MAX_MESES = 12;
@@ -451,10 +296,75 @@ function historicoDelDonante(donaciones, donanteId) {
 return { calcularResumen, historicoDelDonante };
 })();
 
+// --- js/proyectos.js ---
+const __m5 = (() => {
+// Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
+
+const EJES = [
+  { id: "alimentacion", nombre: "Alimentación" },
+  { id: "educacion", nombre: "Educación" },
+  { id: "salud", nombre: "Salud" },
+  { id: "igualdad", nombre: "Igualdad" },
+  { id: "emprendimiento", nombre: "Emprendimiento" },
+];
+
+function nombreDelEje(ejeId) {
+  return EJES.find((eje) => eje.id === ejeId)?.nombre ?? "";
+}
+
+function recaudadoDelProyecto(donaciones, proyectoId) {
+  return donaciones
+    .filter((d) => d.proyectoId === proyectoId)
+    .reduce((suma, d) => suma + d.importeCentimos, 0);
+}
+
+// La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
+function calcularProgreso(proyecto, donaciones) {
+  const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
+  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
+  return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
+}
+
+function progresoDeProyectos(datos) {
+  return (datos.proyectos ?? []).map((proyecto) => ({ ...proyecto, ...calcularProgreso(proyecto, datos.donaciones) }));
+}
+
+// Sin proyecto elegido ("" o sin dato) significa "Donde más se necesite".
+function validarProyecto(proyectoId, proyectos) {
+  if (proyectoId === undefined || proyectoId === null || proyectoId === "") return "";
+  return proyectos.some((p) => p.id === proyectoId) ? "" : "Elige un proyecto de la lista o «Donde más se necesite».";
+}
+
+function validarUnProyecto(proyecto, anteriores) {
+  if (!/^[a-z0-9-]+$/.test(String(proyecto.id ?? ""))) return "cada proyecto necesita un identificador con letras minúsculas, números y guiones.";
+  if (anteriores.includes(proyecto.id)) return `el identificador «${proyecto.id}» está repetido.`;
+  if (!String(proyecto.titulo ?? "").trim()) return `el proyecto «${proyecto.id}» necesita título.`;
+  if (!nombreDelEje(proyecto.eje)) return `el proyecto «${proyecto.id}» tiene un eje desconocido.`;
+  if (!String(proyecto.descripcion ?? "").trim()) return `el proyecto «${proyecto.id}» necesita descripción.`;
+  if (!Number.isInteger(proyecto.objetivoCentimos) || proyecto.objetivoCentimos <= 0) return `el objetivo de «${proyecto.id}» debe ser un importe positivo.`;
+  return "";
+}
+
+// Devuelve un texto de error o "" si la lista es correcta.
+function validarListaProyectos(proyectos) {
+  if (proyectos === undefined) return "";
+  if (!Array.isArray(proyectos)) return "Proyectos: la lista no tiene el formato esperado.";
+  const ids = [];
+  for (const proyecto of proyectos) {
+    const error = validarUnProyecto(proyecto, ids);
+    if (error) return `Proyectos: ${error}`;
+    ids.push(proyecto.id);
+  }
+  return "";
+}
+
+return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+})();
+
 // --- js/validacion.js ---
 const __m6 = (() => {
 // Validación (lógica pura). Cada función devuelve un texto de error o "" si todo va bien.
-const { validarListaProyectos, validarProyecto } = __m7;
+const { validarListaProyectos, validarProyecto } = __m5;
 
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 const LETRAS_JURIDICA = "ABCDEFGHJNPQRSUVW";
@@ -720,77 +630,81 @@ function validarPeriodicidad(valor) {
 return { normalizarNif, tipoDeNif, validarNif, convertirImporteACentimos, validarCodigoPostal, validarCorreo, normalizarTelefono, validarTelefono, validarLogo, validarEntidad, FORMAS_DE_PAGO_PUBLICAS, FORMAS_DE_PAGO_MANUALES, validarDonativoPublico, validarFecha, validarDonante, validarDonacion, validarDatosImportados, PERIODICIDADES, validarPeriodicidad };
 })();
 
-// --- js/proyectos.js ---
+// --- js/impacto.js ---
 const __m7 = (() => {
-// Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
+// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
 
-const EJES = [
-  { id: "alimentacion", nombre: "Alimentación" },
-  { id: "educacion", nombre: "Educación" },
-  { id: "salud", nombre: "Salud" },
-  { id: "igualdad", nombre: "Igualdad" },
-  { id: "emprendimiento", nombre: "Emprendimiento" },
+const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+
+// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
+const EQUIVALENCIAS = [
+  { euros: 15, texto: "un kit de material escolar" },
+  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
+  { euros: 60, texto: "material educativo para cuatro estudiantes" },
+  { euros: 150, texto: "parte de una beca agrícola" },
 ];
 
-function nombreDelEje(ejeId) {
-  return EJES.find((eje) => eje.id === ejeId)?.nombre ?? "";
+// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
+function calcularEquivalencias(importeCentimos) {
+  return EQUIVALENCIAS
+    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
+    .filter((e) => e.veces >= 1);
 }
 
-function recaudadoDelProyecto(donaciones, proyectoId) {
-  return donaciones
-    .filter((d) => d.proyectoId === proyectoId)
-    .reduce((suma, d) => suma + d.importeCentimos, 0);
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
 }
 
-// La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
-function calcularProgreso(proyecto, donaciones) {
-  const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
-  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
-  return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
+return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
+})();
+
+// --- js/paginas/contraste.js ---
+const __m8 = (() => {
+// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
+const { guardarContraste, leerContraste } = __m0;
+
+function aplicar(boton, activo) {
+  document.documentElement.classList.toggle("alto-contraste", activo);
+  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
 }
 
-function progresoDeProyectos(datos) {
-  return (datos.proyectos ?? []).map((proyecto) => ({ ...proyecto, ...calcularProgreso(proyecto, datos.donaciones) }));
+function crearBoton() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "secundario";
+  boton.textContent = "Alto contraste";
+  return boton;
 }
 
-// Sin proyecto elegido ("" o sin dato) significa "Donde más se necesite".
-function validarProyecto(proyectoId, proyectos) {
-  if (proyectoId === undefined || proyectoId === null || proyectoId === "") return "";
-  return proyectos.some((p) => p.id === proyectoId) ? "" : "Elige un proyecto de la lista o «Donde más se necesite».";
+function iniciar() {
+  const cabecera = document.querySelector("header");
+  if (!cabecera) return;
+  const boton = crearBoton();
+  const parrafo = document.createElement("p");
+  parrafo.append(boton);
+  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
+  aplicar(boton, leerContraste());
+  boton.addEventListener("click", () => {
+    const activo = boton.getAttribute("aria-pressed") !== "true";
+    aplicar(boton, activo);
+    guardarContraste(activo);
+  });
 }
 
-function validarUnProyecto(proyecto, anteriores) {
-  if (!/^[a-z0-9-]+$/.test(String(proyecto.id ?? ""))) return "cada proyecto necesita un identificador con letras minúsculas, números y guiones.";
-  if (anteriores.includes(proyecto.id)) return `el identificador «${proyecto.id}» está repetido.`;
-  if (!String(proyecto.titulo ?? "").trim()) return `el proyecto «${proyecto.id}» necesita título.`;
-  if (!nombreDelEje(proyecto.eje)) return `el proyecto «${proyecto.id}» tiene un eje desconocido.`;
-  if (!String(proyecto.descripcion ?? "").trim()) return `el proyecto «${proyecto.id}» necesita descripción.`;
-  if (!Number.isInteger(proyecto.objetivoCentimos) || proyecto.objetivoCentimos <= 0) return `el objetivo de «${proyecto.id}» debe ser un importe positivo.`;
-  return "";
-}
+iniciar();
 
-// Devuelve un texto de error o "" si la lista es correcta.
-function validarListaProyectos(proyectos) {
-  if (proyectos === undefined) return "";
-  if (!Array.isArray(proyectos)) return "Proyectos: la lista no tiene el formato esperado.";
-  const ids = [];
-  for (const proyecto of proyectos) {
-    const error = validarUnProyecto(proyecto, ids);
-    if (error) return `Proyectos: ${error}`;
-    ids.push(proyecto.id);
-  }
-  return "";
-}
-
-return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+return {  };
 })();
 
 // --- js/paginas/comun.js ---
-const __m8 = (() => {
+const __m9 = (() => {
 // Funciones de página compartidas por varias pantallas.
-const { leerDatos, datosVacios } = __m1;
-const { formatearEuros } = __m3;
-const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m9;
+const { leerDatos, datosVacios } = __m0;
+const { formatearEuros } = __m2;
+const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m7;
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -939,82 +853,13 @@ function pintarCabeceraPublica(entidad) {
 return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarErrores, descargarJson, pintarImpacto, pintarCabeceraPublica };
 })();
 
-// --- js/impacto.js ---
-const __m9 = (() => {
-// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
-
-const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
-
-// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
-const EQUIVALENCIAS = [
-  { euros: 15, texto: "un kit de material escolar" },
-  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
-  { euros: 60, texto: "material educativo para cuatro estudiantes" },
-  { euros: 150, texto: "parte de una beca agrícola" },
-];
-
-// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
-function calcularEquivalencias(importeCentimos) {
-  return EQUIVALENCIAS
-    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
-    .filter((e) => e.veces >= 1);
-}
-
-
-// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
-function fraseEquivalencia(e) {
-  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
-}
-
-return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
-})();
-
-// --- js/paginas/contraste.js ---
-const __m10 = (() => {
-// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
-const { guardarContraste, leerContraste } = __m1;
-
-function aplicar(boton, activo) {
-  document.documentElement.classList.toggle("alto-contraste", activo);
-  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
-}
-
-function crearBoton() {
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "secundario";
-  boton.textContent = "Alto contraste";
-  return boton;
-}
-
-function iniciar() {
-  const cabecera = document.querySelector("header");
-  if (!cabecera) return;
-  const boton = crearBoton();
-  const parrafo = document.createElement("p");
-  parrafo.append(boton);
-  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
-  aplicar(boton, leerContraste());
-  boton.addEventListener("click", () => {
-    const activo = boton.getAttribute("aria-pressed") !== "true";
-    aplicar(boton, activo);
-    guardarContraste(activo);
-  });
-}
-
-iniciar();
-
-return {  };
-})();
-
 // --- js/paginas/demo.js ---
-const __m11 = (() => {
+const __m10 = (() => {
 // Carga de los datos de demostración, compartida por la gestión y las páginas públicas.
-const { hayClaveGuardada, reemplazarDatos } = __m1;
+const { hayClaveGuardada, reemplazarDatos } = __m0;
 const { validarDatosImportados } = __m6;
-const { fechaDeHoy } = __m3;
-const { anunciar } = __m8;
+const { fechaDeHoy } = __m2;
+const { anunciar } = __m9;
 
 // Con doble clic (file://) el fetch está bloqueado: los datos llegan en dist/datos-demo.js.
 async function descargarDemo() {
@@ -1047,4 +892,159 @@ async function cargarDemoSiNoHayDatos() {
 
 return { cargarDemoDesdeFichero, cargarDemoSiNoHayDatos };
 })();
+
+// --- js/paginas/mi-area.js ---
+// Mi área del donante: entra con NIF y contraseña y ve sus donaciones, certificados y derechos sobre sus datos.
+const { leerDatos, guardarDatos } = __m0;
+const { comprobarCredencial, darDeBajaSocio, esSocio } = __m1;
+const { fechaDeHoy, formatearEuros, formatearFecha, formatearPeriodicidad } = __m2;
+const { MENSAJE_SUPRESION, exportarDatosDelDonante, suprimirDatosDelDonante } = __m3;
+const { historicoDelDonante } = __m4;
+const { normalizarNif } = __m6;
+const { anunciar, confirmar, descargarJson, pintarImpacto } = __m9;
+const { cargarDemoSiNoHayDatos } = __m10;
+
+const CLAVE_SESION = "donaciones.sesion"; // solo el id del donante, y solo mientras dura la pestaña
+const formulario = document.getElementById("formulario-acceso");
+const MENSAJE_ERROR = "NIF o contraseña incorrectos";
+
+function mostrar(id, visible) {
+  document.getElementById(id).hidden = !visible;
+}
+
+function crearCelda(etiqueta, contenido, esCabecera) {
+  const celda = document.createElement(esCabecera ? "th" : "td");
+  if (esCabecera) celda.scope = "row";
+  celda.dataset.label = etiqueta;
+  if (typeof contenido === "string") celda.textContent = contenido;
+  else celda.append(contenido);
+  return celda;
+}
+
+function crearEnlace(texto, destino, textoAria) {
+  const enlace = document.createElement("a");
+  enlace.href = destino;
+  enlace.textContent = texto;
+  enlace.setAttribute("aria-label", textoAria);
+  return enlace;
+}
+
+function pintarTabla(historico) {
+  document.getElementById("sin-donaciones").hidden = historico.donaciones.length > 0;
+  document.getElementById("tabla-donaciones").hidden = historico.donaciones.length === 0;
+  const cuerpo = document.querySelector("#tabla-donaciones tbody");
+  cuerpo.replaceChildren();
+  for (const d of historico.donaciones) {
+    const certificado = crearEnlace("Ver certificado", `certificado.html?donacion=${d.id}`, `Ver certificado del ${formatearFecha(d.fecha)}`);
+    const fila = document.createElement("tr");
+    fila.append(
+      crearCelda("Fecha", formatearFecha(d.fecha), true),
+      crearCelda("Importe", formatearEuros(d.importeCentimos)),
+      crearCelda("Periodicidad", formatearPeriodicidad(d.periodicidad)),
+      crearCelda("Certificado", certificado),
+    );
+    cuerpo.append(fila);
+  }
+}
+
+function pintarCertificadosAnuales(donante, porAnio) {
+  const lista = document.getElementById("lista-anuales");
+  lista.replaceChildren();
+  for (const fila of porAnio) {
+    const item = document.createElement("li");
+    item.append(crearEnlace(`Certificado anual ${fila.anio}`, `certificado.html?donante=${donante.id}&ejercicio=${fila.anio}`, `Certificado anual del ejercicio ${fila.anio}`));
+    lista.append(item);
+  }
+}
+
+function pintarArea(datos, donante) {
+  const historico = historicoDelDonante(datos.donaciones, donante.id);
+  const socio = esSocio(datos, donante.id);
+  document.getElementById("saludo").textContent = `Hola, ${donante.nombre}`;
+  document.getElementById("total-donado").textContent = formatearEuros(historico.totalCentimos);
+  document.getElementById("num-donaciones").textContent = String(historico.donaciones.length);
+  document.getElementById("es-socio").textContent = socio ? "Sí" : "No";
+  mostrar("baja-socio", socio);
+  if (historico.totalCentimos > 0) pintarImpacto("Con lo que has donado:", historico.totalCentimos);
+  else mostrar("impacto", false);
+  pintarTabla(historico);
+  pintarCertificadosAnuales(donante, historico.porAnio);
+}
+
+// Devuelve { datos, donante } de la sesión abierta, o null si no hay sesión o ya no es válida.
+function leerSesion() {
+  const id = Number(sessionStorage.getItem(CLAVE_SESION));
+  const { datos } = leerDatos();
+  const donante = datos?.donantes.find((d) => d.id === id);
+  return donante && !donante.suprimido ? { datos, donante } : null;
+}
+
+function mostrarArea() {
+  const sesion = leerSesion();
+  mostrar("acceso", !sesion);
+  mostrar("area", Boolean(sesion));
+  if (!sesion) return;
+  pintarArea(sesion.datos, sesion.donante);
+  document.getElementById("saludo").focus();
+}
+
+function mostrarErrorDeAcceso() {
+  const error = document.getElementById("error-acceso");
+  error.textContent = MENSAJE_ERROR; // el mismo texto sea cual sea el fallo
+  error.hidden = false;
+}
+
+async function entrar(evento) {
+  evento.preventDefault();
+  const { datos } = leerDatos();
+  const nif = normalizarNif(formulario.elements.nif.value);
+  const donante = datos?.donantes.find((d) => d.nif === nif);
+  const valida = await comprobarCredencial(formulario.elements.contrasena.value, donante?.credencial);
+  formulario.elements.contrasena.value = "";
+  if (!valida) return mostrarErrorDeAcceso();
+  sessionStorage.setItem(CLAVE_SESION, String(donante.id));
+  document.getElementById("error-acceso").hidden = true;
+  mostrarArea();
+}
+
+function cerrarSesion(mensaje) {
+  sessionStorage.removeItem(CLAVE_SESION);
+  mostrarArea();
+  anunciar(mensaje);
+}
+
+function descargarMisDatos() {
+  const sesion = leerSesion();
+  if (!sesion) return;
+  descargarJson(`mis-datos-${sesion.donante.id}.json`, exportarDatosDelDonante(sesion.datos, sesion.donante.id));
+  anunciar("Descargados tus datos.");
+}
+
+async function suprimirMisDatos() {
+  const sesion = leerSesion();
+  if (!sesion || !(await confirmar(MENSAJE_SUPRESION))) return;
+  suprimirDatosDelDonante(sesion.datos, sesion.donante.id);
+  const { error } = guardarDatos(sesion.datos);
+  if (error) return anunciar(error);
+  cerrarSesion("Tus datos se han suprimido. Se conservan bloqueados los certificados emitidos y los datos fiscales.");
+}
+
+async function darmeDeBaja() {
+  const sesion = leerSesion();
+  if (!sesion || !(await confirmar("¿Seguro que quieres darte de baja como socio? Tus donaciones y certificados se conservan."))) return;
+  darDeBajaSocio(sesion.datos, sesion.donante.id, fechaDeHoy());
+  const { error } = guardarDatos(sesion.datos);
+  if (error) return anunciar(error);
+  pintarArea(sesion.datos, sesion.donante);
+  anunciar("Te has dado de baja como socio.");
+}
+
+formulario.addEventListener("submit", entrar);
+document.getElementById("cerrar-sesion").addEventListener("click", () => cerrarSesion("Has cerrado la sesión."));
+document.getElementById("descargar-datos").addEventListener("click", descargarMisDatos);
+document.getElementById("suprimir-datos").addEventListener("click", suprimirMisDatos);
+document.getElementById("baja-socio").addEventListener("click", darmeDeBaja);
+await cargarDemoSiNoHayDatos(); // antes de pintar, para que la página ya vea los datos
+mostrarArea();
+
 })();

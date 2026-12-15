@@ -1,64 +1,7 @@
 // Generado por scripts/empaquetar.mjs: no editar
 (async () => {
-// --- js/paginas/panel.js ---
-// Panel de la ONG: totales y tabla de donaciones por mes.
-const { leerDatos } = __m1;
-const { formatearEuros, formatearMes } = __m2;
-const { calcularResumen } = __m3;
-const { anunciar, marcarPaginaActual, pintarImpacto } = __m4;
-
-function crearCelda(etiqueta, texto, esCabecera) {
-  const celda = document.createElement(esCabecera ? "th" : "td");
-  if (esCabecera) celda.scope = "row";
-  celda.dataset.label = etiqueta; // en el móvil la tabla se ve como tarjetas con estas etiquetas
-  celda.textContent = texto;
-  return celda;
-}
-
-// La barra es solo decoración: el importe ya está escrito en la celda, por eso va con aria-hidden.
-function crearCeldaImporte(mes) {
-  const celda = crearCelda("Importe", formatearEuros(mes.totalCentimos));
-  const barra = document.createElement("span");
-  barra.className = "barra";
-  barra.setAttribute("aria-hidden", "true");
-  barra.style.setProperty("--ancho", `${mes.porcentaje}%`);
-  celda.append(barra);
-  return celda;
-}
-
-function pintarTabla(porMes) {
-  const cuerpo = document.querySelector("#tabla-meses tbody");
-  for (const mes of porMes) {
-    const fila = document.createElement("tr");
-    fila.append(
-      crearCelda("Mes", formatearMes(mes.mes), true),
-      crearCelda("Donaciones", String(mes.numero)),
-      crearCeldaImporte(mes),
-    );
-    cuerpo.append(fila);
-  }
-}
-
-function pintarPanel(datos) {
-  const resumen = calcularResumen(datos);
-  document.getElementById("total-recaudado").textContent = formatearEuros(resumen.totalCentimos);
-  document.getElementById("total-donantes").textContent = String(resumen.numDonantes);
-  document.getElementById("total-donaciones").textContent = String(resumen.numDonaciones);
-  const hayDonaciones = resumen.numDonaciones > 0;
-  document.getElementById("sin-donaciones").hidden = hayDonaciones;
-  document.getElementById("tabla-meses").hidden = !hayDonaciones;
-  if (hayDonaciones) pintarTabla(resumen.porMes);
-  pintarImpacto("Esto es lo que equivale, en ejemplos, el dinero recaudado.", resumen.totalCentimos);
-}
-
-marcarPaginaActual();
-const { datos, error } = leerDatos();
-if (error) anunciar(error);
-pintarPanel(datos ?? { donantes: [], donaciones: [] });
-
-
 // --- js/almacen.js ---
-const __m1 = (() => {
+const __m0 = (() => {
 // Único módulo que toca localStorage. Todos los datos van bajo una sola clave versionada.
 
 const CLAVE = "donaciones.v1";
@@ -141,7 +84,7 @@ return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos
 })();
 
 // --- js/formato.js ---
-const __m2 = (() => {
+const __m1 = (() => {
 // Formato para mostrar (lógica pura).
 
 const FORMAS_DE_PAGO = {
@@ -196,7 +139,7 @@ return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enm
 })();
 
 // --- js/resumen.js ---
-const __m3 = (() => {
+const __m2 = (() => {
 // Totales y donaciones por mes del panel (lógica pura). Todo en céntimos.
 
 const MAX_MESES = 12;
@@ -250,12 +193,81 @@ function historicoDelDonante(donaciones, donanteId) {
 return { calcularResumen, historicoDelDonante };
 })();
 
-// --- js/paginas/comun.js ---
+// --- js/impacto.js ---
+const __m3 = (() => {
+// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+
+const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+
+// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
+const EQUIVALENCIAS = [
+  { euros: 15, texto: "un kit de material escolar" },
+  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
+  { euros: 60, texto: "material educativo para cuatro estudiantes" },
+  { euros: 150, texto: "parte de una beca agrícola" },
+];
+
+// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
+function calcularEquivalencias(importeCentimos) {
+  return EQUIVALENCIAS
+    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
+    .filter((e) => e.veces >= 1);
+}
+
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+}
+
+return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
+})();
+
+// --- js/paginas/contraste.js ---
 const __m4 = (() => {
+// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
+const { guardarContraste, leerContraste } = __m0;
+
+function aplicar(boton, activo) {
+  document.documentElement.classList.toggle("alto-contraste", activo);
+  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
+}
+
+function crearBoton() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "secundario";
+  boton.textContent = "Alto contraste";
+  return boton;
+}
+
+function iniciar() {
+  const cabecera = document.querySelector("header");
+  if (!cabecera) return;
+  const boton = crearBoton();
+  const parrafo = document.createElement("p");
+  parrafo.append(boton);
+  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
+  aplicar(boton, leerContraste());
+  boton.addEventListener("click", () => {
+    const activo = boton.getAttribute("aria-pressed") !== "true";
+    aplicar(boton, activo);
+    guardarContraste(activo);
+  });
+}
+
+iniciar();
+
+return {  };
+})();
+
+// --- js/paginas/comun.js ---
+const __m5 = (() => {
 // Funciones de página compartidas por varias pantallas.
-const { leerDatos, datosVacios } = __m1;
-const { formatearEuros } = __m2;
-const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m5;
+const { leerDatos, datosVacios } = __m0;
+const { formatearEuros } = __m1;
+const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m3;
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -404,72 +416,60 @@ function pintarCabeceraPublica(entidad) {
 return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarErrores, descargarJson, pintarImpacto, pintarCabeceraPublica };
 })();
 
-// --- js/impacto.js ---
-const __m5 = (() => {
-// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+// --- js/paginas/panel.js ---
+// Panel de la ONG: totales y tabla de donaciones por mes.
+const { leerDatos } = __m0;
+const { formatearEuros, formatearMes } = __m1;
+const { calcularResumen } = __m2;
+const { anunciar, marcarPaginaActual, pintarImpacto } = __m5;
 
-const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
-
-// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
-const EQUIVALENCIAS = [
-  { euros: 15, texto: "un kit de material escolar" },
-  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
-  { euros: 60, texto: "material educativo para cuatro estudiantes" },
-  { euros: 150, texto: "parte de una beca agrícola" },
-];
-
-// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
-function calcularEquivalencias(importeCentimos) {
-  return EQUIVALENCIAS
-    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
-    .filter((e) => e.veces >= 1);
+function crearCelda(etiqueta, texto, esCabecera) {
+  const celda = document.createElement(esCabecera ? "th" : "td");
+  if (esCabecera) celda.scope = "row";
+  celda.dataset.label = etiqueta; // en el móvil la tabla se ve como tarjetas con estas etiquetas
+  celda.textContent = texto;
+  return celda;
 }
 
-
-// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
-function fraseEquivalencia(e) {
-  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+// La barra es solo decoración: el importe ya está escrito en la celda, por eso va con aria-hidden.
+function crearCeldaImporte(mes) {
+  const celda = crearCelda("Importe", formatearEuros(mes.totalCentimos));
+  const barra = document.createElement("span");
+  barra.className = "barra";
+  barra.setAttribute("aria-hidden", "true");
+  barra.style.setProperty("--ancho", `${mes.porcentaje}%`);
+  celda.append(barra);
+  return celda;
 }
 
-return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
-})();
-
-// --- js/paginas/contraste.js ---
-const __m6 = (() => {
-// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
-const { guardarContraste, leerContraste } = __m1;
-
-function aplicar(boton, activo) {
-  document.documentElement.classList.toggle("alto-contraste", activo);
-  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
+function pintarTabla(porMes) {
+  const cuerpo = document.querySelector("#tabla-meses tbody");
+  for (const mes of porMes) {
+    const fila = document.createElement("tr");
+    fila.append(
+      crearCelda("Mes", formatearMes(mes.mes), true),
+      crearCelda("Donaciones", String(mes.numero)),
+      crearCeldaImporte(mes),
+    );
+    cuerpo.append(fila);
+  }
 }
 
-function crearBoton() {
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "secundario";
-  boton.textContent = "Alto contraste";
-  return boton;
+function pintarPanel(datos) {
+  const resumen = calcularResumen(datos);
+  document.getElementById("total-recaudado").textContent = formatearEuros(resumen.totalCentimos);
+  document.getElementById("total-donantes").textContent = String(resumen.numDonantes);
+  document.getElementById("total-donaciones").textContent = String(resumen.numDonaciones);
+  const hayDonaciones = resumen.numDonaciones > 0;
+  document.getElementById("sin-donaciones").hidden = hayDonaciones;
+  document.getElementById("tabla-meses").hidden = !hayDonaciones;
+  if (hayDonaciones) pintarTabla(resumen.porMes);
+  pintarImpacto("Esto es lo que equivale, en ejemplos, el dinero recaudado.", resumen.totalCentimos);
 }
 
-function iniciar() {
-  const cabecera = document.querySelector("header");
-  if (!cabecera) return;
-  const boton = crearBoton();
-  const parrafo = document.createElement("p");
-  parrafo.append(boton);
-  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
-  aplicar(boton, leerContraste());
-  boton.addEventListener("click", () => {
-    const activo = boton.getAttribute("aria-pressed") !== "true";
-    aplicar(boton, activo);
-    guardarContraste(activo);
-  });
-}
+marcarPaginaActual();
+const { datos, error } = leerDatos();
+if (error) anunciar(error);
+pintarPanel(datos ?? { donantes: [], donaciones: [] });
 
-iniciar();
-
-return {  };
-})();
 })();

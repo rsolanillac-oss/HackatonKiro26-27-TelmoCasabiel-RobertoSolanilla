@@ -1,100 +1,7 @@
 // Generado por scripts/empaquetar.mjs: no editar
 (async () => {
-// --- js/paginas/portada.js ---
-// Portada pública: pinta proyectos, cifras de impacto y contacto con los datos guardados en el navegador.
-const { leerDatos } = __m1;
-const { formatearEuros } = __m2;
-const { nombreDelEje, progresoDeProyectos } = __m3;
-const { calcularResumen } = __m4;
-const { normalizarTelefono } = __m5;
-const { pintarImpacto } = __m6;
-const { cargarDemoSiNoHayDatos } = __m9;
-
-function crear(etiqueta, clase, texto) {
-  const elemento = document.createElement(etiqueta);
-  if (clase) elemento.className = clase;
-  if (texto !== undefined) elemento.textContent = texto; // textContent: los datos nunca se pintan como HTML
-  return elemento;
-}
-
-// Barra con role="progressbar"; el texto equivalente va debajo, a la vista.
-function crearBarraDeProgreso(proyecto) {
-  const barra = crear("div", "progreso-barra");
-  barra.setAttribute("role", "progressbar");
-  barra.setAttribute("aria-label", `Progreso de ${proyecto.titulo}`);
-  barra.setAttribute("aria-valuemin", "0");
-  barra.setAttribute("aria-valuemax", "100");
-  barra.setAttribute("aria-valuenow", String(proyecto.porcentaje));
-  const relleno = crear("span", "progreso-relleno");
-  relleno.style.setProperty("--ancho", `${proyecto.porcentaje}%`);
-  barra.append(relleno);
-  return barra;
-}
-
-function crearTarjetaDeProyecto(proyecto) {
-  const tarjeta = crear("li", "tarjeta tarjeta-proyecto");
-  const texto = `${formatearEuros(proyecto.recaudadoCentimos)} de ${formatearEuros(proyecto.objetivoCentimos)} (${proyecto.porcentaje} %)`;
-  const enlace = crear("a", "boton", `Donar a «${proyecto.titulo}»`);
-  enlace.href = `donar.html?proyecto=${encodeURIComponent(proyecto.id)}`;
-  tarjeta.append(
-    crear("span", "etiqueta", nombreDelEje(proyecto.eje)),
-    crear("h3", "", proyecto.titulo),
-    crear("p", "", proyecto.descripcion),
-    crearBarraDeProgreso(proyecto),
-    crear("p", "progreso-texto", texto),
-    enlace,
-  );
-  return tarjeta;
-}
-
-function pintarProyectos(datos) {
-  const proyectos = progresoDeProyectos(datos);
-  document.getElementById("sin-proyectos").hidden = proyectos.length > 0;
-  document.getElementById("lista-proyectos").replaceChildren(...proyectos.map(crearTarjetaDeProyecto));
-}
-
-function pintarCifras(datos) {
-  const resumen = calcularResumen(datos);
-  document.getElementById("cifra-total").textContent = formatearEuros(resumen.totalCentimos);
-  document.getElementById("cifra-donantes").textContent = String(resumen.numDonantes);
-  document.getElementById("cifra-donaciones").textContent = String(resumen.numDonaciones);
-  if (resumen.numDonaciones > 0) pintarImpacto("Con lo recaudado hasta ahora:", resumen.totalCentimos);
-}
-
-// El certificado de ejemplo es el de la última donación guardada en este mismo navegador.
-function pintarEnlaceAlCertificado(datos) {
-  const ultima = datos.donaciones.at(-1);
-  if (!ultima) return;
-  const enlace = document.getElementById("enlace-certificado");
-  enlace.href = `certificado.html?donacion=${ultima.id}`;
-  enlace.textContent = "Ver un ejemplo de certificado";
-}
-
-function pintarContacto(entidad) {
-  document.querySelectorAll(".nombre-entidad").forEach((sitio) => { sitio.textContent = entidad.denominacion; });
-  const correo = document.getElementById("pie-correo");
-  correo.textContent = entidad.correo;
-  correo.href = `mailto:${entidad.correo}`;
-  const telefono = document.getElementById("pie-telefono");
-  telefono.textContent = entidad.telefono;
-  telefono.href = `tel:+34${normalizarTelefono(entidad.telefono)}`;
-}
-
-function iniciar() {
-  const { datos, error } = leerDatos();
-  if (error) return; // la portada se queda con su texto de ejemplo; los avisos de datos dañados salen en la gestión
-  pintarProyectos(datos);
-  pintarCifras(datos);
-  pintarEnlaceAlCertificado(datos);
-  if (datos.entidad?.denominacion && datos.entidad.correo && datos.entidad.telefono) pintarContacto(datos.entidad);
-}
-
-await cargarDemoSiNoHayDatos(); // antes de pintar, para que la portada ya vea los datos
-iniciar();
-
-
 // --- js/almacen.js ---
-const __m1 = (() => {
+const __m0 = (() => {
 // Único módulo que toca localStorage. Todos los datos van bajo una sola clave versionada.
 
 const CLAVE = "donaciones.v1";
@@ -177,7 +84,7 @@ return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos
 })();
 
 // --- js/formato.js ---
-const __m2 = (() => {
+const __m1 = (() => {
 // Formato para mostrar (lógica pura).
 
 const FORMAS_DE_PAGO = {
@@ -232,7 +139,7 @@ return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enm
 })();
 
 // --- js/proyectos.js ---
-const __m3 = (() => {
+const __m2 = (() => {
 // Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
 
 const EJES = [
@@ -297,7 +204,7 @@ return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeP
 })();
 
 // --- js/resumen.js ---
-const __m4 = (() => {
+const __m3 = (() => {
 // Totales y donaciones por mes del panel (lógica pura). Todo en céntimos.
 
 const MAX_MESES = 12;
@@ -352,9 +259,9 @@ return { calcularResumen, historicoDelDonante };
 })();
 
 // --- js/validacion.js ---
-const __m5 = (() => {
+const __m4 = (() => {
 // Validación (lógica pura). Cada función devuelve un texto de error o "" si todo va bien.
-const { validarListaProyectos, validarProyecto } = __m3;
+const { validarListaProyectos, validarProyecto } = __m2;
 
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 const LETRAS_JURIDICA = "ABCDEFGHJNPQRSUVW";
@@ -620,12 +527,81 @@ function validarPeriodicidad(valor) {
 return { normalizarNif, tipoDeNif, validarNif, convertirImporteACentimos, validarCodigoPostal, validarCorreo, normalizarTelefono, validarTelefono, validarLogo, validarEntidad, FORMAS_DE_PAGO_PUBLICAS, FORMAS_DE_PAGO_MANUALES, validarDonativoPublico, validarFecha, validarDonante, validarDonacion, validarDatosImportados, PERIODICIDADES, validarPeriodicidad };
 })();
 
-// --- js/paginas/comun.js ---
+// --- js/impacto.js ---
+const __m5 = (() => {
+// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+
+const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+
+// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
+const EQUIVALENCIAS = [
+  { euros: 15, texto: "un kit de material escolar" },
+  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
+  { euros: 60, texto: "material educativo para cuatro estudiantes" },
+  { euros: 150, texto: "parte de una beca agrícola" },
+];
+
+// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
+function calcularEquivalencias(importeCentimos) {
+  return EQUIVALENCIAS
+    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
+    .filter((e) => e.veces >= 1);
+}
+
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+}
+
+return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
+})();
+
+// --- js/paginas/contraste.js ---
 const __m6 = (() => {
+// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
+const { guardarContraste, leerContraste } = __m0;
+
+function aplicar(boton, activo) {
+  document.documentElement.classList.toggle("alto-contraste", activo);
+  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
+}
+
+function crearBoton() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "secundario";
+  boton.textContent = "Alto contraste";
+  return boton;
+}
+
+function iniciar() {
+  const cabecera = document.querySelector("header");
+  if (!cabecera) return;
+  const boton = crearBoton();
+  const parrafo = document.createElement("p");
+  parrafo.append(boton);
+  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
+  aplicar(boton, leerContraste());
+  boton.addEventListener("click", () => {
+    const activo = boton.getAttribute("aria-pressed") !== "true";
+    aplicar(boton, activo);
+    guardarContraste(activo);
+  });
+}
+
+iniciar();
+
+return {  };
+})();
+
+// --- js/paginas/comun.js ---
+const __m7 = (() => {
 // Funciones de página compartidas por varias pantallas.
-const { leerDatos, datosVacios } = __m1;
-const { formatearEuros } = __m2;
-const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m7;
+const { leerDatos, datosVacios } = __m0;
+const { formatearEuros } = __m1;
+const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m5;
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -774,82 +750,13 @@ function pintarCabeceraPublica(entidad) {
 return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarErrores, descargarJson, pintarImpacto, pintarCabeceraPublica };
 })();
 
-// --- js/impacto.js ---
-const __m7 = (() => {
-// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
-
-const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
-
-// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
-const EQUIVALENCIAS = [
-  { euros: 15, texto: "un kit de material escolar" },
-  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
-  { euros: 60, texto: "material educativo para cuatro estudiantes" },
-  { euros: 150, texto: "parte de una beca agrícola" },
-];
-
-// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
-function calcularEquivalencias(importeCentimos) {
-  return EQUIVALENCIAS
-    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
-    .filter((e) => e.veces >= 1);
-}
-
-
-// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
-function fraseEquivalencia(e) {
-  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
-}
-
-return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
-})();
-
-// --- js/paginas/contraste.js ---
-const __m8 = (() => {
-// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
-const { guardarContraste, leerContraste } = __m1;
-
-function aplicar(boton, activo) {
-  document.documentElement.classList.toggle("alto-contraste", activo);
-  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
-}
-
-function crearBoton() {
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "secundario";
-  boton.textContent = "Alto contraste";
-  return boton;
-}
-
-function iniciar() {
-  const cabecera = document.querySelector("header");
-  if (!cabecera) return;
-  const boton = crearBoton();
-  const parrafo = document.createElement("p");
-  parrafo.append(boton);
-  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
-  aplicar(boton, leerContraste());
-  boton.addEventListener("click", () => {
-    const activo = boton.getAttribute("aria-pressed") !== "true";
-    aplicar(boton, activo);
-    guardarContraste(activo);
-  });
-}
-
-iniciar();
-
-return {  };
-})();
-
 // --- js/paginas/demo.js ---
-const __m9 = (() => {
+const __m8 = (() => {
 // Carga de los datos de demostración, compartida por la gestión y las páginas públicas.
-const { hayClaveGuardada, reemplazarDatos } = __m1;
-const { validarDatosImportados } = __m5;
-const { fechaDeHoy } = __m2;
-const { anunciar } = __m6;
+const { hayClaveGuardada, reemplazarDatos } = __m0;
+const { validarDatosImportados } = __m4;
+const { fechaDeHoy } = __m1;
+const { anunciar } = __m7;
 
 // Con doble clic (file://) el fetch está bloqueado: los datos llegan en dist/datos-demo.js.
 async function descargarDemo() {
@@ -882,4 +789,97 @@ async function cargarDemoSiNoHayDatos() {
 
 return { cargarDemoDesdeFichero, cargarDemoSiNoHayDatos };
 })();
+
+// --- js/paginas/portada.js ---
+// Portada pública: pinta proyectos, cifras de impacto y contacto con los datos guardados en el navegador.
+const { leerDatos } = __m0;
+const { formatearEuros } = __m1;
+const { nombreDelEje, progresoDeProyectos } = __m2;
+const { calcularResumen } = __m3;
+const { normalizarTelefono } = __m4;
+const { pintarImpacto } = __m7;
+const { cargarDemoSiNoHayDatos } = __m8;
+
+function crear(etiqueta, clase, texto) {
+  const elemento = document.createElement(etiqueta);
+  if (clase) elemento.className = clase;
+  if (texto !== undefined) elemento.textContent = texto; // textContent: los datos nunca se pintan como HTML
+  return elemento;
+}
+
+// Barra con role="progressbar"; el texto equivalente va debajo, a la vista.
+function crearBarraDeProgreso(proyecto) {
+  const barra = crear("div", "progreso-barra");
+  barra.setAttribute("role", "progressbar");
+  barra.setAttribute("aria-label", `Progreso de ${proyecto.titulo}`);
+  barra.setAttribute("aria-valuemin", "0");
+  barra.setAttribute("aria-valuemax", "100");
+  barra.setAttribute("aria-valuenow", String(proyecto.porcentaje));
+  const relleno = crear("span", "progreso-relleno");
+  relleno.style.setProperty("--ancho", `${proyecto.porcentaje}%`);
+  barra.append(relleno);
+  return barra;
+}
+
+function crearTarjetaDeProyecto(proyecto) {
+  const tarjeta = crear("li", "tarjeta tarjeta-proyecto");
+  const texto = `${formatearEuros(proyecto.recaudadoCentimos)} de ${formatearEuros(proyecto.objetivoCentimos)} (${proyecto.porcentaje} %)`;
+  const enlace = crear("a", "boton", `Donar a «${proyecto.titulo}»`);
+  enlace.href = `donar.html?proyecto=${encodeURIComponent(proyecto.id)}`;
+  tarjeta.append(
+    crear("span", "etiqueta", nombreDelEje(proyecto.eje)),
+    crear("h3", "", proyecto.titulo),
+    crear("p", "", proyecto.descripcion),
+    crearBarraDeProgreso(proyecto),
+    crear("p", "progreso-texto", texto),
+    enlace,
+  );
+  return tarjeta;
+}
+
+function pintarProyectos(datos) {
+  const proyectos = progresoDeProyectos(datos);
+  document.getElementById("sin-proyectos").hidden = proyectos.length > 0;
+  document.getElementById("lista-proyectos").replaceChildren(...proyectos.map(crearTarjetaDeProyecto));
+}
+
+function pintarCifras(datos) {
+  const resumen = calcularResumen(datos);
+  document.getElementById("cifra-total").textContent = formatearEuros(resumen.totalCentimos);
+  document.getElementById("cifra-donantes").textContent = String(resumen.numDonantes);
+  document.getElementById("cifra-donaciones").textContent = String(resumen.numDonaciones);
+  if (resumen.numDonaciones > 0) pintarImpacto("Con lo recaudado hasta ahora:", resumen.totalCentimos);
+}
+
+// El certificado de ejemplo es el de la última donación guardada en este mismo navegador.
+function pintarEnlaceAlCertificado(datos) {
+  const ultima = datos.donaciones.at(-1);
+  if (!ultima) return;
+  const enlace = document.getElementById("enlace-certificado");
+  enlace.href = `certificado.html?donacion=${ultima.id}`;
+  enlace.textContent = "Ver un ejemplo de certificado";
+}
+
+function pintarContacto(entidad) {
+  document.querySelectorAll(".nombre-entidad").forEach((sitio) => { sitio.textContent = entidad.denominacion; });
+  const correo = document.getElementById("pie-correo");
+  correo.textContent = entidad.correo;
+  correo.href = `mailto:${entidad.correo}`;
+  const telefono = document.getElementById("pie-telefono");
+  telefono.textContent = entidad.telefono;
+  telefono.href = `tel:+34${normalizarTelefono(entidad.telefono)}`;
+}
+
+function iniciar() {
+  const { datos, error } = leerDatos();
+  if (error) return; // la portada se queda con su texto de ejemplo; los avisos de datos dañados salen en la gestión
+  pintarProyectos(datos);
+  pintarCifras(datos);
+  pintarEnlaceAlCertificado(datos);
+  if (datos.entidad?.denominacion && datos.entidad.correo && datos.entidad.telefono) pintarContacto(datos.entidad);
+}
+
+await cargarDemoSiNoHayDatos(); // antes de pintar, para que la portada ya vea los datos
+iniciar();
+
 })();

@@ -1,107 +1,7 @@
 // Generado por scripts/empaquetar.mjs: no editar
 (async () => {
-// --- js/paginas/donaciones.js ---
-// Zona de la ONG: registro y listado de donaciones.
-const { leerDatos, guardarDatos, siguienteId } = __m1;
-const { fechaDeHoy, formatearEuros, formatearFecha, formatearFormaDePago, formatearPeriodicidad } = __m2;
-const { validarDonacion } = __m3;
-const { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } = __m5;
-
-const formulario = document.getElementById("formulario-donacion");
-
-function pintarSelectorDeDonantes(donantes) {
-  const selector = formulario.elements.donanteId;
-  selector.replaceChildren(new Option("Elige un donante", ""));
-  for (const donante of donantes) selector.append(new Option(donante.nombre, String(donante.id)));
-}
-
-function crearCelda(etiqueta, texto, esCabecera) {
-  const celda = document.createElement(esCabecera ? "th" : "td");
-  if (esCabecera) celda.scope = "row";
-  celda.dataset.label = etiqueta;
-  celda.textContent = texto;
-  return celda;
-}
-
-function crearCeldaCertificado(donacion, donante) {
-  const celda = document.createElement("td");
-  celda.dataset.label = "Certificado";
-  const enlace = document.createElement("a");
-  enlace.href = `certificado.html?donacion=${donacion.id}`;
-  enlace.textContent = "Ver certificado";
-  enlace.setAttribute("aria-label", `Ver certificado de ${donante?.nombre ?? "donante"} del ${formatearFecha(donacion.fecha)}`);
-  celda.append(enlace);
-  return celda;
-}
-
-// Más reciente primero; a igual fecha, la última registrada.
-function ordenarPorFecha(donaciones) {
-  return [...donaciones].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
-}
-
-function pintarListado(datos) {
-  document.getElementById("sin-donaciones").hidden = datos.donaciones.length > 0;
-  document.getElementById("tabla-donaciones").hidden = datos.donaciones.length === 0;
-  const cuerpo = document.querySelector("#tabla-donaciones tbody");
-  cuerpo.replaceChildren();
-  for (const donacion of ordenarPorFecha(datos.donaciones)) {
-    const donante = datos.donantes.find((d) => d.id === donacion.donanteId);
-    const fila = document.createElement("tr");
-    fila.append(
-      crearCelda("Fecha", formatearFecha(donacion.fecha), true),
-      crearCelda("Donante", donante?.nombre ?? "Donante borrado"),
-      crearCelda("Importe", formatearEuros(donacion.importeCentimos)),
-      crearCelda("Forma de pago", formatearFormaDePago(donacion.formaPago)),
-      crearCelda("Periodicidad", formatearPeriodicidad(donacion.periodicidad)),
-      crearCeldaCertificado(donacion, donante),
-    );
-    cuerpo.append(fila);
-  }
-}
-
-function leerFormulario() {
-  const valores = {};
-  for (const campo of ["donanteId", "fecha", "importe", "formaPago"]) valores[campo] = formulario.elements[campo].value.trim();
-  return valores;
-}
-
-async function guardar(evento) {
-  evento.preventDefault();
-  const datos = await datosParaGuardar();
-  if (!datos) return;
-  const valores = leerFormulario();
-  const { errores, importeCentimos } = validarDonacion(valores, datos.donantes, fechaDeHoy());
-  mostrarErrores(formulario, errores);
-  if (Object.keys(errores).length > 0) return;
-  const donacion = { id: siguienteId(datos), donanteId: Number(valores.donanteId), fecha: valores.fecha, importeCentimos, formaPago: valores.formaPago };
-  datos.donaciones.push(donacion);
-  const { error } = guardarDatos(datos);
-  if (error) return anunciar(error);
-  pintarListado(datos);
-  formulario.reset();
-  formulario.elements.fecha.value = fechaDeHoy();
-  anunciar("Donación guardada");
-}
-
-function iniciar() {
-  marcarPaginaActual();
-  const { datos, error } = leerDatos();
-  if (error) return anunciar(error);
-  const hayDonantes = datos.donantes.length > 0;
-  document.getElementById("sin-donantes").hidden = hayDonantes;
-  formulario.hidden = !hayDonantes;
-  pintarSelectorDeDonantes(datos.donantes);
-  formulario.elements.fecha.value = fechaDeHoy();
-  formulario.elements.fecha.max = fechaDeHoy();
-  pintarListado(datos);
-  formulario.addEventListener("submit", guardar);
-}
-
-iniciar();
-
-
 // --- js/almacen.js ---
-const __m1 = (() => {
+const __m0 = (() => {
 // Único módulo que toca localStorage. Todos los datos van bajo una sola clave versionada.
 
 const CLAVE = "donaciones.v1";
@@ -184,7 +84,7 @@ return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos
 })();
 
 // --- js/formato.js ---
-const __m2 = (() => {
+const __m1 = (() => {
 // Formato para mostrar (lógica pura).
 
 const FORMAS_DE_PAGO = {
@@ -238,10 +138,75 @@ function formatearPeriodicidad(periodicidad) {
 return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif, fechaDeHoy, formatearPeriodicidad };
 })();
 
+// --- js/proyectos.js ---
+const __m2 = (() => {
+// Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
+
+const EJES = [
+  { id: "alimentacion", nombre: "Alimentación" },
+  { id: "educacion", nombre: "Educación" },
+  { id: "salud", nombre: "Salud" },
+  { id: "igualdad", nombre: "Igualdad" },
+  { id: "emprendimiento", nombre: "Emprendimiento" },
+];
+
+function nombreDelEje(ejeId) {
+  return EJES.find((eje) => eje.id === ejeId)?.nombre ?? "";
+}
+
+function recaudadoDelProyecto(donaciones, proyectoId) {
+  return donaciones
+    .filter((d) => d.proyectoId === proyectoId)
+    .reduce((suma, d) => suma + d.importeCentimos, 0);
+}
+
+// La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
+function calcularProgreso(proyecto, donaciones) {
+  const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
+  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
+  return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
+}
+
+function progresoDeProyectos(datos) {
+  return (datos.proyectos ?? []).map((proyecto) => ({ ...proyecto, ...calcularProgreso(proyecto, datos.donaciones) }));
+}
+
+// Sin proyecto elegido ("" o sin dato) significa "Donde más se necesite".
+function validarProyecto(proyectoId, proyectos) {
+  if (proyectoId === undefined || proyectoId === null || proyectoId === "") return "";
+  return proyectos.some((p) => p.id === proyectoId) ? "" : "Elige un proyecto de la lista o «Donde más se necesite».";
+}
+
+function validarUnProyecto(proyecto, anteriores) {
+  if (!/^[a-z0-9-]+$/.test(String(proyecto.id ?? ""))) return "cada proyecto necesita un identificador con letras minúsculas, números y guiones.";
+  if (anteriores.includes(proyecto.id)) return `el identificador «${proyecto.id}» está repetido.`;
+  if (!String(proyecto.titulo ?? "").trim()) return `el proyecto «${proyecto.id}» necesita título.`;
+  if (!nombreDelEje(proyecto.eje)) return `el proyecto «${proyecto.id}» tiene un eje desconocido.`;
+  if (!String(proyecto.descripcion ?? "").trim()) return `el proyecto «${proyecto.id}» necesita descripción.`;
+  if (!Number.isInteger(proyecto.objetivoCentimos) || proyecto.objetivoCentimos <= 0) return `el objetivo de «${proyecto.id}» debe ser un importe positivo.`;
+  return "";
+}
+
+// Devuelve un texto de error o "" si la lista es correcta.
+function validarListaProyectos(proyectos) {
+  if (proyectos === undefined) return "";
+  if (!Array.isArray(proyectos)) return "Proyectos: la lista no tiene el formato esperado.";
+  const ids = [];
+  for (const proyecto of proyectos) {
+    const error = validarUnProyecto(proyecto, ids);
+    if (error) return `Proyectos: ${error}`;
+    ids.push(proyecto.id);
+  }
+  return "";
+}
+
+return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+})();
+
 // --- js/validacion.js ---
 const __m3 = (() => {
 // Validación (lógica pura). Cada función devuelve un texto de error o "" si todo va bien.
-const { validarListaProyectos, validarProyecto } = __m4;
+const { validarListaProyectos, validarProyecto } = __m2;
 
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 const LETRAS_JURIDICA = "ABCDEFGHJNPQRSUVW";
@@ -507,77 +472,81 @@ function validarPeriodicidad(valor) {
 return { normalizarNif, tipoDeNif, validarNif, convertirImporteACentimos, validarCodigoPostal, validarCorreo, normalizarTelefono, validarTelefono, validarLogo, validarEntidad, FORMAS_DE_PAGO_PUBLICAS, FORMAS_DE_PAGO_MANUALES, validarDonativoPublico, validarFecha, validarDonante, validarDonacion, validarDatosImportados, PERIODICIDADES, validarPeriodicidad };
 })();
 
-// --- js/proyectos.js ---
+// --- js/impacto.js ---
 const __m4 = (() => {
-// Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
+// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
 
-const EJES = [
-  { id: "alimentacion", nombre: "Alimentación" },
-  { id: "educacion", nombre: "Educación" },
-  { id: "salud", nombre: "Salud" },
-  { id: "igualdad", nombre: "Igualdad" },
-  { id: "emprendimiento", nombre: "Emprendimiento" },
+const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+
+// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
+const EQUIVALENCIAS = [
+  { euros: 15, texto: "un kit de material escolar" },
+  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
+  { euros: 60, texto: "material educativo para cuatro estudiantes" },
+  { euros: 150, texto: "parte de una beca agrícola" },
 ];
 
-function nombreDelEje(ejeId) {
-  return EJES.find((eje) => eje.id === ejeId)?.nombre ?? "";
+// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
+function calcularEquivalencias(importeCentimos) {
+  return EQUIVALENCIAS
+    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
+    .filter((e) => e.veces >= 1);
 }
 
-function recaudadoDelProyecto(donaciones, proyectoId) {
-  return donaciones
-    .filter((d) => d.proyectoId === proyectoId)
-    .reduce((suma, d) => suma + d.importeCentimos, 0);
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
 }
 
-// La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
-function calcularProgreso(proyecto, donaciones) {
-  const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
-  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
-  return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
+return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
+})();
+
+// --- js/paginas/contraste.js ---
+const __m5 = (() => {
+// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
+const { guardarContraste, leerContraste } = __m0;
+
+function aplicar(boton, activo) {
+  document.documentElement.classList.toggle("alto-contraste", activo);
+  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
 }
 
-function progresoDeProyectos(datos) {
-  return (datos.proyectos ?? []).map((proyecto) => ({ ...proyecto, ...calcularProgreso(proyecto, datos.donaciones) }));
+function crearBoton() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "secundario";
+  boton.textContent = "Alto contraste";
+  return boton;
 }
 
-// Sin proyecto elegido ("" o sin dato) significa "Donde más se necesite".
-function validarProyecto(proyectoId, proyectos) {
-  if (proyectoId === undefined || proyectoId === null || proyectoId === "") return "";
-  return proyectos.some((p) => p.id === proyectoId) ? "" : "Elige un proyecto de la lista o «Donde más se necesite».";
+function iniciar() {
+  const cabecera = document.querySelector("header");
+  if (!cabecera) return;
+  const boton = crearBoton();
+  const parrafo = document.createElement("p");
+  parrafo.append(boton);
+  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
+  aplicar(boton, leerContraste());
+  boton.addEventListener("click", () => {
+    const activo = boton.getAttribute("aria-pressed") !== "true";
+    aplicar(boton, activo);
+    guardarContraste(activo);
+  });
 }
 
-function validarUnProyecto(proyecto, anteriores) {
-  if (!/^[a-z0-9-]+$/.test(String(proyecto.id ?? ""))) return "cada proyecto necesita un identificador con letras minúsculas, números y guiones.";
-  if (anteriores.includes(proyecto.id)) return `el identificador «${proyecto.id}» está repetido.`;
-  if (!String(proyecto.titulo ?? "").trim()) return `el proyecto «${proyecto.id}» necesita título.`;
-  if (!nombreDelEje(proyecto.eje)) return `el proyecto «${proyecto.id}» tiene un eje desconocido.`;
-  if (!String(proyecto.descripcion ?? "").trim()) return `el proyecto «${proyecto.id}» necesita descripción.`;
-  if (!Number.isInteger(proyecto.objetivoCentimos) || proyecto.objetivoCentimos <= 0) return `el objetivo de «${proyecto.id}» debe ser un importe positivo.`;
-  return "";
-}
+iniciar();
 
-// Devuelve un texto de error o "" si la lista es correcta.
-function validarListaProyectos(proyectos) {
-  if (proyectos === undefined) return "";
-  if (!Array.isArray(proyectos)) return "Proyectos: la lista no tiene el formato esperado.";
-  const ids = [];
-  for (const proyecto of proyectos) {
-    const error = validarUnProyecto(proyecto, ids);
-    if (error) return `Proyectos: ${error}`;
-    ids.push(proyecto.id);
-  }
-  return "";
-}
-
-return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+return {  };
 })();
 
 // --- js/paginas/comun.js ---
-const __m5 = (() => {
+const __m6 = (() => {
 // Funciones de página compartidas por varias pantallas.
-const { leerDatos, datosVacios } = __m1;
-const { formatearEuros } = __m2;
-const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m6;
+const { leerDatos, datosVacios } = __m0;
+const { formatearEuros } = __m1;
+const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m4;
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -726,72 +695,103 @@ function pintarCabeceraPublica(entidad) {
 return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarErrores, descargarJson, pintarImpacto, pintarCabeceraPublica };
 })();
 
-// --- js/impacto.js ---
-const __m6 = (() => {
-// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+// --- js/paginas/donaciones.js ---
+// Zona de la ONG: registro y listado de donaciones.
+const { leerDatos, guardarDatos, siguienteId } = __m0;
+const { fechaDeHoy, formatearEuros, formatearFecha, formatearFormaDePago, formatearPeriodicidad } = __m1;
+const { validarDonacion } = __m3;
+const { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } = __m6;
 
-const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+const formulario = document.getElementById("formulario-donacion");
 
-// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
-const EQUIVALENCIAS = [
-  { euros: 15, texto: "un kit de material escolar" },
-  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
-  { euros: 60, texto: "material educativo para cuatro estudiantes" },
-  { euros: 150, texto: "parte de una beca agrícola" },
-];
-
-// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
-function calcularEquivalencias(importeCentimos) {
-  return EQUIVALENCIAS
-    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
-    .filter((e) => e.veces >= 1);
+function pintarSelectorDeDonantes(donantes) {
+  const selector = formulario.elements.donanteId;
+  selector.replaceChildren(new Option("Elige un donante", ""));
+  for (const donante of donantes) selector.append(new Option(donante.nombre, String(donante.id)));
 }
 
-
-// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
-function fraseEquivalencia(e) {
-  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+function crearCelda(etiqueta, texto, esCabecera) {
+  const celda = document.createElement(esCabecera ? "th" : "td");
+  if (esCabecera) celda.scope = "row";
+  celda.dataset.label = etiqueta;
+  celda.textContent = texto;
+  return celda;
 }
 
-return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
-})();
-
-// --- js/paginas/contraste.js ---
-const __m7 = (() => {
-// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
-const { guardarContraste, leerContraste } = __m1;
-
-function aplicar(boton, activo) {
-  document.documentElement.classList.toggle("alto-contraste", activo);
-  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
+function crearCeldaCertificado(donacion, donante) {
+  const celda = document.createElement("td");
+  celda.dataset.label = "Certificado";
+  const enlace = document.createElement("a");
+  enlace.href = `certificado.html?donacion=${donacion.id}`;
+  enlace.textContent = "Ver certificado";
+  enlace.setAttribute("aria-label", `Ver certificado de ${donante?.nombre ?? "donante"} del ${formatearFecha(donacion.fecha)}`);
+  celda.append(enlace);
+  return celda;
 }
 
-function crearBoton() {
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "secundario";
-  boton.textContent = "Alto contraste";
-  return boton;
+// Más reciente primero; a igual fecha, la última registrada.
+function ordenarPorFecha(donaciones) {
+  return [...donaciones].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+}
+
+function pintarListado(datos) {
+  document.getElementById("sin-donaciones").hidden = datos.donaciones.length > 0;
+  document.getElementById("tabla-donaciones").hidden = datos.donaciones.length === 0;
+  const cuerpo = document.querySelector("#tabla-donaciones tbody");
+  cuerpo.replaceChildren();
+  for (const donacion of ordenarPorFecha(datos.donaciones)) {
+    const donante = datos.donantes.find((d) => d.id === donacion.donanteId);
+    const fila = document.createElement("tr");
+    fila.append(
+      crearCelda("Fecha", formatearFecha(donacion.fecha), true),
+      crearCelda("Donante", donante?.nombre ?? "Donante borrado"),
+      crearCelda("Importe", formatearEuros(donacion.importeCentimos)),
+      crearCelda("Forma de pago", formatearFormaDePago(donacion.formaPago)),
+      crearCelda("Periodicidad", formatearPeriodicidad(donacion.periodicidad)),
+      crearCeldaCertificado(donacion, donante),
+    );
+    cuerpo.append(fila);
+  }
+}
+
+function leerFormulario() {
+  const valores = {};
+  for (const campo of ["donanteId", "fecha", "importe", "formaPago"]) valores[campo] = formulario.elements[campo].value.trim();
+  return valores;
+}
+
+async function guardar(evento) {
+  evento.preventDefault();
+  const datos = await datosParaGuardar();
+  if (!datos) return;
+  const valores = leerFormulario();
+  const { errores, importeCentimos } = validarDonacion(valores, datos.donantes, fechaDeHoy());
+  mostrarErrores(formulario, errores);
+  if (Object.keys(errores).length > 0) return;
+  const donacion = { id: siguienteId(datos), donanteId: Number(valores.donanteId), fecha: valores.fecha, importeCentimos, formaPago: valores.formaPago };
+  datos.donaciones.push(donacion);
+  const { error } = guardarDatos(datos);
+  if (error) return anunciar(error);
+  pintarListado(datos);
+  formulario.reset();
+  formulario.elements.fecha.value = fechaDeHoy();
+  anunciar("Donación guardada");
 }
 
 function iniciar() {
-  const cabecera = document.querySelector("header");
-  if (!cabecera) return;
-  const boton = crearBoton();
-  const parrafo = document.createElement("p");
-  parrafo.append(boton);
-  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
-  aplicar(boton, leerContraste());
-  boton.addEventListener("click", () => {
-    const activo = boton.getAttribute("aria-pressed") !== "true";
-    aplicar(boton, activo);
-    guardarContraste(activo);
-  });
+  marcarPaginaActual();
+  const { datos, error } = leerDatos();
+  if (error) return anunciar(error);
+  const hayDonantes = datos.donantes.length > 0;
+  document.getElementById("sin-donantes").hidden = hayDonantes;
+  formulario.hidden = !hayDonantes;
+  pintarSelectorDeDonantes(datos.donantes);
+  formulario.elements.fecha.value = fechaDeHoy();
+  formulario.elements.fecha.max = fechaDeHoy();
+  pintarListado(datos);
+  formulario.addEventListener("submit", guardar);
 }
 
 iniciar();
 
-return {  };
-})();
 })();

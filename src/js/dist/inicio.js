@@ -1,46 +1,7 @@
 // Generado por scripts/empaquetar.mjs: no editar
 (async () => {
-// --- js/paginas/inicio.js ---
-// Página de inicio: cargar los datos de demostración y borrar todos los datos.
-const { leerDatos, borrarTodo } = __m1;
-const { fechaDeHoy } = __m2;
-const { anunciar, confirmar, descargarJson, marcarPaginaActual } = __m3;
-const { cargarDemoDesdeFichero } = __m6;
-
-function hayDatosGuardados() {
-  const { datos, error } = leerDatos();
-  if (error) return true; // datos ilegibles: también hay que pedir permiso antes de pisarlos
-  return Boolean(datos.entidad) || datos.donantes.length > 0 || datos.donaciones.length > 0;
-}
-
-async function cargarDemo() {
-  if (hayDatosGuardados() && !(await confirmar("Ya hay datos guardados. ¿Quieres sustituirlos por los de demostración?"))) return;
-  const error = await cargarDemoDesdeFichero();
-  anunciar(error ?? "Datos de demostración cargados.");
-}
-
-async function borrarDatos() {
-  if (!(await confirmar("Se borrarán todos los datos guardados en este navegador. ¿Seguro?"))) return;
-  borrarTodo();
-  anunciar("Todos los datos se han borrado.");
-}
-
-function descargarCopia() {
-  const { datos, error } = leerDatos();
-  if (error) return anunciar(error);
-  if (!hayDatosGuardados()) return anunciar("No hay datos que descargar.");
-  descargarJson(`copia-de-seguridad-${fechaDeHoy()}.json`, datos);
-  anunciar("Copia de seguridad descargada.");
-}
-
-marcarPaginaActual();
-document.getElementById("cargar-demo").addEventListener("click", cargarDemo);
-document.getElementById("copia-seguridad").addEventListener("click", descargarCopia);
-document.getElementById("borrar-datos").addEventListener("click", borrarDatos);
-
-
 // --- js/almacen.js ---
-const __m1 = (() => {
+const __m0 = (() => {
 // Único módulo que toca localStorage. Todos los datos van bajo una sola clave versionada.
 
 const CLAVE = "donaciones.v1";
@@ -123,7 +84,7 @@ return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos
 })();
 
 // --- js/formato.js ---
-const __m2 = (() => {
+const __m1 = (() => {
 // Formato para mostrar (lógica pura).
 
 const FORMAS_DE_PAGO = {
@@ -177,12 +138,81 @@ function formatearPeriodicidad(periodicidad) {
 return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif, fechaDeHoy, formatearPeriodicidad };
 })();
 
-// --- js/paginas/comun.js ---
+// --- js/impacto.js ---
+const __m2 = (() => {
+// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+
+const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+
+// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
+const EQUIVALENCIAS = [
+  { euros: 15, texto: "un kit de material escolar" },
+  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
+  { euros: 60, texto: "material educativo para cuatro estudiantes" },
+  { euros: 150, texto: "parte de una beca agrícola" },
+];
+
+// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
+function calcularEquivalencias(importeCentimos) {
+  return EQUIVALENCIAS
+    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
+    .filter((e) => e.veces >= 1);
+}
+
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+}
+
+return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
+})();
+
+// --- js/paginas/contraste.js ---
 const __m3 = (() => {
+// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
+const { guardarContraste, leerContraste } = __m0;
+
+function aplicar(boton, activo) {
+  document.documentElement.classList.toggle("alto-contraste", activo);
+  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
+}
+
+function crearBoton() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "secundario";
+  boton.textContent = "Alto contraste";
+  return boton;
+}
+
+function iniciar() {
+  const cabecera = document.querySelector("header");
+  if (!cabecera) return;
+  const boton = crearBoton();
+  const parrafo = document.createElement("p");
+  parrafo.append(boton);
+  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
+  aplicar(boton, leerContraste());
+  boton.addEventListener("click", () => {
+    const activo = boton.getAttribute("aria-pressed") !== "true";
+    aplicar(boton, activo);
+    guardarContraste(activo);
+  });
+}
+
+iniciar();
+
+return {  };
+})();
+
+// --- js/paginas/comun.js ---
+const __m4 = (() => {
 // Funciones de página compartidas por varias pantallas.
-const { leerDatos, datosVacios } = __m1;
-const { formatearEuros } = __m2;
-const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m4;
+const { leerDatos, datosVacios } = __m0;
+const { formatearEuros } = __m1;
+const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m2;
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -331,119 +361,75 @@ function pintarCabeceraPublica(entidad) {
 return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarErrores, descargarJson, pintarImpacto, pintarCabeceraPublica };
 })();
 
-// --- js/impacto.js ---
-const __m4 = (() => {
-// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+// --- js/proyectos.js ---
+const __m5 = (() => {
+// Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
 
-const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
-
-// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
-const EQUIVALENCIAS = [
-  { euros: 15, texto: "un kit de material escolar" },
-  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
-  { euros: 60, texto: "material educativo para cuatro estudiantes" },
-  { euros: 150, texto: "parte de una beca agrícola" },
+const EJES = [
+  { id: "alimentacion", nombre: "Alimentación" },
+  { id: "educacion", nombre: "Educación" },
+  { id: "salud", nombre: "Salud" },
+  { id: "igualdad", nombre: "Igualdad" },
+  { id: "emprendimiento", nombre: "Emprendimiento" },
 ];
 
-// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
-function calcularEquivalencias(importeCentimos) {
-  return EQUIVALENCIAS
-    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
-    .filter((e) => e.veces >= 1);
+function nombreDelEje(ejeId) {
+  return EJES.find((eje) => eje.id === ejeId)?.nombre ?? "";
 }
 
-
-// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
-function fraseEquivalencia(e) {
-  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+function recaudadoDelProyecto(donaciones, proyectoId) {
+  return donaciones
+    .filter((d) => d.proyectoId === proyectoId)
+    .reduce((suma, d) => suma + d.importeCentimos, 0);
 }
 
-return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
-})();
-
-// --- js/paginas/contraste.js ---
-const __m5 = (() => {
-// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
-const { guardarContraste, leerContraste } = __m1;
-
-function aplicar(boton, activo) {
-  document.documentElement.classList.toggle("alto-contraste", activo);
-  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
+// La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
+function calcularProgreso(proyecto, donaciones) {
+  const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
+  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
+  return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
 }
 
-function crearBoton() {
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "secundario";
-  boton.textContent = "Alto contraste";
-  return boton;
+function progresoDeProyectos(datos) {
+  return (datos.proyectos ?? []).map((proyecto) => ({ ...proyecto, ...calcularProgreso(proyecto, datos.donaciones) }));
 }
 
-function iniciar() {
-  const cabecera = document.querySelector("header");
-  if (!cabecera) return;
-  const boton = crearBoton();
-  const parrafo = document.createElement("p");
-  parrafo.append(boton);
-  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
-  aplicar(boton, leerContraste());
-  boton.addEventListener("click", () => {
-    const activo = boton.getAttribute("aria-pressed") !== "true";
-    aplicar(boton, activo);
-    guardarContraste(activo);
-  });
+// Sin proyecto elegido ("" o sin dato) significa "Donde más se necesite".
+function validarProyecto(proyectoId, proyectos) {
+  if (proyectoId === undefined || proyectoId === null || proyectoId === "") return "";
+  return proyectos.some((p) => p.id === proyectoId) ? "" : "Elige un proyecto de la lista o «Donde más se necesite».";
 }
 
-iniciar();
-
-return {  };
-})();
-
-// --- js/paginas/demo.js ---
-const __m6 = (() => {
-// Carga de los datos de demostración, compartida por la gestión y las páginas públicas.
-const { hayClaveGuardada, reemplazarDatos } = __m1;
-const { validarDatosImportados } = __m7;
-const { fechaDeHoy } = __m2;
-const { anunciar } = __m3;
-
-// Con doble clic (file://) el fetch está bloqueado: los datos llegan en dist/datos-demo.js.
-async function descargarDemo() {
-  if (globalThis.DATOS_DEMO) return globalThis.DATOS_DEMO;
-  const respuesta = await fetch("../data/demo.json");
-  if (!respuesta.ok) throw new Error("No se encuentra el fichero de demostración.");
-  return respuesta.json();
+function validarUnProyecto(proyecto, anteriores) {
+  if (!/^[a-z0-9-]+$/.test(String(proyecto.id ?? ""))) return "cada proyecto necesita un identificador con letras minúsculas, números y guiones.";
+  if (anteriores.includes(proyecto.id)) return `el identificador «${proyecto.id}» está repetido.`;
+  if (!String(proyecto.titulo ?? "").trim()) return `el proyecto «${proyecto.id}» necesita título.`;
+  if (!nombreDelEje(proyecto.eje)) return `el proyecto «${proyecto.id}» tiene un eje desconocido.`;
+  if (!String(proyecto.descripcion ?? "").trim()) return `el proyecto «${proyecto.id}» necesita descripción.`;
+  if (!Number.isInteger(proyecto.objetivoCentimos) || proyecto.objetivoCentimos <= 0) return `el objetivo de «${proyecto.id}» debe ser un importe positivo.`;
+  return "";
 }
 
-// Descarga, valida y guarda data/demo.json. Devuelve un texto de error o nada.
-async function cargarDemoDesdeFichero() {
-  try {
-    const demo = await descargarDemo();
-    const errorDeFormato = validarDatosImportados(demo, fechaDeHoy());
-    if (errorDeFormato) throw new Error(errorDeFormato);
-    return reemplazarDatos(demo).error;
-  } catch (fallo) {
-    return `No se han podido cargar los datos de demostración. ${fallo.message}`;
+// Devuelve un texto de error o "" si la lista es correcta.
+function validarListaProyectos(proyectos) {
+  if (proyectos === undefined) return "";
+  if (!Array.isArray(proyectos)) return "Proyectos: la lista no tiene el formato esperado.";
+  const ids = [];
+  for (const proyecto of proyectos) {
+    const error = validarUnProyecto(proyecto, ids);
+    if (error) return `Proyectos: ${error}`;
+    ids.push(proyecto.id);
   }
+  return "";
 }
 
-// Solo si la clave no existe: nunca pisa datos guardados (ni datos dañados).
-// Devuelve true si ha cargado la demo, para que la página se pinte después.
-async function cargarDemoSiNoHayDatos() {
-  if (hayClaveGuardada()) return false;
-  const error = await cargarDemoDesdeFichero();
-  anunciar(error ?? "Se han cargado datos de demostración ficticios.");
-  return !error;
-}
-
-return { cargarDemoDesdeFichero, cargarDemoSiNoHayDatos };
+return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
 })();
 
 // --- js/validacion.js ---
-const __m7 = (() => {
+const __m6 = (() => {
 // Validación (lógica pura). Cada función devuelve un texto de error o "" si todo va bien.
-const { validarListaProyectos, validarProyecto } = __m8;
+const { validarListaProyectos, validarProyecto } = __m5;
 
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 const LETRAS_JURIDICA = "ABCDEFGHJNPQRSUVW";
@@ -709,68 +695,82 @@ function validarPeriodicidad(valor) {
 return { normalizarNif, tipoDeNif, validarNif, convertirImporteACentimos, validarCodigoPostal, validarCorreo, normalizarTelefono, validarTelefono, validarLogo, validarEntidad, FORMAS_DE_PAGO_PUBLICAS, FORMAS_DE_PAGO_MANUALES, validarDonativoPublico, validarFecha, validarDonante, validarDonacion, validarDatosImportados, PERIODICIDADES, validarPeriodicidad };
 })();
 
-// --- js/proyectos.js ---
-const __m8 = (() => {
-// Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
+// --- js/paginas/demo.js ---
+const __m7 = (() => {
+// Carga de los datos de demostración, compartida por la gestión y las páginas públicas.
+const { hayClaveGuardada, reemplazarDatos } = __m0;
+const { validarDatosImportados } = __m6;
+const { fechaDeHoy } = __m1;
+const { anunciar } = __m4;
 
-const EJES = [
-  { id: "alimentacion", nombre: "Alimentación" },
-  { id: "educacion", nombre: "Educación" },
-  { id: "salud", nombre: "Salud" },
-  { id: "igualdad", nombre: "Igualdad" },
-  { id: "emprendimiento", nombre: "Emprendimiento" },
-];
-
-function nombreDelEje(ejeId) {
-  return EJES.find((eje) => eje.id === ejeId)?.nombre ?? "";
+// Con doble clic (file://) el fetch está bloqueado: los datos llegan en dist/datos-demo.js.
+async function descargarDemo() {
+  if (globalThis.DATOS_DEMO) return globalThis.DATOS_DEMO;
+  const respuesta = await fetch("../data/demo.json");
+  if (!respuesta.ok) throw new Error("No se encuentra el fichero de demostración.");
+  return respuesta.json();
 }
 
-function recaudadoDelProyecto(donaciones, proyectoId) {
-  return donaciones
-    .filter((d) => d.proyectoId === proyectoId)
-    .reduce((suma, d) => suma + d.importeCentimos, 0);
-}
-
-// La barra no pasa del 100 %, pero el dinero recaudado sí se muestra entero.
-function calcularProgreso(proyecto, donaciones) {
-  const recaudadoCentimos = recaudadoDelProyecto(donaciones, proyecto.id);
-  const porcentaje = Math.min(100, Math.round((recaudadoCentimos * 100) / proyecto.objetivoCentimos));
-  return { recaudadoCentimos, objetivoCentimos: proyecto.objetivoCentimos, porcentaje };
-}
-
-function progresoDeProyectos(datos) {
-  return (datos.proyectos ?? []).map((proyecto) => ({ ...proyecto, ...calcularProgreso(proyecto, datos.donaciones) }));
-}
-
-// Sin proyecto elegido ("" o sin dato) significa "Donde más se necesite".
-function validarProyecto(proyectoId, proyectos) {
-  if (proyectoId === undefined || proyectoId === null || proyectoId === "") return "";
-  return proyectos.some((p) => p.id === proyectoId) ? "" : "Elige un proyecto de la lista o «Donde más se necesite».";
-}
-
-function validarUnProyecto(proyecto, anteriores) {
-  if (!/^[a-z0-9-]+$/.test(String(proyecto.id ?? ""))) return "cada proyecto necesita un identificador con letras minúsculas, números y guiones.";
-  if (anteriores.includes(proyecto.id)) return `el identificador «${proyecto.id}» está repetido.`;
-  if (!String(proyecto.titulo ?? "").trim()) return `el proyecto «${proyecto.id}» necesita título.`;
-  if (!nombreDelEje(proyecto.eje)) return `el proyecto «${proyecto.id}» tiene un eje desconocido.`;
-  if (!String(proyecto.descripcion ?? "").trim()) return `el proyecto «${proyecto.id}» necesita descripción.`;
-  if (!Number.isInteger(proyecto.objetivoCentimos) || proyecto.objetivoCentimos <= 0) return `el objetivo de «${proyecto.id}» debe ser un importe positivo.`;
-  return "";
-}
-
-// Devuelve un texto de error o "" si la lista es correcta.
-function validarListaProyectos(proyectos) {
-  if (proyectos === undefined) return "";
-  if (!Array.isArray(proyectos)) return "Proyectos: la lista no tiene el formato esperado.";
-  const ids = [];
-  for (const proyecto of proyectos) {
-    const error = validarUnProyecto(proyecto, ids);
-    if (error) return `Proyectos: ${error}`;
-    ids.push(proyecto.id);
+// Descarga, valida y guarda data/demo.json. Devuelve un texto de error o nada.
+async function cargarDemoDesdeFichero() {
+  try {
+    const demo = await descargarDemo();
+    const errorDeFormato = validarDatosImportados(demo, fechaDeHoy());
+    if (errorDeFormato) throw new Error(errorDeFormato);
+    return reemplazarDatos(demo).error;
+  } catch (fallo) {
+    return `No se han podido cargar los datos de demostración. ${fallo.message}`;
   }
-  return "";
 }
 
-return { EJES, nombreDelEje, recaudadoDelProyecto, calcularProgreso, progresoDeProyectos, validarProyecto, validarListaProyectos };
+// Solo si la clave no existe: nunca pisa datos guardados (ni datos dañados).
+// Devuelve true si ha cargado la demo, para que la página se pinte después.
+async function cargarDemoSiNoHayDatos() {
+  if (hayClaveGuardada()) return false;
+  const error = await cargarDemoDesdeFichero();
+  anunciar(error ?? "Se han cargado datos de demostración ficticios.");
+  return !error;
+}
+
+return { cargarDemoDesdeFichero, cargarDemoSiNoHayDatos };
 })();
+
+// --- js/paginas/inicio.js ---
+// Página de inicio: cargar los datos de demostración y borrar todos los datos.
+const { leerDatos, borrarTodo } = __m0;
+const { fechaDeHoy } = __m1;
+const { anunciar, confirmar, descargarJson, marcarPaginaActual } = __m4;
+const { cargarDemoDesdeFichero } = __m7;
+
+function hayDatosGuardados() {
+  const { datos, error } = leerDatos();
+  if (error) return true; // datos ilegibles: también hay que pedir permiso antes de pisarlos
+  return Boolean(datos.entidad) || datos.donantes.length > 0 || datos.donaciones.length > 0;
+}
+
+async function cargarDemo() {
+  if (hayDatosGuardados() && !(await confirmar("Ya hay datos guardados. ¿Quieres sustituirlos por los de demostración?"))) return;
+  const error = await cargarDemoDesdeFichero();
+  anunciar(error ?? "Datos de demostración cargados.");
+}
+
+async function borrarDatos() {
+  if (!(await confirmar("Se borrarán todos los datos guardados en este navegador. ¿Seguro?"))) return;
+  borrarTodo();
+  anunciar("Todos los datos se han borrado.");
+}
+
+function descargarCopia() {
+  const { datos, error } = leerDatos();
+  if (error) return anunciar(error);
+  if (!hayDatosGuardados()) return anunciar("No hay datos que descargar.");
+  descargarJson(`copia-de-seguridad-${fechaDeHoy()}.json`, datos);
+  anunciar("Copia de seguridad descargada.");
+}
+
+marcarPaginaActual();
+document.getElementById("cargar-demo").addEventListener("click", cargarDemo);
+document.getElementById("copia-seguridad").addEventListener("click", descargarCopia);
+document.getElementById("borrar-datos").addEventListener("click", borrarDatos);
+
 })();
