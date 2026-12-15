@@ -10,13 +10,16 @@ Los módulos ES no funcionan abriendo el fichero con `file://`, así que hay que
 python -m http.server 8000
 ```
 
-Después se abre <http://localhost:8000/src/>, que es la portada pública. La zona de la ONG está en <http://localhost:8000/src/gestion.html>: allí el botón **Cargar datos de demostración** rellena la ficha de la entidad, los donantes, los proyectos y las donaciones ficticias.
+Después se abre <http://localhost:8000/src/>, que es la portada pública, con los proyectos y su progreso. La zona de la ONG está en <http://localhost:8000/src/gestion.html>: allí el botón **Cargar datos de demostración** rellena la ficha de la entidad, los donantes, los proyectos y las donaciones ficticias.
 
 No hay nada que instalar: sin frameworks, sin dependencias y sin servicios externos.
 
 **Cuenta de demostración (dato ficticio de prueba)**: en `mi-area.html` se entra como Lucía Marín Ficticia con el NIF `46183925V` y la contraseña `demo-singa-2026`. En `data/demo.json` solo se guardan su sal y su hash PBKDF2, no la contraseña.
 
 ## Funcionalidades
+
+- **Web pública** (spec `web-publica`): portada (`index.html`) con los cinco ejes, **proyectos con barra de progreso** (recaudado entre objetivo), cifras de impacto y la sección "Tu donación desgrava". En `donar.html` se elige el destino de la donación ("Donde más se necesite" o un proyecto). Todas las páginas públicas comparten la cabecera y el pie de la portada.
+- **Mi área** (`mi-area.html`): la persona donante crea su área de forma opcional al donar, con una contraseña de al menos 8 caracteres. Se guarda solo la sal y el hash (PBKDF2, SHA-256, 100 000 iteraciones), nunca la contraseña. Con su NIF y su contraseña ve su resumen (total, donaciones y si es socia), su impacto, sus donaciones con el enlace a cada certificado y los certificados anuales; puede descargar o suprimir sus datos y darse de baja como socia. La sesión dura lo que la pestaña. Es una barrera de navegación en un prototipo sin servidor, no seguridad real. Solo una persona nueva puede crear su área al donar, para que nadie se apropie de un NIF ya registrado.
 
 - **Núcleo**: ficha de la entidad con logo, misión y contacto; página pública de donación (`donar.html`) con pago simulado; alta de donantes; registro de donaciones; certificado individual del artículo 24 imprimible o en PDF; panel con totales y donaciones por mes.
 - **Mejoras**: certificado anual por donante y ejercicio, histórico por donante y donaciones periódicas ("hacerse socio", simuladas).
