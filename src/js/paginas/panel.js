@@ -12,6 +12,17 @@ function crearCelda(etiqueta, texto, esCabecera) {
   return celda;
 }
 
+// La barra es solo decoración: el importe ya está escrito en la celda, por eso va con aria-hidden.
+function crearCeldaImporte(mes) {
+  const celda = crearCelda("Importe", formatearEuros(mes.totalCentimos));
+  const barra = document.createElement("span");
+  barra.className = "barra";
+  barra.setAttribute("aria-hidden", "true");
+  barra.style.setProperty("--ancho", `${mes.porcentaje}%`);
+  celda.append(barra);
+  return celda;
+}
+
 function pintarTabla(porMes) {
   const cuerpo = document.querySelector("#tabla-meses tbody");
   for (const mes of porMes) {
@@ -19,7 +30,7 @@ function pintarTabla(porMes) {
     fila.append(
       crearCelda("Mes", formatearMes(mes.mes), true),
       crearCelda("Donaciones", String(mes.numero)),
-      crearCelda("Importe", formatearEuros(mes.totalCentimos)),
+      crearCeldaImporte(mes),
     );
     cuerpo.append(fila);
   }

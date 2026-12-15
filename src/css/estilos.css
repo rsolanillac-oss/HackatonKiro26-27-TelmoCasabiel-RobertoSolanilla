@@ -123,6 +123,9 @@ button[aria-pressed="true"]::before { content: "✓ "; }
 .totales dt { font-weight: bold; }
 .totales dd { margin: 0; font-size: 1.5rem; }
 
+/* Barras del panel: solo CSS. El ancho llega en la variable --ancho (porcentaje) */
+.barra { display: block; height: 0.75rem; width: var(--ancho); margin-top: 0.25rem; background: var(--barra); border-radius: 0.25rem; }
+
 /* Certificado */
 .certificado { border: 2px solid var(--texto); padding: 1rem; margin-bottom: 1rem; }
 .certificado dt { font-weight: bold; }

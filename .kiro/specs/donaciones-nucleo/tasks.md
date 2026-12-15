@@ -79,8 +79,8 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
   - [ ] 7.4 Revisar el aviso de pago simulado junto al botón y que no exista ningún campo bancario
     - _Requisitos: 8.5, 9.4_
 
-- [ ] 8. Panel completo
-  - [ ] 8.1 Añadir al panel las barras solo con CSS (`width: var(--ancho)`, `aria-hidden="true"`), el mensaje cuando no hay donaciones y la tabla con `<caption>` que pasa a tarjetas por debajo de 600 px
+- [x] 8. Panel completo
+  - [x] 8.1 Añadir al panel las barras solo con CSS (`width: var(--ancho)`, `aria-hidden="true"`), el mensaje cuando no hay donaciones y la tabla con `<caption>` que pasa a tarjetas por debajo de 600 px
     - _Requisitos: 10.2, 10.3, 10.4, 10.5_
 
 - [x] 9. Zona de gestión: donantes y donaciones
