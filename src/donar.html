@@ -105,6 +105,19 @@
       </p>
       <p>Fecha de la donación: <strong id="fecha-hoy"></strong></p>
 
+      <h2>Mi área (opcional)</h2>
+      <p>
+        <input id="crearArea" name="crearArea" type="checkbox">
+        <label class="en-linea" for="crearArea">Crear mi área de donante para ver mis donaciones y certificados</label>
+      </p>
+      <div id="bloque-contrasena" hidden>
+        <p>
+          <label for="contrasena">Contraseña (obligatoria, mínimo 8 caracteres)</label>
+          <input id="contrasena" name="contrasena" type="password" minlength="8" autocomplete="new-password">
+        </p>
+        <p>Guardamos tu contraseña cifrada (PBKDF2), nunca tal cual.</p>
+      </div>
+
       <h2>Protección de datos</h2>
       <div class="aviso">
         <p><strong>Responsable:</strong> <span id="responsable"></span>.</p>

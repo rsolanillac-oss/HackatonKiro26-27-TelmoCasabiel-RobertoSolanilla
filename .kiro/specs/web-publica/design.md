@@ -26,8 +26,8 @@
 ## Estilos
 Según `diseno.md`. Los componentes nuevos (`.cabecera-publica`, `.hero`, `.tarjeta`, `.progreso`, `.pie-publico`) se añaden a `estilos.css` y solo usan variables, para que el alto contraste funcione.
 
-## Mi área (diseño previsto)
-Página `mi-area.html` con un formulario de NIF y nombre (reutiliza la búsqueda de donante por NIF de `validacion.js`). Si coinciden, muestra el histórico (`historicoDelDonante`), los enlaces a sus certificados y los botones de descargar y suprimir datos de `privacidad-datos.js`.
+## Mi área
+Página `mi-area.html` con un formulario de NIF y contraseña. `cuenta.js` (lógica pura) crea y comprueba la credencial con PBKDF2 de `crypto.subtle` (SHA-256, 100 000 iteraciones, sal de 16 bytes) y guarda en el donante `credencial: { sal, hash }` en base64. La contraseña se crea, de forma opcional, en `donar.html` y solo para donantes nuevos. La sesión es el id del donante en `sessionStorage`. Muestra el histórico (`historicoDelDonante`), los certificados, el impacto y los botones de descargar y suprimir de `privacidad-datos.js` (que no exporta la credencial y la borra al suprimir). La baja de socio guarda `bajaSocio` con la fecha en el donante.
 
 ## Pruebas
 - `tests/proyectos.test.js`: recaudado, porcentaje, validación y coherencia de la demo.

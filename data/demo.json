@@ -27,7 +27,8 @@
     {
       "id": 1, "tipo": "fisica", "nombre": "Lucía Marín Ficticia", "nif": "46183925V",
       "direccion": "Calle Ejemplo 12", "codigoPostal": "50001", "municipio": "Zaragoza", "provincia": "Zaragoza",
-      "consentimiento": { "aceptado": true, "fecha": "2026-08-03", "versionPolitica": "1.0" }
+      "consentimiento": { "aceptado": true, "fecha": "2026-08-03", "versionPolitica": "1.0" },
+      "credencial": { "sal": "igFna3BHluoKRGvl+sp4bA==", "hash": "CqB5nZrnyspQCxWEwayW/63cZI8o2w0obIbrVr8zqh8=" }
     },
     {
       "id": 2, "tipo": "fisica", "nombre": "Andrés Prado Inventado", "nif": "52746318G",
@@ -56,16 +57,16 @@
     }
   ],
   "donaciones": [
-    { "id": 7, "proyectoId": "leche", "donanteId": 1, "fecha": "2026-08-05", "importeCentimos": 2000, "formaPago": "bizum" },
+    { "id": 7, "proyectoId": "leche", "donanteId": 1, "fecha": "2026-08-05", "importeCentimos": 2000, "formaPago": "bizum", "periodicidad": "mensual" },
     { "id": 8, "proyectoId": "salud", "donanteId": 2, "fecha": "2026-08-12", "importeCentimos": 5000, "formaPago": "tarjeta" },
-    { "id": 9, "proyectoId": "leche", "donanteId": 1, "fecha": "2026-09-05", "importeCentimos": 2000, "formaPago": "bizum" },
+    { "id": 9, "proyectoId": "leche", "donanteId": 1, "fecha": "2026-09-05", "importeCentimos": 2000, "formaPago": "bizum", "periodicidad": "mensual" },
     { "id": 10, "proyectoId": "leche", "donanteId": 3, "fecha": "2026-09-20", "importeCentimos": 10000, "formaPago": "transferencia" },
     { "id": 11, "proyectoId": "escuela", "donanteId": 5, "fecha": "2026-09-28", "importeCentimos": 25000, "formaPago": "transferencia" },
-    { "id": 12, "proyectoId": "leche", "donanteId": 1, "fecha": "2026-10-05", "importeCentimos": 2000, "formaPago": "bizum" },
+    { "id": 12, "proyectoId": "leche", "donanteId": 1, "fecha": "2026-10-05", "importeCentimos": 2000, "formaPago": "bizum", "periodicidad": "mensual" },
     { "id": 13, "proyectoId": "salud", "donanteId": 4, "fecha": "2026-10-09", "importeCentimos": 3500, "formaPago": "efectivo" },
     { "id": 14, "proyectoId": "salud", "donanteId": 2, "fecha": "2026-10-22", "importeCentimos": 5000, "formaPago": "domiciliacion" },
     { "id": 15, "proyectoId": "hilo-y-aguja", "donanteId": 6, "fecha": "2026-11-06", "importeCentimos": 50000, "formaPago": "transferencia" },
-    { "id": 16, "proyectoId": "leche", "donanteId": 1, "fecha": "2026-11-05", "importeCentimos": 2000, "formaPago": "bizum" },
+    { "id": 16, "proyectoId": "leche", "donanteId": 1, "fecha": "2026-11-05", "importeCentimos": 2000, "formaPago": "bizum", "periodicidad": "mensual" },
     { "id": 17, "proyectoId": "salud", "donanteId": 3, "fecha": "2026-12-01", "importeCentimos": 12550, "formaPago": "tarjeta" },
     { "id": 18, "proyectoId": "escuela", "donanteId": 5, "fecha": "2026-12-10", "importeCentimos": 30000, "formaPago": "transferencia" },
     { "id": 19, "proyectoId": "leche", "donanteId": 1, "fecha": "2023-03-10", "importeCentimos": 6000, "formaPago": "bizum" },

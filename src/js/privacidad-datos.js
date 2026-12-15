@@ -19,7 +19,8 @@ export function exportarDatosDelDonante(datos, donanteId) {
   const donante = datos.donantes.find((d) => d.id === donanteId);
   if (!donante) return null;
   const donaciones = datos.donaciones.filter((d) => d.donanteId === donanteId);
-  return { donante, donaciones, certificadosEmitidos: certificadosDelDonante(datos, donanteId, donaciones) };
+  const { credencial, ...fichaSinCredencial } = donante; // la sal y el hash no se entregan
+  return { donante: fichaSinCredencial, donaciones, certificadosEmitidos: certificadosDelDonante(datos, donanteId, donaciones) };
 }
 
 // Vacía lo que no hace falta conservar. Se queda el NIF, el consentimiento, las donaciones y los certificados.
@@ -32,5 +33,6 @@ export function suprimirDatosDelDonante(datos, donanteId) {
   donante.municipio = "";
   donante.provincia = "";
   donante.suprimido = true;
+  delete donante.credencial; // sin contraseña no se puede volver a entrar en Mi área
   return true;
 }

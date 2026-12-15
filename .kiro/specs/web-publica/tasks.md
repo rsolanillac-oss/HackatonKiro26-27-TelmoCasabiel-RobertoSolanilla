@@ -16,7 +16,7 @@ Cada tarea es un commit, con `node --test tests/` en verde.
   - [x] 4.1 `index.html` y `portada.js`, con los estilos del sistema de diseño
   - [x] 4.2 `mi-area.html` como marcador
     - _Requisitos: 1, 2, 5.1_
-- [ ] 5. Mi área (más adelante)
-  - [ ] 5.1 Identificación por NIF y nombre, histórico, certificados y derechos sobre los datos
+- [x] 5. Mi área
+  - [x] 5.1 Cuenta con contraseña cifrada (PBKDF2, `cuenta.js`), acceso por NIF y contraseña, histórico, certificados, baja de socio y derechos sobre los datos
     - _Requisitos: 5_
 - [ ] 6. Llevar la cabecera y el pie nuevos a `donar`, `certificado`, `aviso-legal` y `privacidad` (más adelante)

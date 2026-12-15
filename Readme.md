@@ -14,6 +14,8 @@ Después se abre <http://localhost:8000/src/>, que es la portada pública. La zo
 
 No hay nada que instalar: sin frameworks, sin dependencias y sin servicios externos.
 
+**Cuenta de demostración (dato ficticio de prueba)**: en `mi-area.html` se entra como Lucía Marín Ficticia con el NIF `46183925V` y la contraseña `demo-singa-2026`. En `data/demo.json` solo se guardan su sal y su hash PBKDF2, no la contraseña.
+
 ## Funcionalidades
 
 - **Núcleo**: ficha de la entidad con logo, misión y contacto; página pública de donación (`donar.html`) con pago simulado; alta de donantes; registro de donaciones; certificado individual del artículo 24 imprimible o en PDF; panel con totales y donaciones por mes.

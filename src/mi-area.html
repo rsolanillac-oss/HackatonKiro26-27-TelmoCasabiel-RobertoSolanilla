@@ -32,9 +32,63 @@
   </header>
 
   <main id="contenido" tabindex="-1">
-    <h1>Mi área</h1>
-    <p class="aviso">Esta zona estará disponible muy pronto. Aquí podrás consultar tus donaciones, descargar tus certificados y gestionar tus datos.</p>
-    <p><a class="boton" href="donar.html">Dona ahora</a> <a class="boton secundario" href="index.html">Volver al inicio</a></p>
+    <h1 id="titulo">Mi área</h1>
+    <div role="status"></div>
+
+    <section id="acceso" aria-labelledby="titulo-acceso">
+      <h2 id="titulo-acceso">Entra en tu área</h2>
+      <p>Aquí ves tus donaciones y certificados. Si todavía no tienes área, puedes crearla al <a href="donar.html">donar</a>.</p>
+      <form id="formulario-acceso" novalidate>
+        <p>
+          <label for="nif">NIF (obligatorio)</label>
+          <input id="nif" name="nif" type="text" required autocomplete="username" autocapitalize="characters" spellcheck="false">
+        </p>
+        <p>
+          <label for="contrasena">Contraseña (obligatoria)</label>
+          <input id="contrasena" name="contrasena" type="password" required autocomplete="current-password">
+        </p>
+        <p id="error-acceso" class="error" role="alert" hidden></p>
+        <p><button type="submit">Entrar</button></p>
+      </form>
+    </section>
+
+    <section id="area" hidden aria-labelledby="saludo">
+      <h2 id="saludo" tabindex="-1"></h2>
+      <p><button type="button" id="cerrar-sesion" class="secundario">Cerrar sesión</button></p>
+
+      <dl class="totales">
+        <div><dt>Total donado</dt><dd id="total-donado"></dd></div>
+        <div><dt>Donaciones</dt><dd id="num-donaciones"></dd></div>
+        <div><dt>Socio</dt><dd id="es-socio"></dd></div>
+      </dl>
+      <p><button type="button" id="baja-socio" class="secundario" hidden>Darme de baja como socio</button></p>
+
+      <div id="impacto" hidden>
+        <h2>Lo que has conseguido</h2>
+        <p id="impacto-intro"></p>
+        <ul id="lista-impacto" class="lista-impacto"></ul>
+        <p class="aviso" id="impacto-aviso"></p>
+      </div>
+
+      <h2>Mis donaciones</h2>
+      <p id="sin-donaciones" hidden>Todavía no tienes donaciones.</p>
+      <table id="tabla-donaciones">
+        <caption>Mis donaciones</caption>
+        <thead>
+          <tr><th scope="col">Fecha</th><th scope="col">Importe</th><th scope="col">Periodicidad</th><th scope="col">Certificado</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Certificado anual</h2>
+      <ul id="lista-anuales"></ul>
+
+      <h2>Mis datos</h2>
+      <p>
+        <button type="button" id="descargar-datos" class="secundario">Descargar mis datos (JSON)</button>
+        <button type="button" id="suprimir-datos" class="secundario">Suprimir mis datos</button>
+      </p>
+    </section>
   </main>
 
   <footer class="pie-publico">
@@ -47,6 +101,6 @@
       <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
     </div>
   </footer>
-  <script type="module" src="js/paginas/contraste.js"></script>
+  <script type="module" src="js/paginas/mi-area.js"></script>
 </body>
 </html>

@@ -37,5 +37,5 @@ La parte pública pasa a ser la web principal de la ONG: una portada cuidada, pr
 ### 5. Mi área (se implementa después)
 **Historia:** como persona donante, quiero ver mis donaciones y mis certificados sin pasar por la ONG.
 1. La portada enlaza a `mi-area.html`. Hasta que se implemente, esa página explica que llegará pronto.
-2. Cuando se implemente: la persona se identifica con su NIF y su nombre (el prototipo no tiene cuentas, la separación es de navegación), y ve su histórico, sus certificados y sus datos con las opciones de descargar y suprimir ya existentes.
-3. No se piden datos nuevos: se cumple `proteccion-datos.md`.
+2. La persona se identifica con su NIF y una contraseña que crea de forma opcional al donar (mínimo 8 caracteres, guardada solo como sal y hash PBKDF2). Si falla, el mensaje no dice si falló el NIF o la contraseña. Ve su histórico, sus certificados y sus datos con las opciones de descargar y suprimir, y puede darse de baja como socio. La sesión dura lo que la pestaña. El prototipo no tiene servidor: es una barrera de navegación, no seguridad real.
+3. La contraseña es el único dato nuevo y es opcional: se cumple `proteccion-datos.md`.

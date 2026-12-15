@@ -1,6 +1,7 @@
 // Página pública de donación: se genera con la ficha y guarda donante y donación (pago simulado).
 import { leerDatos, guardarDatos, siguienteId } from "../almacen.js";
 import { camposQueFaltan } from "../certificado.js";
+import { crearCredencial, validarContrasena } from "../cuenta.js";
 import { fechaDeHoy } from "../formato.js";
 import { validarProyecto } from "../proyectos.js";
 import { convertirImporteACentimos, normalizarNif, normalizarTelefono, validarDonativoPublico } from "../validacion.js";
@@ -57,6 +58,8 @@ function leerFormulario() {
   for (const campo of campos) valores[campo] = formulario.elements[campo].value.trim();
   valores.consentimiento = formulario.elements.consentimiento.checked;
   valores.periodicidad = formulario.elements.periodicidad.value;
+  valores.crearArea = formulario.elements.crearArea.checked;
+  valores.contrasena = formulario.elements.contrasena.value; // sin recortar: los espacios cuentan
   return valores;
 }
 
@@ -77,16 +80,28 @@ function crearDonacion(datos, donante, valores, importeCentimos, hoy) {
   return donacion;
 }
 
-function donar(evento) {
+// Solo una persona nueva puede crear su área aquí: si el NIF ya existe, cualquiera podría quedarse con su cuenta.
+function errorDeContrasena(valores, donanteExistente) {
+  if (!valores.crearArea) return "";
+  const error = validarContrasena(valores.contrasena);
+  if (error) return error;
+  return donanteExistente ? "Ya hay una persona registrada con ese NIF. Para crear su área, contacta con la entidad." : "";
+}
+
+async function donar(evento) {
   evento.preventDefault();
   const { datos, error } = leerDatos(); // se lee otra vez por si otra pestaña ha cambiado los datos
   if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
   const valores = leerFormulario();
   const { errores, donanteExistente, importeCentimos } = validarDonativoPublico(valores, datos.donantes, datos.proyectos ?? []);
+  const errorContrasena = errorDeContrasena(valores, donanteExistente);
+  if (errorContrasena) errores.contrasena = errorContrasena;
   mostrarErrores(formulario, errores);
   if (Object.keys(errores).length > 0) return;
   const hoy = fechaDeHoy();
   const donante = donanteExistente ?? crearDonante(datos, valores, hoy);
+  if (valores.crearArea) donante.credencial = await crearCredencial(valores.contrasena);
+  if (valores.periodicidad === "mensual") delete donante.bajaSocio; // vuelve a ser socio
   const donacion = crearDonacion(datos, donante, valores, importeCentimos, hoy);
   datos.donaciones.push(donacion);
   const resultado = guardarDatos(datos);
@@ -119,6 +134,9 @@ function iniciar() {
   botonesImporte.forEach((boton) => boton.addEventListener("click", () => elegirImporte(boton)));
   formulario.elements.importe.addEventListener("input", marcarBotonElegido);
   formulario.elements.tipo.addEventListener("change", cambiarEtiquetaDeNombre);
+  formulario.elements.crearArea.addEventListener("change", () => {
+    mostrar("bloque-contrasena", formulario.elements.crearArea.checked);
+  });
   formulario.addEventListener("submit", donar);
 }
 
