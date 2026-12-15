@@ -1,5 +1,6 @@
 // Funciones de página compartidas por varias pantallas.
 import { leerDatos, datosVacios } from "../almacen.js";
+import "./contraste.js";
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
 export function anunciar(mensaje) {

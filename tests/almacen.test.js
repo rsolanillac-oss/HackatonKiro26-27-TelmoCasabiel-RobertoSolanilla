@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { leerDatos, guardarDatos, reemplazarDatos, borrarTodo, siguienteId, datosVacios } from "../src/js/almacen.js";
+import { leerDatos, guardarDatos, reemplazarDatos, borrarTodo, siguienteId, datosVacios, leerContraste, guardarContraste } from "../src/js/almacen.js";
 
 // localStorage simulado. "lleno" hace que setItem falle, como cuando se acaba el espacio.
 function simularAlmacenamiento() {
@@ -76,4 +76,15 @@ test("siguienteId entrega ids distintos y crecientes", () => {
   assert.equal(siguienteId(datos), 1);
   assert.equal(siguienteId(datos), 2);
   assert.equal(datos.siguienteId, 3);
+});
+
+test("Extra 14: la preferencia de alto contraste se guarda, se lee y no depende de los datos", () => {
+  simularAlmacenamiento();
+  assert.equal(leerContraste(), false);
+  guardarContraste(true);
+  assert.equal(leerContraste(), true);
+  borrarTodo();
+  assert.equal(leerContraste(), true);
+  guardarContraste(false);
+  assert.equal(leerContraste(), false);
 });

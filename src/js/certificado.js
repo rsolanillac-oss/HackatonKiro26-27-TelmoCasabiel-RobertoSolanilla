@@ -7,6 +7,11 @@ export const MENCION_MECENAZGO =
 export const MENCION_IRREVOCABLE =
   "La donación tiene carácter irrevocable, sin perjuicio de lo establecido en las normas imperativas civiles que regulan la revocación de donaciones";
 
+const RESTO_IRREVOCABLE = "tienen carácter irrevocable, sin perjuicio de lo establecido en las normas imperativas civiles que regulan la revocación de donaciones";
+
+// En el certificado anual hay varias donaciones, así que la mención va en plural.
+export const MENCION_IRREVOCABLE_ANUAL = `Las donaciones ${RESTO_IRREVOCABLE}`;
+
 const CAMPOS_OBLIGATORIOS = {
   denominacion: "Denominación",
   nif: "NIF",
@@ -73,9 +78,29 @@ export function armarCertificadoAnual(entidad, donante, donaciones, ejercicio, h
     ...base,
     numero: numeroDeCertificadoAnual(donante.id, ejercicio),
     titulo: "Certificado anual de donativos",
+    mencionIrrevocable: MENCION_IRREVOCABLE_ANUAL,
     ejercicio,
     tipoDonacion: "Donaciones dinerarias",
     lineas: lista.map((d) => ({ fecha: formatearFecha(d.fecha), importe: formatearEuros(d.importeCentimos), formaPago: formatearFormaDePago(d.formaPago) })),
     total: formatearEuros(total),
   };
+}
+
+function frasesDeLaDonacion(c) {
+  if (!c.ejercicio) return [`${c.tipoDonacion}. Fecha ${c.fecha}. Importe ${c.importe}. Forma de pago: ${c.formaPago}.`];
+  const lineas = c.lineas.map((l) => `${l.fecha}, ${l.importe}, ${l.formaPago}.`);
+  return [`Donaciones del ejercicio ${c.ejercicio}.`, ...lineas, `Total donado: ${c.total}.`];
+}
+
+// Texto que lee la voz del navegador. Va aparte para poder probarlo sin navegador.
+export function textoParaLeer(c) {
+  return [
+    `${c.titulo}. Número ${c.numero}.`,
+    `Entidad: ${c.entidad.denominacion}, NIF ${c.entidad.nif}, domicilio fiscal ${c.entidad.domicilio}.`,
+    `Persona donante: ${c.donante.nombre}, NIF ${c.donante.nif}, domicilio fiscal ${c.donante.domicilio}.`,
+    `${c.mencionMecenazgo}.`,
+    ...frasesDeLaDonacion(c),
+    `${c.mencionIrrevocable}.`,
+    `Expedido en ${c.lugarExpedicion}, el ${c.fechaEmision}. Firma: ${c.firmanteNombre}, ${c.firmanteCargo}.`,
+  ].join(" ");
 }

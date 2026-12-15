@@ -119,9 +119,9 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
 
 - [x]* 12. Certificado con diseño profesional (marco, logo, tipografía y número destacado) listo para imprimir o guardar como PDF
   - _Requisitos: 4.1, 4.4_
-- [ ]* 13. Botón "Leer certificado en voz alta" con `speechSynthesis` y botón de parar, oculto si el navegador no lo soporta
+- [x]* 13. Botón "Leer certificado en voz alta" con `speechSynthesis` y botón de parar, oculto si el navegador no lo soporta
   - _Requisitos: 4.1, 7.1_
-- [ ]* 14. Interruptor de alto contraste con la preferencia guardada
+- [x]* 14. Interruptor de alto contraste con la preferencia guardada
   - _Requisitos: 7.2_
 - [ ]* 15. Simulador sencillo de la deducción del IRPF (función pura con test)
   - _Requisitos: 3.5_

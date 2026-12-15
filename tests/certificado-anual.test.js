@@ -1,6 +1,6 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
-import { donacionesDelEjercicio, numeroDeCertificadoAnual, armarCertificadoAnual, MENCION_MECENAZGO, MENCION_IRREVOCABLE } from "../src/js/certificado.js";
+import { donacionesDelEjercicio, numeroDeCertificadoAnual, armarCertificadoAnual, armarCertificado, textoParaLeer, MENCION_MECENAZGO, MENCION_IRREVOCABLE, MENCION_IRREVOCABLE_ANUAL } from "../src/js/certificado.js";
 
 const entidad = {
   denominacion: "Asociación Ejemplo Solidaria", nif: "G12345674", domicilio: "Calle Inventada 1, 28000 Madrid",
@@ -32,7 +32,9 @@ test("Mejora 1.1: mantiene el contenido del artículo 24", () => {
   assert.equal(c.entidad.nif, "G12345674");
   assert.equal(c.donante.nif, "12345678Z");
   assert.equal(c.mencionMecenazgo, MENCION_MECENAZGO);
-  assert.equal(c.mencionIrrevocable, MENCION_IRREVOCABLE);
+  assert.equal(c.mencionIrrevocable, MENCION_IRREVOCABLE_ANUAL);
+  assert.match(MENCION_IRREVOCABLE_ANUAL, /^Las donaciones tienen carácter irrevocable, sin perjuicio de lo establecido/);
+  assert.notEqual(MENCION_IRREVOCABLE_ANUAL, MENCION_IRREVOCABLE);
   assert.equal(c.lugarExpedicion, "Madrid");
   assert.equal(c.fechaEmision, "15/12/2026");
   assert.equal(c.firmanteCargo, "Presidenta");
@@ -50,4 +52,14 @@ test("Mejora 1.4: un ejercicio sin donaciones da lista vacía y total cero", () 
   const c = armarCertificadoAnual(entidad, donante, donaciones, 2024, "2026-12-15");
   assert.equal(c.lineas.length, 0);
   assert.match(c.total, /0,00/);
+});
+
+test("Extra 13: el texto para leer en voz alta incluye los datos del certificado individual y del anual", () => {
+  const individual = textoParaLeer(armarCertificado(entidad, donante, donaciones[0], "2026-12-15"));
+  assert.match(individual, /Importe 19,99/);
+  assert.match(individual, /La donación tiene carácter irrevocable/);
+  const anual = textoParaLeer(armarCertificadoAnual(entidad, donante, donaciones, 2026, "2026-12-15"));
+  assert.match(anual, /Total donado: 30,00/);
+  assert.match(anual, /Las donaciones tienen carácter irrevocable/);
+  assert.match(anual, /NIF 12345678Z/);
 });

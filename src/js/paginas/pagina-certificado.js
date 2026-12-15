@@ -1,8 +1,8 @@
 // Página del certificado: lo ve la persona donante al donar y la ONG desde el listado.
 import { leerDatos } from "../almacen.js";
-import { armarCertificado, armarCertificadoAnual, camposQueFaltan } from "../certificado.js";
+import { armarCertificado, armarCertificadoAnual, camposQueFaltan, textoParaLeer } from "../certificado.js";
 import { fechaDeHoy } from "../formato.js";
-import { pintarCabeceraPublica } from "./comun.js";
+import { anunciar, pintarCabeceraPublica } from "./comun.js";
 
 const parametros = new URLSearchParams(location.search);
 const contenedor = document.getElementById("certificado");
@@ -87,6 +87,26 @@ function crearSeccionDonacion(c) {
   return crearSeccion(`Donaciones del ejercicio ${c.ejercicio}`, crearTablaAnual(c), total);
 }
 
+// Lectura en voz alta con la voz del navegador. Si no la tiene, los botones siguen ocultos.
+function configurarLectura(c) {
+  if (!("speechSynthesis" in window)) return;
+  const leer = document.getElementById("leer");
+  const parar = document.getElementById("parar");
+  leer.hidden = false;
+  parar.hidden = false;
+  leer.addEventListener("click", () => {
+    window.speechSynthesis.cancel();
+    const lectura = new SpeechSynthesisUtterance(textoParaLeer(c));
+    lectura.lang = "es-ES";
+    window.speechSynthesis.speak(lectura);
+    anunciar("Leyendo el certificado en voz alta.");
+  });
+  parar.addEventListener("click", () => {
+    window.speechSynthesis.cancel();
+    anunciar("Lectura detenida.");
+  });
+}
+
 function pintarCertificado(entidad, c) {
   contenedor.append(
     crearCabecera(entidad, c),
@@ -99,6 +119,7 @@ function pintarCertificado(entidad, c) {
   );
   contenedor.hidden = false;
   document.getElementById("acciones").hidden = false;
+  configurarLectura(c);
 }
 
 function mostrarMensaje(texto, enlace, textoEnlace) {

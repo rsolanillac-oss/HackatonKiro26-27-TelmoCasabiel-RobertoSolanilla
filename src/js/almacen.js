@@ -40,6 +40,26 @@ export function borrarTodo() {
   localStorage.removeItem(CLAVE);
 }
 
+// Preferencia de alto contraste. Va con su propia clave porque no es un dato de donaciones:
+// así "Borrar todos los datos" no cambia cómo se ve la página.
+const CLAVE_CONTRASTE = "donaciones.contraste";
+
+export function leerContraste() {
+  try {
+    return localStorage.getItem(CLAVE_CONTRASTE) === "si";
+  } catch {
+    return false;
+  }
+}
+
+export function guardarContraste(activo) {
+  try {
+    localStorage.setItem(CLAVE_CONTRASTE, activo ? "si" : "no");
+  } catch {
+    // Si no se puede guardar, el contraste sigue activo en esta página y ya está.
+  }
+}
+
 // Entrega el siguiente identificador. La página debe guardar los datos después.
 export function siguienteId(datos) {
   const id = datos.siguienteId;

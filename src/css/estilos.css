@@ -181,6 +181,28 @@ td button { margin: 0 0.5rem 0.5rem 0; }
   header, footer { padding: 1rem 2rem; }
 }
 
+/* Lo que lleva hidden no se ve, aunque otra regla le ponga display */
+[hidden] { display: none !important; }
+
+/* Alto contraste: fondo negro, texto blanco y amarillo. Se activa con el interruptor de la cabecera */
+.alto-contraste {
+  --texto: #ffffff;
+  --fondo: #000000;
+  --fondo-suave: #000000;
+  --principal: #ffff00;
+  --borde: #ffffff;
+  --error: #ff9999;
+  --foco: #00ffff;
+  --barra: #ffff00;
+}
+.alto-contraste button, .alto-contraste .boton, .alto-contraste button[aria-pressed="true"] { color: #000000; }
+.alto-contraste button.secundario, .alto-contraste .boton.secundario { color: var(--principal); }
+.alto-contraste .certificado { background: var(--fondo); box-shadow: none; }
+.alto-contraste .certificado dt { color: var(--texto); }
+.alto-contraste dialog { color: #000000; background: #ffffff; }
+.alto-contraste button[aria-pressed="true"] { background: var(--principal); }
+.alto-contraste button.secundario[aria-pressed="true"] { background: var(--principal); color: #000000; }
+
 /* Sin animaciones si la persona lo prefiere */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -192,7 +214,7 @@ td button { margin: 0 0.5rem 0.5rem 0; }
 @media print {
   body { color: #000000; background: #ffffff; }
   header, footer, .no-imprimir, .saltar, [role="status"] { display: none !important; }
-  .certificado { border: 4px double #000000; outline: 1px solid #000000; box-shadow: none; margin: 0.5rem; padding: 1rem 1.5rem; break-inside: avoid; font-size: 10.5pt; line-height: 1.4; }
+  .certificado { border: 4px double #000000; outline: 1px solid #000000; box-shadow: none; background: #ffffff; color: #000000; margin: 0.5rem; padding: 1rem 1.5rem; break-inside: avoid; font-size: 10.5pt; line-height: 1.4; }
   .certificado dl { display: grid; grid-template-columns: 12rem 1fr; }
   .cert-cabecera, .cert-seccion h3 { border-color: #000000; }
   .cert-cabecera h2, .cert-seccion h3, .cert-cabecera .cert-numero { color: #000000; }
@@ -201,4 +223,6 @@ td button { margin: 0 0.5rem 0.5rem 0; }
   .certificado dd { margin-bottom: 0.25rem; }
   .espacio-firma { height: 2.5rem; border-color: #000000; }
   .certificado h2, .certificado h3 { margin-top: 0.25rem; }
+  .alto-contraste .certificado { background: #ffffff; }
+  .alto-contraste .certificado, .alto-contraste .certificado * { color: #000000; border-color: #000000; }
 }
