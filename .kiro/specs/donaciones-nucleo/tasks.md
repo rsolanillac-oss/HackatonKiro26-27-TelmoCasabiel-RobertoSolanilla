@@ -95,12 +95,12 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
   - [x] 9.5 Listado de la más reciente a la más antigua con fecha dd/mm/aaaa, donante, importe en euros, forma de pago y enlace "Ver certificado"; incluye las donaciones hechas desde `donar.html`
     - _Requisitos: 3.6, 7.5, 9.10_
 
-- [ ] 10. Certificado y páginas legales completos
-  - [ ] 10.1 En `certificado.html`: mensaje con enlace si la donación no existe, y bloqueo con enlace a la ficha si la entidad está incompleta o no acogida; título "Certificado de donativo" y espacio de firma
+- [x] 10. Certificado y páginas legales completos
+  - [x] 10.1 En `certificado.html`: mensaje con enlace si la donación no existe, y bloqueo con enlace a la ficha si la entidad está incompleta o no acogida; título "Certificado de donativo" y espacio de firma
     - _Requisitos: 4.1, 4.2, 4.3_
-  - [ ] 10.2 Hoja `@media print` (A4, negro sobre blanco, sin menús, pie ni botones) y comprobación en 320 px sin desplazamiento horizontal
+  - [x] 10.2 Hoja `@media print` (A4, negro sobre blanco, sin menús, pie ni botones) y comprobación en 320 px sin desplazamiento horizontal
     - _Requisitos: 4.4, 4.5_
-  - [ ] 10.3 Crear `aviso-legal.html` y `privacidad.html` con el texto orientativo, la mención al pago simulado y la cabecera pública
+  - [x] 10.3 Crear `aviso-legal.html` y `privacidad.html` con el texto orientativo, la mención al pago simulado y la cabecera pública
     - _Requisitos: 7.6, 8.1, 8.2_
 
 - [ ] 11. Revisión final y documentación
