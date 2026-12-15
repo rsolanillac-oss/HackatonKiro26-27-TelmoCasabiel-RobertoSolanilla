@@ -18,10 +18,10 @@ Orden: certificado anual, histórico y donaciones periódicas. Cada tarea es un 
   - [x] 3.2 `donantes.html`: botón "Ver histórico", tablas de donaciones y de totales por año con enlaces a los certificados, y anuncio en `role="status"`
     - _Requisitos: 2.1, 2.2, 2.3, 2.4_
 
-- [ ] 4. Donaciones periódicas (hacerse socio)
-  - [ ] 4.1 `validacion.js`: `PERIODICIDADES` y `validarPeriodicidad`, usada por `validarDonativoPublico`, con tests en `tests/periodicidad.test.js`
+- [x] 4. Donaciones periódicas (hacerse socio)
+  - [x] 4.1 `validacion.js`: `PERIODICIDADES` y `validarPeriodicidad`, usada por `validarDonativoPublico`, con tests en `tests/periodicidad.test.js`
     - _Requisitos: 3.5, 3.6_
-  - [ ] 4.2 `donar.html`: opciones "Una vez" y "Quiero hacerme socio (cada mes)", aviso de simulación y periodicidad guardada en la donación
+  - [x] 4.2 `donar.html`: opciones "Una vez" y "Quiero hacerme socio (cada mes)", aviso de simulación y periodicidad guardada en la donación
     - _Requisitos: 3.1, 3.2, 3.3_
-  - [ ] 4.3 Mostrar la periodicidad en el certificado individual y en el listado de donaciones
+  - [x] 4.3 Mostrar la periodicidad en el certificado individual y en el listado de donaciones
     - _Requisitos: 3.4_

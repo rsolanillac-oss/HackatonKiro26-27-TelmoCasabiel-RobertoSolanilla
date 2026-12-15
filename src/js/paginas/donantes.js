@@ -1,6 +1,6 @@
 // Zona de la ONG: alta, edición y listado de donantes.
 import { leerDatos, guardarDatos, siguienteId } from "../almacen.js";
-import { enmascararNif, fechaDeHoy, formatearEuros, formatearFecha, formatearFormaDePago } from "../formato.js";
+import { enmascararNif, fechaDeHoy, formatearEuros, formatearFecha, formatearFormaDePago, formatearPeriodicidad } from "../formato.js";
 import { historicoDelDonante } from "../resumen.js";
 import { normalizarNif, validarDonante } from "../validacion.js";
 import { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } from "./comun.js";
@@ -110,6 +110,7 @@ function pintarDonacionesDelDonante(donante, donaciones) {
       crearCelda("Fecha", formatearFecha(donacion.fecha), true),
       crearCelda("Importe", formatearEuros(donacion.importeCentimos)),
       crearCelda("Forma de pago", formatearFormaDePago(donacion.formaPago)),
+      crearCelda("Periodicidad", formatearPeriodicidad(donacion.periodicidad)),
       crearCeldaEnlace("Certificado", "Ver certificado", `certificado.html?donacion=${donacion.id}`, `Ver certificado del ${formatearFecha(donacion.fecha)} de ${donante.nombre}`),
     );
     cuerpo.append(tr);

@@ -67,6 +67,17 @@
       </p>
 
       <h2>Tu donación</h2>
+      <fieldset>
+        <legend>¿Cómo quieres donar?</legend>
+        <p>
+          <input id="periodicidad-unica" name="periodicidad" type="radio" value="unica" checked>
+          <label class="en-linea" for="periodicidad-unica">Una vez</label>
+        </p>
+        <p>
+          <input id="periodicidad-mensual" name="periodicidad" type="radio" value="mensual">
+          <label class="en-linea" for="periodicidad-mensual">Quiero hacerme socio (una aportación cada mes)</label>
+        </p>
+      </fieldset>
       <p id="etiqueta-rapidos"><strong>Elige un importe</strong></p>
       <div class="importes" role="group" aria-labelledby="etiqueta-rapidos">
         <button type="button" class="secundario" data-importe="20" aria-pressed="false">20 €</button>
@@ -101,7 +112,7 @@
         <label class="en-linea" for="consentimiento">Acepto el tratamiento de mis datos para gestionar mi donación y emitir mi certificado (obligatorio)</label>
       </p>
 
-      <p class="aviso"><strong>El pago es simulado.</strong> No se cobra nada y no se piden ni se guardan datos de tarjeta, IBAN ni otros datos bancarios.</p>
+      <p class="aviso"><strong>El pago es simulado.</strong> No se cobra nada, no se programa ningún cargo mensual y no se piden ni se guardan datos de tarjeta, IBAN ni otros datos bancarios.</p>
       <p><button type="submit">Donar</button></p>
     </form>
   </main>

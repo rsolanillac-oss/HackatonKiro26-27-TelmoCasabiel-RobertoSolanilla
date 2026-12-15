@@ -41,7 +41,7 @@ export function armarCertificado(entidad, donante, donacion, hoy) {
       domicilio: `${donante.direccion}, ${donante.codigoPostal} ${donante.municipio} (${donante.provincia})`,
     },
     mencionMecenazgo: MENCION_MECENAZGO,
-    tipoDonacion: "Donación dineraria",
+    tipoDonacion: donacion.periodicidad === "mensual" ? "Donación dineraria periódica (mensual)" : "Donación dineraria",
     fecha: formatearFecha(donacion.fecha),
     importe: formatearEuros(donacion.importeCentimos),
     formaPago: formatearFormaDePago(donacion.formaPago),

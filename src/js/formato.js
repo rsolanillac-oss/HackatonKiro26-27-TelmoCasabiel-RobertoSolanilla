@@ -43,3 +43,7 @@ export function fechaDeHoy() {
   const dia = String(hoy.getDate()).padStart(2, "0");
   return `${hoy.getFullYear()}-${mes}-${dia}`;
 }
+
+export function formatearPeriodicidad(periodicidad) {
+  return periodicidad === "mensual" ? "Mensual (socio)" : "Una vez";
+}

@@ -179,6 +179,8 @@ export function validarDonativoPublico(formulario, donantes) {
   const importe = convertirImporteACentimos(formulario.importe);
   if (importe.error) errores.importe = importe.error;
   if (!FORMAS_DE_PAGO_PUBLICAS.includes(formulario.formaPago)) errores.formaPago = "Elige una forma de pago.";
+  const errorPeriodicidad = validarPeriodicidad(formulario.periodicidad);
+  if (errorPeriodicidad) errores.periodicidad = errorPeriodicidad;
   if (!formulario.consentimiento) errores.consentimiento = "Para donar tienes que aceptar el tratamiento de tus datos.";
   return { errores, donanteExistente, importeCentimos: importe.centimos };
 }
@@ -243,4 +245,11 @@ export function validarDatosImportados(datos, hoy) {
     if (errorDonacion) return `Donación ${donacion.id}: ${errorDonacion}`;
   }
   return "";
+}
+
+export const PERIODICIDADES = ["unica", "mensual"];
+
+// Una donación sin periodicidad (anterior a esta mejora) se entiende como "unica".
+export function validarPeriodicidad(valor) {
+  return PERIODICIDADES.includes(valor ?? "unica") ? "" : "Elige si donas una vez o te haces socio.";
 }

@@ -1,6 +1,6 @@
 // Zona de la ONG: registro y listado de donaciones.
 import { leerDatos, guardarDatos, siguienteId } from "../almacen.js";
-import { fechaDeHoy, formatearEuros, formatearFecha, formatearFormaDePago } from "../formato.js";
+import { fechaDeHoy, formatearEuros, formatearFecha, formatearFormaDePago, formatearPeriodicidad } from "../formato.js";
 import { validarDonacion } from "../validacion.js";
 import { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } from "./comun.js";
 
@@ -49,6 +49,7 @@ function pintarListado(datos) {
       crearCelda("Donante", donante?.nombre ?? "Donante borrado"),
       crearCelda("Importe", formatearEuros(donacion.importeCentimos)),
       crearCelda("Forma de pago", formatearFormaDePago(donacion.formaPago)),
+      crearCelda("Periodicidad", formatearPeriodicidad(donacion.periodicidad)),
       crearCeldaCertificado(donacion, donante),
     );
     cuerpo.append(fila);

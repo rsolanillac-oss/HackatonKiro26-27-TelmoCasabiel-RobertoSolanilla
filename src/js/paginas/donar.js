@@ -55,6 +55,7 @@ function leerFormulario() {
   const valores = {};
   for (const campo of campos) valores[campo] = formulario.elements[campo].value.trim();
   valores.consentimiento = formulario.elements.consentimiento.checked;
+  valores.periodicidad = formulario.elements.periodicidad.value;
   return valores;
 }
 
@@ -78,7 +79,7 @@ function donar(evento) {
   if (Object.keys(errores).length > 0) return;
   const hoy = fechaDeHoy();
   const donante = donanteExistente ?? crearDonante(datos, valores, hoy);
-  const donacion = { id: siguienteId(datos), donanteId: donante.id, fecha: hoy, importeCentimos, formaPago: valores.formaPago };
+  const donacion = { id: siguienteId(datos), donanteId: donante.id, fecha: hoy, importeCentimos, formaPago: valores.formaPago, periodicidad: valores.periodicidad };
   datos.donaciones.push(donacion);
   const resultado = guardarDatos(datos);
   if (resultado.error) return anunciar(resultado.error);
