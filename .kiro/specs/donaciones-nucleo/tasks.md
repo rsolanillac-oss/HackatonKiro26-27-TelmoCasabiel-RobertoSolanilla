@@ -117,7 +117,7 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
 
 ## Tareas opcionales (detalles wow, solo con el núcleo terminado)
 
-- [ ]* 12. Certificado con diseño profesional (marco, logo, tipografía y número destacado) listo para imprimir o guardar como PDF
+- [x]* 12. Certificado con diseño profesional (marco, logo, tipografía y número destacado) listo para imprimir o guardar como PDF
   - _Requisitos: 4.1, 4.4_
 - [ ]* 13. Botón "Leer certificado en voz alta" con `speechSynthesis` y botón de parar, oculto si el navegador no lo soporta
   - _Requisitos: 4.1, 7.1_

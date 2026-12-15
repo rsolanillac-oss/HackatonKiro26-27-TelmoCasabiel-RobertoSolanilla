@@ -128,11 +128,37 @@ button[aria-pressed="true"]::before { content: "✓ "; }
 /* Barras del panel: solo CSS. El ancho llega en la variable --ancho (porcentaje) */
 .barra { display: block; height: 0.75rem; width: var(--ancho); margin-top: 0.25rem; background: var(--barra); border-radius: 0.25rem; }
 
-/* Certificado */
-.certificado { border: 2px solid var(--texto); padding: 1rem; margin-bottom: 1rem; }
-.certificado dt { font-weight: bold; }
-.certificado dd { margin: 0 0 0.5rem; }
-.espacio-firma { height: 4rem; border-bottom: 1px solid var(--texto); max-width: 20rem; }
+/* Certificado: marco doble, logo, número destacado y tipografía del sistema (sin fuentes externas) */
+.certificado {
+  max-width: 48rem;
+  margin: 1rem auto;
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 4px double var(--principal);
+  outline: 1px solid var(--principal);
+  outline-offset: 4px;
+  font-family: Georgia, "Times New Roman", serif;
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.12);
+}
+.cert-cabecera { text-align: center; border-bottom: 2px solid var(--principal); padding-bottom: 1rem; margin-bottom: 1rem; }
+.cert-cabecera img { display: block; max-height: 5rem; width: auto; margin: 0 auto 0.5rem; }
+.cert-cabecera p { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-weight: bold; letter-spacing: 0.04em; text-transform: uppercase; }
+.cert-cabecera h2 { margin: 0.5rem 0; font-size: 1.75rem; color: var(--principal); }
+.cert-cabecera .cert-numero { display: inline-block; margin-top: 0.25rem; padding: 0.25rem 1rem; font-size: 1.25rem; color: var(--principal); border: 2px solid var(--principal); border-radius: 0.25rem; }
+.cert-seccion { margin-bottom: 1rem; }
+.cert-seccion h3 { margin: 0 0 0.5rem; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 0.9375rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--principal); border-bottom: 1px solid var(--borde); }
+.certificado dl { margin: 0; }
+.certificado dt { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 0.875rem; font-weight: bold; color: #444b54; }
+.certificado dd { margin: 0 0 0.5rem; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.certificado p { overflow-wrap: anywhere; }
+.cert-firma { margin-top: 1.5rem; text-align: center; }
+.espacio-firma { height: 4rem; border-bottom: 1px solid var(--texto); max-width: 20rem; margin: 0 auto; }
+
+@media (min-width: 600px) {
+  .certificado { padding: 2.5rem; }
+  .certificado dl { display: grid; grid-template-columns: 14rem 1fr; column-gap: 1rem; }
+  .certificado dd { margin-bottom: 0.5rem; }
+}
 
 /* Tablas: tarjetas apiladas por debajo de 600 px (cada celda lleva data-label) */
 table { width: 100%; border-collapse: collapse; }
@@ -163,5 +189,13 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borde
 @media print {
   body { color: #000000; background: #ffffff; }
   header, footer, .no-imprimir, .saltar, [role="status"] { display: none !important; }
-  .certificado { border: 1px solid #000000; break-inside: avoid; }
+  .certificado { border: 4px double #000000; outline: 1px solid #000000; box-shadow: none; margin: 0.5rem; padding: 1rem 1.5rem; break-inside: avoid; font-size: 10.5pt; line-height: 1.4; }
+  .certificado dl { display: grid; grid-template-columns: 12rem 1fr; }
+  .cert-cabecera, .cert-seccion h3 { border-color: #000000; }
+  .cert-cabecera h2, .cert-seccion h3, .cert-cabecera .cert-numero { color: #000000; }
+  .cert-cabecera .cert-numero { border-color: #000000; }
+  .certificado dt { color: #000000; }
+  .certificado dd { margin-bottom: 0.25rem; }
+  .espacio-firma { height: 2.5rem; border-color: #000000; }
+  .certificado h2, .certificado h3 { margin-top: 0.25rem; }
 }

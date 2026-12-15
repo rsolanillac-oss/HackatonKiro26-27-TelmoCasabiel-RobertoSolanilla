@@ -19,21 +19,48 @@ function crearLista(pares) {
   return lista;
 }
 
-function pintarCertificado(c) {
-  contenedor.append(
-    crear("p", `Certificado número ${c.numero}`),
-    crear("h2", "Entidad que recibe la donación"),
-    crearLista([["Denominación", c.entidad.denominacion], ["NIF", c.entidad.nif], ["Domicilio fiscal", c.entidad.domicilio]]),
-    crear("h2", "Persona donante"),
-    crearLista([["Nombre y apellidos o razón social", c.donante.nombre], ["NIF", c.donante.nif], ["Domicilio fiscal", c.donante.domicilio]]),
-    crear("p", c.mencionMecenazgo + "."),
-    crear("h2", "Donación"),
-    crearLista([["Tipo", c.tipoDonacion], ["Fecha", c.fecha], ["Importe", c.importe], ["Forma de pago", c.formaPago]]),
-    crear("p", c.mencionIrrevocable + "."),
+function crearCabecera(entidad, c) {
+  const cabecera = document.createElement("div");
+  cabecera.className = "cert-cabecera";
+  if (entidad.logo) {
+    const logo = document.createElement("img");
+    logo.src = entidad.logo; // ya validado al guardar la ficha
+    logo.alt = entidad.logoAlt;
+    cabecera.append(logo);
+  }
+  const numero = crear("p", `Nº ${c.numero}`);
+  numero.className = "cert-numero";
+  cabecera.append(crear("p", c.entidad.denominacion), crear("h2", c.titulo), numero);
+  return cabecera;
+}
+
+function crearSeccion(titulo, ...contenido) {
+  const seccion = document.createElement("section");
+  seccion.className = "cert-seccion";
+  seccion.append(crear("h3", titulo), ...contenido);
+  return seccion;
+}
+
+function crearFirma(c) {
+  const firma = document.createElement("div");
+  firma.className = "cert-firma";
+  firma.append(
     crear("p", `Expedido en ${c.lugarExpedicion}, el ${c.fechaEmision}.`),
-    crear("p", "Firma:"),
     Object.assign(document.createElement("div"), { className: "espacio-firma" }),
     crear("p", `${c.firmanteNombre}, ${c.firmanteCargo}`),
+  );
+  return firma;
+}
+
+function pintarCertificado(entidad, c) {
+  contenedor.append(
+    crearCabecera(entidad, c),
+    crearSeccion("Entidad que recibe la donación", crearLista([["Denominación", c.entidad.denominacion], ["NIF", c.entidad.nif], ["Domicilio fiscal", c.entidad.domicilio]])),
+    crearSeccion("Persona donante", crearLista([["Nombre y apellidos o razón social", c.donante.nombre], ["NIF", c.donante.nif], ["Domicilio fiscal", c.donante.domicilio]])),
+    crear("p", c.mencionMecenazgo + "."),
+    crearSeccion("Donación", crearLista([["Tipo", c.tipoDonacion], ["Fecha", c.fecha], ["Importe", c.importe], ["Forma de pago", c.formaPago]])),
+    crear("p", c.mencionIrrevocable + "."),
+    crearFirma(c),
   );
   contenedor.hidden = false;
   document.getElementById("acciones").hidden = false;
@@ -67,7 +94,7 @@ function iniciar() {
   const donacion = datos.donaciones.find((d) => String(d.id) === parametros.get("donacion"));
   const donante = datos.donantes.find((d) => d.id === donacion?.donanteId);
   if (!donacion || !donante) return mostrarMensaje("No se ha encontrado esa donación.", "donaciones.html", "Ir al listado de donaciones");
-  pintarCertificado(armarCertificado(datos.entidad, donante, donacion, fechaDeHoy()));
+  pintarCertificado(datos.entidad, armarCertificado(datos.entidad, donante, donacion, fechaDeHoy()));
   configurarVuelta();
 }
 
