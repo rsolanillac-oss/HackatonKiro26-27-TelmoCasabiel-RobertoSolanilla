@@ -44,6 +44,11 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificados, r
   - `donaciones-nucleo`: el recorrido completo.
   - `donaciones-mejoras`: certificado anual, histórico y donaciones periódicas.
   - `donaciones-desafio`: simulador del IRPF con donantes recurrentes y exportación para el modelo 182.
+- **Skills** (`.kiro/skills/`), una carpeta por skill con su `SKILL.md`:
+  - `generar-certificado-fiscal`: cómo emitir y revisar un certificado con los apartados a-f del artículo 24.3.
+  - `auditar-accesibilidad`: lista WCAG 2.1 AA y responsive desde 320 px, y cómo comprobarla.
+  - `validar-datos-fiscales`: reglas de NIF, NIE, CIF, importes, recurrencia y deducción de Aragón.
+- **Hook** (`.kiro/hooks/tests-al-guardar.kiro.hook`): al guardar un `.js` de `src/` o `tests/`, Kiro ejecuta `node --test tests/`.
 - **Commits por tarea**: cada tarea de `tasks.md` es un commit, con los requisitos que cubre en el mensaje (por ejemplo, `Tarea 9: ... (Req 2, 3, 8.3)`), así que cada requisito se puede rastrear hasta el código y sus tests.
 
 ## Lista de comprobación de accesibilidad (WCAG 2.1 AA, mínimos)
