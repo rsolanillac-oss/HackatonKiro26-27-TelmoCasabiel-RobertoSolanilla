@@ -11,13 +11,9 @@ inclusion: always
 - Sin recursos de terceros (CDN, Google Fonts, analítica): evitan enviar datos a otros servidores.
 
 ## Arrancar la aplicación
-Los módulos ES no funcionan abriendo el fichero con `file://`, así que hay que servir la carpeta raíz del repositorio:
+**Forma principal: doble clic en `src/index.html`** (`file://`), sin servidor ni instalar nada. Los navegadores bloquean `<script type="module">` y `fetch` en `file://`, así que las páginas cargan scripts clásicos generados en `src/js/dist/` (uno por página más `datos-demo.js`, con el contenido de `data/demo.json`). Los genera `scripts/empaquetar.mjs` (Node, solo para desarrollo) a partir de los módulos de `src/js/`, que siguen siendo el código fuente. Los bundles se suben al repositorio y no se editan a mano: tras cambiar código o `data/demo.json` hay que ejecutar `node scripts/empaquetar.mjs` (el hook lo hace al guardar y `tests/empaquetado.test.js` falla si están desfasados).
 
-```
-python -m http.server 8000
-```
-
-Después se abre `http://localhost:8000/src/`.
+Para desarrollo también vale un servidor local: `python -m http.server 8000` y `http://localhost:8000/src/`.
 
 ## Tests
 - Se usan `node:test` y `node:assert` (incluidos en Node, sin dependencias). Se ejecutan con `node --test tests/`.

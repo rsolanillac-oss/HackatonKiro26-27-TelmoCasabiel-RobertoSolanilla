@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "name": "Tests al guardar",
-  "description": "Al guardar un archivo .js de src o de tests, ejecuta node --test tests/",
+  "description": "Al guardar un archivo .js de src o de tests, ejecuta node scripts/empaquetar.mjs && node --test tests/",
   "version": "1",
   "when": {
     "type": "fileEdited",
@@ -9,6 +9,6 @@
   },
   "then": {
     "type": "runCommand",
-    "command": "node --test tests/"
+    "command": "node scripts/empaquetar.mjs && node --test tests/"
   }
 }

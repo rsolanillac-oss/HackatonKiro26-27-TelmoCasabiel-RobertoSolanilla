@@ -4,7 +4,9 @@ import { validarDatosImportados } from "../validacion.js";
 import { fechaDeHoy } from "../formato.js";
 import { anunciar } from "./comun.js";
 
+// Con doble clic (file://) el fetch está bloqueado: los datos llegan en dist/datos-demo.js.
 async function descargarDemo() {
+  if (globalThis.DATOS_DEMO) return globalThis.DATOS_DEMO;
   const respuesta = await fetch("../data/demo.json");
   if (!respuesta.ok) throw new Error("No se encuentra el fichero de demostración.");
   return respuesta.json();

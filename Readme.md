@@ -4,15 +4,11 @@ Aplicación web para que una ONG, en este ejemplo Singa Camerun, reciba donacion
 
 ## Cómo arrancarla
 
-Los módulos ES no funcionan abriendo el fichero con `file://`, así que hay que servir la carpeta raíz del repositorio:
-
-```
-python -m http.server 8000
-```
-
-Después se abre <http://localhost:8000/src/>, que es la portada pública, con los proyectos y su progreso. La zona de la ONG está en <http://localhost:8000/src/gestion.html>: allí el botón **Cargar datos de demostración** rellena la ficha de la entidad, los donantes, los proyectos y las donaciones ficticias.
+**Forma principal (sin instalar nada)**: descargar el repositorio (Code > Download ZIP), descomprimirlo y abrir `src/index.html` con doble clic en Chrome, Edge o Firefox. Funciona con `file://`, sin Python ni servidor. Esa es la portada pública, con los proyectos y su progreso. La zona de la ONG está en `src/gestion.html` (enlace "Acceso de la ONG" del pie): allí el botón **Cargar datos de demostración** rellena la ficha de la entidad, los donantes, los proyectos y las donaciones ficticias.
 
 No hay nada que instalar: sin frameworks, sin dependencias y sin servicios externos.
+
+**Para desarrollo**: opcionalmente `python -m http.server 8000` y <http://localhost:8000/src/>. Las páginas cargan scripts clásicos de `src/js/dist/`, generados desde los módulos de `src/js/`. Tras cambiar código o `data/demo.json` hay que ejecutar `node scripts/empaquetar.mjs` (o `npm run empaquetar`); el hook lo hace al guardar y `tests/empaquetado.test.js` falla si los bundles están desfasados.
 
 **Cuenta de demostración (dato ficticio de prueba)**: en `mi-area.html` se entra como Lucía Marín Ficticia con el NIF `46183925V` y la contraseña `demo-singa-2026`. En `data/demo.json` solo se guardan su sal y su hash PBKDF2, no la contraseña.
 

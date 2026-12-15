@@ -23,6 +23,9 @@
 - `portada.js` lee los datos, calcula con `resumen.js` y `proyectos.js`, y pinta con `createElement` y `textContent`. Reutiliza `pintarImpacto` de `comun.js`.
 - `donar.js` rellena el selector con los proyectos y lee `?proyecto=`.
 
+## Apertura con doble clic
+Las páginas cargan `js/dist/datos-demo.js` y `js/dist/<pagina>.js` como scripts clásicos con `defer` (sin `type="module"`), generados por `scripts/empaquetar.mjs` a partir de `js/paginas/<pagina>.js`. `demo.js` usa `globalThis.DATOS_DEMO` y solo hace `fetch` si no existe. Así la web funciona con `file://`.
+
 ## Estilos
 Según `diseno.md`. Los componentes nuevos (`.cabecera-publica`, `.hero`, `.tarjeta`, `.progreso`, `.pie-publico`) se añaden a `estilos.css` y solo usan variables, para que el alto contraste funcione.
 
