@@ -112,7 +112,7 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
     - _Requisitos: 8.1, 8.2, 8.3, 8.4, 8.5_
   - [x] 11.4 Escribir `README.md` en la raíz del repositorio con instrucciones de arranque (`python -m http.server 8000`, `http://localhost:8000/src/`), el recorrido en cuatro pasos, tests, enlace a la lista de comprobación y la lista de comprobación de accesibilidad y responsive
     - _Requisitos: 7.1–7.6, 8.1–8.5_
-  - [ ] 11.5 Escribir el guion del pitch de 3 minutos en `docs/pitch.md` siguiendo el recorrido (la ONG, la persona donante, el certificado y el panel)
+  - [x] 11.5 Escribir el guion del pitch de 3 minutos en `docs/pitch.md` siguiendo el recorrido (la ONG, la persona donante, el certificado y el panel)
     - _Requisitos: ninguno (entregable del reto)_
 
 ## Tareas opcionales (detalles wow, solo con el núcleo terminado)
