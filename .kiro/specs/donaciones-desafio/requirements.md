@@ -39,3 +39,22 @@ Desafío del reto sobre el núcleo y las mejoras (specs `donaciones-nucleo` y `d
 4. LA página DEBERÁ avisar de que es un fichero de apoyo y no el formato oficial de la AEAT.
 5. SI el Ejercicio no tiene donaciones, ENTONCES EL Sistema NO DEBERÁ descargar nada y DEBERÁ decirlo en la zona `role="status"`.
 6. EL fichero solo DEBERÁ incluir los datos que ya exige el certificado (sin correo, teléfono ni datos bancarios).
+
+### Requisito 3: deducción autonómica de Aragón por donativos
+
+**Historia de usuario:** Como persona de la ONG, quiero que el simulador tenga en cuenta la deducción de Aragón, para informar bien a las personas donantes que residen en esta comunidad.
+
+Fuente: IRPF 2025 (Agencia Tributaria) y consulta tributaria 1/2025 del Gobierno de Aragón.
+
+#### Criterios de aceptación
+
+1. LA ficha de la Entidad DEBERÁ tener una casilla "Entidad registrada en Aragón con finalidad ecológica o de I+D" (protección del medio ambiente o investigación y desarrollo científico y técnico). En la demo de Singa Camerun estará SIN marcar, porque es una entidad de cooperación al desarrollo.
+2. EL simulador DEBERÁ preguntar si el Donante reside en Aragón.
+3. SI el Donante reside en Aragón Y la Entidad cumple lo del criterio 1, ENTONCES EL Sistema DEBERÁ sumar a la deducción estatal una deducción autonómica del 20 % de las donaciones dinerarias del ejercicio.
+4. EL simulador DEBERÁ ofrecer un campo opcional "cuota íntegra autonómica". SI se rellena, ENTONCES la deducción de Aragón NO DEBERÁ superar el 10 % de esa cuota, y el Sistema DEBERÁ decir que se ha aplicado el límite. SI no es un importe válido, ENTONCES NO DEBERÁ calcular y DEBERÁ mostrar el error junto al campo.
+5. SI el Donante reside en Aragón Y la Entidad NO cumple, ENTONCES la deducción de Aragón DEBERÁ ser 0 y el Sistema DEBERÁ explicar en lenguaje claro por qué no se aplica (la entidad no está registrada en Aragón con finalidad ecológica o de I+D) y que sí se aplica la deducción estatal.
+6. SI el Donante no reside en Aragón, ENTONCES NO DEBERÁ mostrarse ningún cálculo de Aragón.
+7. EL porcentaje y el límite de Aragón DEBERÁN ser constantes en `deduccion.js`, con un comentario que cite la fuente.
+8. EL aviso de cálculo orientativo DEBERÁ mencionar que puede cambiar con los presupuestos de Aragón de 2027.
+9. EL resultado de Aragón DEBERÁ anunciarse en la zona `role="status"`.
+

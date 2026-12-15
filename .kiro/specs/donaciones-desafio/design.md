@@ -44,3 +44,24 @@ No cambia. La demo gana donaciones de 2023, 2024 y 2025 para que haya Donantes r
 
 - `tests/deduccion.test.js`: ejemplos calculados a mano (500 € no recurrente = 300 €; recurrente = 312,50 €; 100 € = 80 €; con límite del 10 %), recurrencia y donantes recurrentes de la demo.
 - `tests/modelo182.test.js`: filas, provincia, naturaleza, importe con coma, escape del CSV y ejercicio sin donaciones.
+
+## Deducción autonómica de Aragón (requisito 3)
+
+| Decisión | Motivo | Requisitos |
+|---|---|---|
+| `PORCENTAJE_ARAGON = 2000` y `LIMITE_CUOTA_ARAGON = 1000` en `deduccion.js`, con la fuente | Una regla fiscal vive en un solo sitio | 3.7 |
+| `calcularDeduccionAragon(importe, entidadCumple, cuotaAutonomica)` devuelve `{ aplica, deduccion, limitada, motivo }` | Función pura, fácil de probar; el motivo se genera junto al cálculo | 3.3, 3.4, 3.5 |
+| El campo `entidad.aragonEcoId` (casilla booleana en `entidad.html`) | Es un dato de la ficha, sin cambiar el modelo del resto | 3.1 |
+| La página decide si llama a la función según el desplegable "¿Reside en Aragón?" | La residencia es un dato del simulador, no se guarda | 3.2, 3.6 |
+
+- `calcularDeduccionAragon`: si la entidad no cumple, `{ aplica: false, deduccion: 0, limitada: false, motivo }`. Si cumple, 20 % del importe, limitado al 10 % de la cuota si se conoce.
+- `simulador.html`: desplegable "¿Reside en Aragón?" y campo opcional "cuota íntegra autonómica". Un bloque de resultado de Aragón con la deducción, el aviso del límite o el motivo de que no aplica.
+- `entidad.html` / `entidad.js`: casilla nueva, guardada con el resto de la ficha. La demo la lleva a `false`.
+- El aviso orientativo añade: "puede cambiar con los presupuestos de Aragón de 2027".
+- Los domicilios de los donantes de `data/demo.json` pasan a municipios de Aragón (códigos postales 50xxx, 22xxx y 44xxx) para poder enseñar el caso.
+
+### Pruebas
+
+- `tests/deduccion.test.js`: 1.000 € con entidad que cumple y cuota 3.000 € = 200 €; con cuota 1.500 € = 150 € (limitada); entidad que no cumple = 0 con motivo; cuota vacía sin límite.
+- `tests/demo.test.js`: la entidad de la demo no cumple y los donantes viven en Aragón.
+

@@ -19,3 +19,12 @@ Orden: spec, simulador, exportación del modelo 182. Cada tarea es un commit, co
     - _Requisitos: 2.2, 2.3, 2.6_
   - [x] 3.2 Botón "Exportar datos para el modelo 182 (CSV)" en `simulador.html`, con el aviso de fichero de apoyo y el mensaje si no hay donaciones
     - _Requisitos: 2.1, 2.4, 2.5_
+
+
+- [ ] 4. Deducción autonómica de Aragón
+  - [ ] 4.1 `deduccion.js`: constantes de Aragón y `calcularDeduccionAragon`, con tests en `tests/deduccion.test.js`
+    - _Requisitos: 3.3, 3.4, 3.5, 3.7_
+  - [ ] 4.2 `entidad.html` y `entidad.js`: casilla "Entidad registrada en Aragón con finalidad ecológica o de I+D"; `data/demo.json` con la casilla sin marcar y donantes con domicilio en Aragón
+    - _Requisitos: 3.1_
+  - [ ] 4.3 `simulador.html`: "¿Reside en Aragón?", cuota íntegra autonómica opcional, resultado o motivo en `role="status"` y aviso con los presupuestos de Aragón de 2027
+    - _Requisitos: 3.2, 3.4, 3.5, 3.6, 3.8, 3.9_
