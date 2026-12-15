@@ -1,5 +1,7 @@
 // Funciones de página compartidas por varias pantallas.
 import { leerDatos, datosVacios } from "../almacen.js";
+import { formatearEuros } from "../formato.js";
+import { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias } from "../impacto.js";
 import "./contraste.js";
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -93,6 +95,27 @@ export function mostrarErrores(formulario, errores) {
   resumen.append(titulo, lista);
   formulario.prepend(resumen);
   resumen.focus();
+}
+
+// Pinta las equivalencias de un importe en la sección #impacto (panel y pantalla tras donar).
+// Cada una va escrita en texto, con su importe y las veces que cabe.
+export function pintarImpacto(introduccion, importeCentimos) {
+  document.getElementById("impacto-intro").textContent = introduccion;
+  document.getElementById("impacto-aviso").textContent = AVISO_EQUIVALENCIAS;
+  const lista = document.getElementById("lista-impacto");
+  lista.replaceChildren();
+  const equivalencias = calcularEquivalencias(importeCentimos);
+  if (equivalencias.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.textContent = `Todavía no se alcanza ninguna equivalencia: la más pequeña es de ${formatearEuros(EQUIVALENCIAS[0].euros * 100)}.`;
+    lista.append(vacio);
+  }
+  for (const e of equivalencias) {
+    const item = document.createElement("li");
+    item.textContent = `${formatearEuros(e.euros * 100)} = ${e.texto}. Con este importe: ${e.veces}.`;
+    lista.append(item);
+  }
+  document.getElementById("impacto").hidden = false;
 }
 
 // En la zona pública, sustituye "Gestor de donaciones" por el logo y la denominación.

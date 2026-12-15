@@ -12,10 +12,10 @@ Orden: spec, certificados emitidos, impacto social y datos personales. Cada tare
   - [x] 2.2 `pagina-certificado.js`: mostrar la copia guardada y botón "Volver a emitir con los datos actuales" con confirmación
     - _Requisitos: 1.1, 1.2, 1.3, 1.4_
 
-- [ ] 3. Panel de impacto social
-  - [ ] 3.1 `impacto.js`: `EQUIVALENCIAS`, `AVISO_EQUIVALENCIAS` y `calcularEquivalencias`, con tests en `tests/impacto.test.js`
+- [x] 3. Panel de impacto social
+  - [x] 3.1 `impacto.js`: `EQUIVALENCIAS`, `AVISO_EQUIVALENCIAS` y `calcularEquivalencias`, con tests en `tests/impacto.test.js`
     - _Requisitos: 2.2, 2.3_
-  - [ ] 3.2 `panel.html` y la pantalla tras donar: sección "Impacto social" en texto, con el aviso visible
+  - [x] 3.2 `panel.html` y la pantalla tras donar: sección "Impacto social" en texto, con el aviso visible
     - _Requisitos: 2.1, 2.4, 2.5_
 
 - [ ] 4. Derechos sobre los datos personales

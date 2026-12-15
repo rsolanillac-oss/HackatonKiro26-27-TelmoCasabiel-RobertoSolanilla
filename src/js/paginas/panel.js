@@ -2,7 +2,7 @@
 import { leerDatos } from "../almacen.js";
 import { formatearEuros, formatearMes } from "../formato.js";
 import { calcularResumen } from "../resumen.js";
-import { anunciar, marcarPaginaActual } from "./comun.js";
+import { anunciar, marcarPaginaActual, pintarImpacto } from "./comun.js";
 
 function crearCelda(etiqueta, texto, esCabecera) {
   const celda = document.createElement(esCabecera ? "th" : "td");
@@ -45,6 +45,7 @@ function pintarPanel(datos) {
   document.getElementById("sin-donaciones").hidden = hayDonaciones;
   document.getElementById("tabla-meses").hidden = !hayDonaciones;
   if (hayDonaciones) pintarTabla(resumen.porMes);
+  pintarImpacto("Esto es lo que equivale, en ejemplos, el dinero recaudado.", resumen.totalCentimos);
 }
 
 marcarPaginaActual();

@@ -2,8 +2,8 @@
 import { leerDatos, guardarDatos } from "../almacen.js";
 import { armarCertificado, armarCertificadoAnual, camposQueFaltan, donacionesDelEjercicio, textoParaLeer } from "../certificado.js";
 import { certificadoEmitido, claveAnual, claveIndividual, guardarCertificadoEmitido } from "../emitidos.js";
-import { fechaDeHoy } from "../formato.js";
-import { anunciar, confirmar, pintarCabeceraPublica } from "./comun.js";
+import { fechaDeHoy, formatearEuros } from "../formato.js";
+import { anunciar, confirmar, pintarCabeceraPublica, pintarImpacto } from "./comun.js";
 
 const parametros = new URLSearchParams(location.search);
 const contenedor = document.getElementById("certificado");
@@ -162,7 +162,7 @@ function pedidoIndividual(datos) {
   const donacion = datos.donaciones.find((d) => String(d.id) === parametros.get("donacion"));
   const donante = datos.donantes.find((d) => d.id === donacion?.donanteId);
   if (!donacion || !donante) return { mensaje: "No se ha encontrado esa donación.", enlace: "donaciones.html", textoEnlace: "Ir al listado de donaciones" };
-  return { clave: claveIndividual(donacion.id), armar: () => armarCertificado(datos.entidad, donante, donacion, fechaDeHoy()) };
+  return { clave: claveIndividual(donacion.id), importeCentimos: donacion.importeCentimos, armar: () => armarCertificado(datos.entidad, donante, donacion, fechaDeHoy()) };
 }
 
 function buscarPedido(datos) {
@@ -188,6 +188,9 @@ function mostrar(datos, certificado, pedido) {
   pintarCertificado(datos.entidad, certificado);
   configurarVuelta(pedido);
   document.getElementById("reemitir").hidden = false;
+  if (parametros.get("origen") === "donar" && pedido.importeCentimos) {
+    pintarImpacto(`Gracias por tu donación de ${formatearEuros(pedido.importeCentimos)}. Esto es lo que equivale, en ejemplos.`, pedido.importeCentimos);
+  }
 }
 
 async function volverAEmitir() {
