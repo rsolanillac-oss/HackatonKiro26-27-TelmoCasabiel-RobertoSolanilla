@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador · Gestor de donaciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido principal</a>
+  <header>
+    <p class="marca">Gestor de donaciones</p>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="entidad.html">Entidad</a></li>
+        <li><a href="donantes.html">Donantes</a></li>
+        <li><a href="donaciones.html">Donaciones</a></li>
+        <li><a href="panel.html">Panel</a></li>
+        <li><a href="simulador.html">Simulador</a></li>
+      </ul>
+    </nav>
+    <p class="enlace-aparte"><a href="donar.html">Ver página pública de donación</a></p>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <h1>Simulador de la deducción en el IRPF</h1>
+    <p class="aviso">Cálculo orientativo; consulta la normativa vigente y a la Agencia Tributaria.</p>
+    <div role="status"></div>
+
+    <p class="aviso" id="sin-donaciones" hidden>Todavía no hay donaciones. <a href="index.html">Carga los datos de demostración</a> o <a href="donaciones.html">registra una donación</a>.</p>
+
+    <div id="zona-simulador" hidden>
+      <p>
+        <label for="ejercicio">Ejercicio (obligatorio)</label>
+        <select id="ejercicio" name="ejercicio"></select>
+      </p>
+
+      <section aria-labelledby="titulo-recurrentes">
+        <h2 id="titulo-recurrentes">Donantes recurrentes</h2>
+        <p>Son quienes han donado en los tres años anteriores al ejercicio, sin bajar el importe de un año al siguiente. Se detectan con los datos guardados.</p>
+        <p class="aviso" id="sin-recurrentes" hidden>En este ejercicio no hay donantes recurrentes.</p>
+        <table id="tabla-recurrentes" hidden>
+          <caption>Donantes recurrentes del ejercicio</caption>
+          <thead>
+            <tr><th scope="col">Donante</th><th scope="col">Tipo</th><th scope="col">Importe donado</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="titulo-simular">
+        <h2 id="titulo-simular">Simular la deducción de una persona física</h2>
+        <form id="formulario-simulador" novalidate>
+          <p>
+            <label for="donanteId">Donante (obligatorio)</label>
+            <select id="donanteId" name="donanteId" required></select>
+          </p>
+          <p>
+            <label for="baseLiquidable">Base liquidable en euros (opcional)</label>
+            <input id="baseLiquidable" name="baseLiquidable" type="text" inputmode="decimal" autocomplete="off">
+          </p>
+          <p>Si la rellenas, la base de deducción no puede superar el 10 % de la base liquidable.</p>
+          <p><button type="submit">Calcular la deducción</button></p>
+        </form>
+        <dl class="totales" id="resultado" hidden>
+          <div><dt>Importe donado</dt><dd id="res-donado"></dd></div>
+          <div><dt>Donante recurrente</dt><dd id="res-recurrente"></dd></div>
+          <div><dt>Base de deducción</dt><dd id="res-base"></dd></div>
+          <div><dt>Deducción</dt><dd id="res-deduccion"></dd></div>
+        </dl>
+        <p class="aviso" id="res-limite" hidden>Se ha aplicado el límite del 10 % de la base liquidable.</p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <ul class="pie-enlaces">
+      <li><a href="aviso-legal.html">Aviso legal</a></li>
+      <li><a href="privacidad.html">Política de privacidad</a></li>
+    </ul>
+    <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+  </footer>
+  <script type="module" src="js/paginas/simulador.js"></script>
+</body>
+</html>

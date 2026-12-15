@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "siguienteId": 19,
+  "siguienteId": 31,
   "entidad": {
     "denominacion": "Singa Camerun",
     "nif": "G76543214",
@@ -59,6 +59,18 @@
     { "id": 15, "donanteId": 6, "fecha": "2026-11-06", "importeCentimos": 50000, "formaPago": "transferencia" },
     { "id": 16, "donanteId": 1, "fecha": "2026-11-05", "importeCentimos": 2000, "formaPago": "bizum" },
     { "id": 17, "donanteId": 3, "fecha": "2026-12-01", "importeCentimos": 12550, "formaPago": "tarjeta" },
-    { "id": 18, "donanteId": 5, "fecha": "2026-12-10", "importeCentimos": 30000, "formaPago": "transferencia" }
+    { "id": 18, "donanteId": 5, "fecha": "2026-12-10", "importeCentimos": 30000, "formaPago": "transferencia" },
+    { "id": 19, "donanteId": 1, "fecha": "2023-03-10", "importeCentimos": 6000, "formaPago": "bizum" },
+    { "id": 20, "donanteId": 1, "fecha": "2024-03-10", "importeCentimos": 7000, "formaPago": "bizum" },
+    { "id": 21, "donanteId": 1, "fecha": "2025-03-10", "importeCentimos": 7500, "formaPago": "bizum" },
+    { "id": 22, "donanteId": 3, "fecha": "2023-11-15", "importeCentimos": 10000, "formaPago": "transferencia" },
+    { "id": 23, "donanteId": 3, "fecha": "2024-11-15", "importeCentimos": 10000, "formaPago": "transferencia" },
+    { "id": 24, "donanteId": 3, "fecha": "2025-11-15", "importeCentimos": 12000, "formaPago": "transferencia" },
+    { "id": 25, "donanteId": 5, "fecha": "2023-12-12", "importeCentimos": 20000, "formaPago": "transferencia" },
+    { "id": 26, "donanteId": 5, "fecha": "2024-12-12", "importeCentimos": 25000, "formaPago": "transferencia" },
+    { "id": 27, "donanteId": 5, "fecha": "2025-12-12", "importeCentimos": 25000, "formaPago": "transferencia" },
+    { "id": 28, "donanteId": 2, "fecha": "2024-06-20", "importeCentimos": 5000, "formaPago": "tarjeta" },
+    { "id": 29, "donanteId": 2, "fecha": "2025-06-20", "importeCentimos": 3000, "formaPago": "tarjeta" },
+    { "id": 30, "donanteId": 4, "fecha": "2025-10-01", "importeCentimos": 2000, "formaPago": "efectivo" }
   ]
 }

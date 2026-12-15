@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { calcularDeduccion, esRecurrente, donantesRecurrentes, importeDelEjercicio } from "../src/js/deduccion.js";
+
+const demo = JSON.parse(readFileSync(new URL("../data/demo.json", import.meta.url), "utf8"));
+
+test("R1.1: 100 € = 80 € (80 % de los primeros 250 €)", () => {
+  assert.equal(calcularDeduccion(10000, false).deduccion, 8000);
+});
+
+test("R1.1: 250 € = 200 €", () => {
+  assert.equal(calcularDeduccion(25000, false).deduccion, 20000);
+});
+
+test("R1.1: 500 € no recurrente = 200 + 40 % de 250 = 300 €", () => {
+  assert.equal(calcularDeduccion(50000, false).deduccion, 30000);
+});
+
+test("R1.1: 500 € recurrente = 200 + 45 % de 250 = 312,50 €", () => {
+  assert.equal(calcularDeduccion(50000, true).deduccion, 31250);
+});
+
+test("R1.1: ser recurrente no cambia lo que no pasa de 250 €", () => {
+  assert.equal(calcularDeduccion(10000, true).deduccion, 8000);
+});
+
+test("R1.1: el importe redondea al céntimo (0,01 € * 80 % = 0,01 €)", () => {
+  assert.equal(calcularDeduccion(1, false).deduccion, 1);
+});
+
+test("R1.2: base liquidable de 3.000 € limita la base a 300 €: 200 + 40 % de 50 = 220 €", () => {
+  const r = calcularDeduccion(50000, false, 300000);
+  assert.deepEqual(r, { baseDeduccion: 30000, limitada: true, deduccion: 22000 });
+});
+
+test("R1.2: base liquidable de 2.000 € limita la base a 200 €: 160 €", () => {
+  assert.equal(calcularDeduccion(50000, true, 200000).deduccion, 16000);
+});
+
+test("R1.2: si el límite no se alcanza, no se marca como limitada", () => {
+  const r = calcularDeduccion(10000, false, 1000000);
+  assert.equal(r.limitada, false);
+  assert.equal(r.deduccion, 8000);
+});
+
+test("R1.3: importe del ejercicio suma solo las donaciones de ese donante y año", () => {
+  assert.equal(importeDelEjercicio(demo.donaciones, 1, 2026), 8000);
+  assert.equal(importeDelEjercicio(demo.donaciones, 1, 2025), 7500);
+});
+
+test("R1.3: recurrente exige donar en los tres años anteriores sin bajar el importe", () => {
+  const d = (anio, importeCentimos) => ({ donanteId: 1, fecha: `${anio}-05-01`, importeCentimos });
+  assert.equal(esRecurrente([d(2023, 100), d(2024, 100), d(2025, 150)], 1, 2026), true);
+  assert.equal(esRecurrente([d(2023, 100), d(2024, 90), d(2025, 150)], 1, 2026), false);
+  assert.equal(esRecurrente([d(2023, 100), d(2024, 100), d(2025, 99)], 1, 2026), false);
+  assert.equal(esRecurrente([d(2024, 100), d(2025, 100)], 1, 2026), false);
+});
+
+test("R1.3: la demo tiene al menos dos donantes recurrentes en 2026", () => {
+  const nombres = donantesRecurrentes(demo.donantes, demo.donaciones, 2026).map((x) => x.id);
+  assert.deepEqual(nombres, [1, 3, 5]);
+});

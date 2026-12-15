@@ -1,0 +1,114 @@
+// Simulador de la deducción en el IRPF: lista de donantes recurrentes y cálculo por donante.
+import { leerDatos } from "../almacen.js";
+import { calcularDeduccion, donantesRecurrentes, esRecurrente, importeDelEjercicio } from "../deduccion.js";
+import { formatearEuros, fechaDeHoy } from "../formato.js";
+import { convertirImporteACentimos } from "../validacion.js";
+import { anunciar, marcarPaginaActual, mostrarErrores } from "./comun.js";
+
+const { datos, error } = leerDatos();
+const selectorEjercicio = document.getElementById("ejercicio");
+const formulario = document.getElementById("formulario-simulador");
+
+function crearCelda(etiqueta, texto, esCabecera) {
+  const celda = document.createElement(esCabecera ? "th" : "td");
+  if (esCabecera) celda.scope = "row";
+  celda.dataset.label = etiqueta; // en el móvil la tabla se ve como tarjetas con estas etiquetas
+  celda.textContent = texto;
+  return celda;
+}
+
+function crearOpcion(valor, texto) {
+  const opcion = document.createElement("option");
+  opcion.value = valor;
+  opcion.textContent = texto;
+  return opcion;
+}
+
+// Años con donaciones y el año actual, del más reciente al más antiguo.
+function aniosDisponibles() {
+  const anios = new Set(datos.donaciones.map((d) => Number(d.fecha.slice(0, 4))));
+  anios.add(Number(fechaDeHoy().slice(0, 4)));
+  return [...anios].sort((a, b) => b - a);
+}
+
+function pintarEjercicios() {
+  for (const anio of aniosDisponibles()) selectorEjercicio.append(crearOpcion(anio, String(anio)));
+}
+
+function pintarDonantes() {
+  const select = document.getElementById("donanteId");
+  select.textContent = "";
+  for (const donante of datos.donantes.filter((d) => d.tipo === "fisica")) {
+    select.append(crearOpcion(donante.id, donante.nombre));
+  }
+}
+
+function pintarRecurrentes(ejercicio) {
+  const recurrentes = donantesRecurrentes(datos.donantes, datos.donaciones, ejercicio);
+  const cuerpo = document.querySelector("#tabla-recurrentes tbody");
+  cuerpo.textContent = "";
+  for (const donante of recurrentes) {
+    const fila = document.createElement("tr");
+    fila.append(
+      crearCelda("Donante", donante.nombre, true),
+      crearCelda("Tipo", donante.tipo === "fisica" ? "Persona física" : "Persona jurídica"),
+      crearCelda("Importe donado", formatearEuros(importeDelEjercicio(datos.donaciones, donante.id, ejercicio))),
+    );
+    cuerpo.append(fila);
+  }
+  document.getElementById("sin-recurrentes").hidden = recurrentes.length > 0;
+  document.getElementById("tabla-recurrentes").hidden = recurrentes.length === 0;
+  anunciar(`Ejercicio ${ejercicio}: ${recurrentes.length} donantes recurrentes.`);
+}
+
+// Devuelve { base } con null si el campo está vacío, o { error }.
+function leerBaseLiquidable(texto) {
+  if (!texto.trim()) return { base: null };
+  const resultado = convertirImporteACentimos(texto);
+  return resultado.error ? { error: resultado.error } : { base: resultado.centimos };
+}
+
+function pintarResultado(donante, ejercicio, base) {
+  const donado = importeDelEjercicio(datos.donaciones, donante.id, ejercicio);
+  const recurrente = esRecurrente(datos.donaciones, donante.id, ejercicio);
+  const calculo = calcularDeduccion(donado, recurrente, base);
+  document.getElementById("res-donado").textContent = formatearEuros(donado);
+  document.getElementById("res-recurrente").textContent = recurrente ? "Sí" : "No";
+  document.getElementById("res-base").textContent = formatearEuros(calculo.baseDeduccion);
+  document.getElementById("res-deduccion").textContent = formatearEuros(calculo.deduccion);
+  document.getElementById("res-limite").hidden = !calculo.limitada;
+  document.getElementById("resultado").hidden = false;
+  anunciar(`${donante.nombre}, ejercicio ${ejercicio}: deducción de ${formatearEuros(calculo.deduccion)} sobre ${formatearEuros(donado)} donados.`);
+}
+
+function alCalcular(evento) {
+  evento.preventDefault();
+  const donante = datos.donantes.find((d) => String(d.id) === formulario.elements.donanteId.value);
+  const lectura = leerBaseLiquidable(formulario.elements.baseLiquidable.value);
+  const errores = {};
+  if (!donante) errores.donanteId = "Elige un donante.";
+  if (lectura.error) errores.baseLiquidable = lectura.error;
+  mostrarErrores(formulario, errores);
+  if (Object.keys(errores).length > 0) return;
+  pintarResultado(donante, Number(selectorEjercicio.value), lectura.base);
+}
+
+function alCambiarEjercicio() {
+  document.getElementById("resultado").hidden = true;
+  document.getElementById("res-limite").hidden = true;
+  pintarRecurrentes(Number(selectorEjercicio.value));
+}
+
+function iniciar() {
+  marcarPaginaActual();
+  if (error) return anunciar(error);
+  if (datos.donaciones.length === 0) return (document.getElementById("sin-donaciones").hidden = false);
+  document.getElementById("zona-simulador").hidden = false;
+  pintarEjercicios();
+  pintarDonantes();
+  pintarRecurrentes(Number(selectorEjercicio.value));
+  selectorEjercicio.addEventListener("change", alCambiarEjercicio);
+  formulario.addEventListener("submit", alCalcular);
+}
+
+iniciar();
