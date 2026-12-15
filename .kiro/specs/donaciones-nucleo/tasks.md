@@ -83,16 +83,16 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
   - [ ] 8.1 Añadir al panel las barras solo con CSS (`width: var(--ancho)`, `aria-hidden="true"`), el mensaje cuando no hay donaciones y la tabla con `<caption>` que pasa a tarjetas por debajo de 600 px
     - _Requisitos: 10.2, 10.3, 10.4, 10.5_
 
-- [ ] 9. Zona de gestión: donantes y donaciones
-  - [ ] 9.1 Crear `donantes.html` y `paginas/donantes.js`: formulario de alta con tipo de persona (cambia las etiquetas y el NIF aceptado), validación y guardado
+- [x] 9. Zona de gestión: donantes y donaciones
+  - [x] 9.1 Crear `donantes.html` y `paginas/donantes.js`: formulario de alta con tipo de persona (cambia las etiquetas y el NIF aceptado), validación y guardado
     - _Requisitos: 2.1, 2.2, 2.3, 2.6_
-  - [ ] 9.2 Añadir información básica de protección de datos y casilla de consentimiento sin marcar, con error accesible; guardar fecha y versión de la política
+  - [x] 9.2 Añadir información básica de protección de datos y casilla de consentimiento sin marcar, con error accesible; guardar fecha y versión de la política
     - _Requisitos: 2.5, 8.3, 8.4_
-  - [ ] 9.3 Rechazar NIF repetido, mostrar el listado (tabla que pasa a tarjetas en móvil) y permitir editar con las mismas validaciones
+  - [x] 9.3 Rechazar NIF repetido, mostrar el listado (tabla que pasa a tarjetas en móvil) y permitir editar con las mismas validaciones
     - _Requisitos: 2.4, 2.7, 7.5_
-  - [ ] 9.4 Crear `donaciones.html` y `paginas/donaciones.js`: aviso con enlace al alta de donantes si no hay ninguno; si hay, formulario (donante, fecha, importe, forma de pago) con validación y guardado en céntimos
+  - [x] 9.4 Crear `donaciones.html` y `paginas/donaciones.js`: aviso con enlace al alta de donantes si no hay ninguno; si hay, formulario (donante, fecha, importe, forma de pago) con validación y guardado en céntimos
     - _Requisitos: 3.1, 3.2, 3.3, 3.4, 3.5_
-  - [ ] 9.5 Listado de la más reciente a la más antigua con fecha dd/mm/aaaa, donante, importe en euros, forma de pago y enlace "Ver certificado"; incluye las donaciones hechas desde `donar.html`
+  - [x] 9.5 Listado de la más reciente a la más antigua con fecha dd/mm/aaaa, donante, importe en euros, forma de pago y enlace "Ver certificado"; incluye las donaciones hechas desde `donar.html`
     - _Requisitos: 3.6, 7.5, 9.10_
 
 - [ ] 10. Certificado y páginas legales completos

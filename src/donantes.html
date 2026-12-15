@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Donantes · Gestor de donaciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido principal</a>
+  <header>
+    <p class="marca">Gestor de donaciones</p>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="entidad.html">Entidad</a></li>
+        <li><a href="donantes.html">Donantes</a></li>
+        <li><a href="donaciones.html">Donaciones</a></li>
+        <li><a href="panel.html">Panel</a></li>
+      </ul>
+    </nav>
+    <p class="enlace-aparte"><a href="donar.html">Ver página pública de donación</a></p>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <h1>Donantes</h1>
+    <div role="status"></div>
+
+    <form id="formulario-donante" novalidate>
+      <h2 id="titulo-formulario" tabindex="-1">Alta de donante</h2>
+      <p>
+        <label for="tipo">Tipo de persona</label>
+        <select id="tipo" name="tipo">
+          <option value="fisica">Persona física</option>
+          <option value="juridica">Persona jurídica (empresa o entidad)</option>
+        </select>
+      </p>
+      <p>
+        <label for="nombre" id="etiqueta-nombre">Nombre y apellidos (obligatorio)</label>
+        <input id="nombre" name="nombre" type="text" required autocomplete="off">
+      </p>
+      <p>
+        <label for="nif">NIF (obligatorio)</label>
+        <input id="nif" name="nif" type="text" required autocapitalize="characters" spellcheck="false" autocomplete="off">
+      </p>
+      <p>
+        <label for="direccion">Dirección del domicilio fiscal (obligatorio)</label>
+        <input id="direccion" name="direccion" type="text" required autocomplete="off">
+      </p>
+      <p>
+        <label for="codigoPostal">Código postal (obligatorio)</label>
+        <input id="codigoPostal" name="codigoPostal" type="text" required inputmode="numeric" autocomplete="off">
+      </p>
+      <p>
+        <label for="municipio">Municipio (obligatorio)</label>
+        <input id="municipio" name="municipio" type="text" required autocomplete="off">
+      </p>
+      <p>
+        <label for="provincia">Provincia (obligatorio)</label>
+        <input id="provincia" name="provincia" type="text" required autocomplete="off">
+      </p>
+
+      <div id="bloque-consentimiento">
+        <h3>Protección de datos</h3>
+        <div class="aviso">
+          <p><strong>Responsable:</strong> <span id="responsable">la entidad</span>.</p>
+          <p><strong>Finalidad:</strong> gestionar las donaciones y emitir el certificado fiscal.</p>
+          <p><strong>Legitimación:</strong> consentimiento y cumplimiento de obligaciones fiscales.</p>
+          <p><strong>Destinatarios:</strong> la Agencia Tributaria, por la obligación legal de presentar el modelo 182 (declaración informativa de donativos). Nadie más.</p>
+          <p><strong>Derechos:</strong> acceso, rectificación, supresión y los demás, como se explica en la <a href="privacidad.html">política de privacidad</a>.</p>
+        </div>
+        <p>
+          <input id="consentimiento" name="consentimiento" type="checkbox">
+          <label class="en-linea" for="consentimiento">La persona donante acepta el tratamiento de sus datos para gestionar sus donaciones y emitir sus certificados (obligatorio)</label>
+        </p>
+      </div>
+
+      <p>
+        <button type="submit" id="boton-guardar">Guardar donante</button>
+        <button type="button" class="secundario" id="boton-cancelar" hidden>Cancelar edición</button>
+      </p>
+    </form>
+
+    <section aria-labelledby="titulo-listado">
+      <h2 id="titulo-listado">Listado de donantes</h2>
+      <p class="aviso" id="sin-donantes" hidden>Todavía no hay donantes. Añade el primero con el formulario o <a href="index.html">carga los datos de demostración</a>.</p>
+      <table id="tabla-donantes" hidden>
+        <caption>Donantes registrados</caption>
+        <thead>
+          <tr><th scope="col">Nombre o razón social</th><th scope="col">NIF</th><th scope="col">Municipio</th><th scope="col">Acciones</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>
+    <ul class="pie-enlaces">
+      <li><a href="aviso-legal.html">Aviso legal</a></li>
+      <li><a href="privacidad.html">Política de privacidad</a></li>
+    </ul>
+    <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+  </footer>
+  <script type="module" src="js/paginas/donantes.js"></script>
+</body>
+</html>

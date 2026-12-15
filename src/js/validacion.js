@@ -117,6 +117,7 @@ export function validarEntidad(entidad) {
 }
 
 export const FORMAS_DE_PAGO_PUBLICAS = ["transferencia", "tarjeta", "bizum"];
+export const FORMAS_DE_PAGO_MANUALES = ["transferencia", "domiciliacion", "tarjeta", "bizum", "efectivo"];
 
 const OBLIGATORIOS_DOMICILIO = {
   direccion: "Escribe la dirección.",
@@ -161,4 +162,41 @@ export function validarDonativoPublico(formulario, donantes) {
   if (!FORMAS_DE_PAGO_PUBLICAS.includes(formulario.formaPago)) errores.formaPago = "Elige una forma de pago.";
   if (!formulario.consentimiento) errores.consentimiento = "Para donar tienes que aceptar el tratamiento de tus datos.";
   return { errores, donanteExistente, importeCentimos: importe.centimos };
+}
+
+// Fecha AAAA-MM-DD que existe en el calendario y no es futura (hoy = AAAA-MM-DD).
+export function validarFecha(texto, hoy) {
+  const error = "Escribe una fecha válida, por ejemplo 15/12/2026.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(texto ?? ""))) return error;
+  const [anio, mes, dia] = texto.split("-").map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  const existe = fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia;
+  if (!existe) return error;
+  return texto > hoy ? "La fecha no puede ser futura." : "";
+}
+
+// Alta o edición de un donante desde la zona de la ONG. idEditado es el id del donante que se edita (o null).
+// Devuelve { campo: error }. En la edición el consentimiento ya se dio, así que no se vuelve a pedir.
+export function validarDonante(formulario, donantes, idEditado = null) {
+  const errores = {};
+  if (!String(formulario.nombre ?? "").trim()) errores.nombre = "Escribe el nombre y apellidos o la razón social.";
+  const errorNif = validarNif(formulario.nif, formulario.tipo);
+  if (errorNif) errores.nif = errorNif;
+  const repetido = donantes.some((d) => d.id !== idEditado && normalizarNif(d.nif) === normalizarNif(formulario.nif));
+  if (!errorNif && repetido) errores.nif = "Ya hay un donante con ese NIF.";
+  Object.assign(errores, validarDomicilio(formulario));
+  if (idEditado === null && !formulario.consentimiento) errores.consentimiento = "Para guardar el donante hay que marcar el consentimiento.";
+  return errores;
+}
+
+// Donación registrada a mano. Devuelve { errores, importeCentimos }.
+export function validarDonacion(formulario, donantes, hoy) {
+  const errores = {};
+  if (!donantes.some((d) => String(d.id) === String(formulario.donanteId))) errores.donanteId = "Elige un donante.";
+  const errorFecha = validarFecha(formulario.fecha, hoy);
+  if (errorFecha) errores.fecha = errorFecha;
+  const importe = convertirImporteACentimos(formulario.importe);
+  if (importe.error) errores.importe = importe.error;
+  if (!FORMAS_DE_PAGO_MANUALES.includes(formulario.formaPago)) errores.formaPago = "Elige una forma de pago.";
+  return { errores, importeCentimos: importe.centimos };
 }
