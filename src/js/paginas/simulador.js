@@ -1,6 +1,6 @@
 // Simulador de la deducción en el IRPF: lista de donantes recurrentes y cálculo por donante.
 import { leerDatos } from "../almacen.js";
-import { calcularDeduccion, donantesRecurrentes, esRecurrente, importeDelEjercicio } from "../deduccion.js";
+import { calcularDeduccion, calcularDeduccionAragon, donantesRecurrentes, esRecurrente, importeDelEjercicio } from "../deduccion.js";
 import { formatearEuros, fechaDeHoy } from "../formato.js";
 import { convertirImporteACentimos } from "../validacion.js";
 import { crearCsv, filasModelo182 } from "../modelo182.js";
@@ -69,7 +69,21 @@ function leerBaseLiquidable(texto) {
   return resultado.error ? { error: resultado.error } : { base: resultado.centimos };
 }
 
-function pintarResultado(donante, ejercicio, base) {
+function pintarAragon(donado, calculoEstatal, cuota) {
+  const reside = formulario.elements.residenciaAragon.value === "si";
+  const aragon = calcularDeduccionAragon(donado, Boolean(datos.entidad?.aragonEcoId), cuota);
+  document.getElementById("resultado-aragon").hidden = !(reside && aragon.aplica);
+  document.getElementById("res-limite-aragon").hidden = !(reside && aragon.limitada);
+  const motivo = document.getElementById("res-motivo-aragon");
+  motivo.hidden = !(reside && !aragon.aplica);
+  motivo.textContent = aragon.motivo;
+  document.getElementById("res-aragon").textContent = formatearEuros(aragon.deduccion);
+  document.getElementById("res-total").textContent = formatearEuros(calculoEstatal.deduccion + aragon.deduccion);
+  if (!reside) return "";
+  return aragon.aplica ? ` Deducción de Aragón: ${formatearEuros(aragon.deduccion)}.` : ` ${aragon.motivo}`;
+}
+
+function pintarResultado(donante, ejercicio, base, cuota) {
   const donado = importeDelEjercicio(datos.donaciones, donante.id, ejercicio);
   const recurrente = esRecurrente(datos.donaciones, donante.id, ejercicio);
   const calculo = calcularDeduccion(donado, recurrente, base);
@@ -79,19 +93,22 @@ function pintarResultado(donante, ejercicio, base) {
   document.getElementById("res-deduccion").textContent = formatearEuros(calculo.deduccion);
   document.getElementById("res-limite").hidden = !calculo.limitada;
   document.getElementById("resultado").hidden = false;
-  anunciar(`${donante.nombre}, ejercicio ${ejercicio}: deducción de ${formatearEuros(calculo.deduccion)} sobre ${formatearEuros(donado)} donados.`);
+  const textoAragon = pintarAragon(donado, calculo, cuota);
+  anunciar(`${donante.nombre}, ejercicio ${ejercicio}: deducción estatal de ${formatearEuros(calculo.deduccion)} sobre ${formatearEuros(donado)} donados.${textoAragon}`);
 }
 
 function alCalcular(evento) {
   evento.preventDefault();
   const donante = datos.donantes.find((d) => String(d.id) === formulario.elements.donanteId.value);
   const lectura = leerBaseLiquidable(formulario.elements.baseLiquidable.value);
+  const lecturaCuota = leerBaseLiquidable(formulario.elements.cuotaAutonomica.value);
   const errores = {};
   if (!donante) errores.donanteId = "Elige un donante.";
   if (lectura.error) errores.baseLiquidable = lectura.error;
+  if (lecturaCuota.error) errores.cuotaAutonomica = lecturaCuota.error;
   mostrarErrores(formulario, errores);
   if (Object.keys(errores).length > 0) return;
-  pintarResultado(donante, Number(selectorEjercicio.value), lectura.base);
+  pintarResultado(donante, Number(selectorEjercicio.value), lectura.base, lecturaCuota.base);
 }
 
 // El BOM al principio hace que Excel lea bien las tildes.
@@ -115,6 +132,9 @@ function alExportar() {
 function alCambiarEjercicio() {
   document.getElementById("resultado").hidden = true;
   document.getElementById("res-limite").hidden = true;
+  document.getElementById("resultado-aragon").hidden = true;
+  document.getElementById("res-limite-aragon").hidden = true;
+  document.getElementById("res-motivo-aragon").hidden = true;
   pintarRecurrentes(Number(selectorEjercicio.value));
 }
 

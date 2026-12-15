@@ -46,3 +46,28 @@ export function calcularDeduccion(importeCentimos, recurrente, baseLiquidableCen
   const deduccion = aplicarPorcentaje(primerTramo, PORCENTAJE_PRIMER_TRAMO) + aplicarPorcentaje(resto, porcentajeResto);
   return { baseDeduccion: base, limitada, deduccion };
 }
+
+
+// Deducción autonómica de Aragón por donativos.
+// Fuente: IRPF 2025 (Agencia Tributaria) y consulta tributaria 1/2025 del Gobierno de Aragón:
+// 20 % de las donaciones dinerarias a entidades sin fines lucrativos registradas en Aragón cuya
+// actividad sea la protección del medio ambiente o la I+D científica y técnica, con el límite
+// del 10 % de la cuota íntegra autonómica. Puede cambiar con los presupuestos de Aragón de 2027.
+export const PORCENTAJE_ARAGON = 2000; // 20 % de lo donado
+export const LIMITE_CUOTA_ARAGON = 1000; // 10 % de la cuota íntegra autonómica
+
+export const MOTIVO_ARAGON_NO_APLICA =
+  "La deducción de Aragón solo se aplica a donativos a entidades registradas en Aragón que se dedican al medio ambiente o a la investigación científica y técnica. Esta entidad no cumple, así que no se suma. La deducción estatal sí se aplica.";
+
+// Devuelve { aplica, deduccion, limitada, motivo }. La cuota autonómica es opcional (null o undefined).
+export function calcularDeduccionAragon(importeCentimos, entidadCumple, cuotaAutonomicaCentimos) {
+  if (!entidadCumple) return { aplica: false, deduccion: 0, limitada: false, motivo: MOTIVO_ARAGON_NO_APLICA };
+  let deduccion = aplicarPorcentaje(importeCentimos, PORCENTAJE_ARAGON);
+  let limitada = false;
+  if (cuotaAutonomicaCentimos != null) {
+    const maximo = aplicarPorcentaje(cuotaAutonomicaCentimos, LIMITE_CUOTA_ARAGON);
+    limitada = deduccion > maximo;
+    deduccion = Math.min(deduccion, maximo);
+  }
+  return { aplica: true, deduccion, limitada, motivo: "" };
+}

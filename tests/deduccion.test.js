@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { calcularDeduccion, esRecurrente, donantesRecurrentes, importeDelEjercicio } from "../src/js/deduccion.js";
+import { calcularDeduccion, calcularDeduccionAragon, esRecurrente, donantesRecurrentes, importeDelEjercicio } from "../src/js/deduccion.js";
 
 const demo = JSON.parse(readFileSync(new URL("../data/demo.json", import.meta.url), "utf8"));
 
@@ -60,4 +60,31 @@ test("R1.3: recurrente exige donar en los tres años anteriores sin bajar el imp
 test("R1.3: la demo tiene al menos dos donantes recurrentes en 2026", () => {
   const nombres = donantesRecurrentes(demo.donantes, demo.donaciones, 2026).map((x) => x.id);
   assert.deepEqual(nombres, [1, 3, 5]);
+});
+
+
+test("R3.3: 1.000 € a entidad que cumple, cuota 3.000 € = 200 € sin límite", () => {
+  assert.deepEqual(calcularDeduccionAragon(100000, true, 300000), { aplica: true, deduccion: 20000, limitada: false, motivo: "" });
+});
+
+test("R3.4: con cuota de 1.500 € el máximo es 150 € y se marca como limitada", () => {
+  const r = calcularDeduccionAragon(100000, true, 150000);
+  assert.equal(r.deduccion, 15000);
+  assert.equal(r.limitada, true);
+});
+
+test("R3.4: sin cuota no hay límite", () => {
+  assert.equal(calcularDeduccionAragon(100000, true, null).deduccion, 20000);
+});
+
+test("R3.5: entidad que no cumple = 0 con motivo que cita la estatal", () => {
+  const r = calcularDeduccionAragon(100000, false, 300000);
+  assert.equal(r.aplica, false);
+  assert.equal(r.deduccion, 0);
+  assert.match(r.motivo, /deducción estatal sí se aplica/);
+});
+
+test("R3.1: la entidad de la demo (cooperación al desarrollo) no cumple lo de Aragón", () => {
+  assert.equal(demo.entidad.aragonEcoId, false);
+  assert.equal(calcularDeduccionAragon(8000, demo.entidad.aragonEcoId).deduccion, 0);
 });

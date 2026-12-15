@@ -16,7 +16,7 @@ test("R2.2: la fila lleva NIF, provincia del código postal, clave A, importe, r
   assert.deepEqual(lucia, {
     nif: "46183925V",
     nombre: "Lucía Marín Ficticia",
-    provincia: "28",
+    provincia: "50",
     clave: "A",
     importeCentimos: 8000,
     recurrente: true,

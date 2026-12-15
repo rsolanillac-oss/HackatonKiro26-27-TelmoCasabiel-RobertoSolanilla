@@ -24,7 +24,7 @@
   </header>
   <main id="contenido" tabindex="-1">
     <h1>Simulador de la deducción en el IRPF</h1>
-    <p class="aviso">Cálculo orientativo; consulta la normativa vigente y a la Agencia Tributaria.</p>
+    <p class="aviso">Cálculo orientativo; consulta la normativa vigente y a la Agencia Tributaria. La deducción de Aragón puede cambiar con los presupuestos de Aragón de 2027.</p>
     <div role="status"></div>
 
     <p class="aviso" id="sin-donaciones" hidden>Todavía no hay donaciones. <a href="index.html">Carga los datos de demostración</a> o <a href="donaciones.html">registra una donación</a>.</p>
@@ -60,6 +60,18 @@
             <input id="baseLiquidable" name="baseLiquidable" type="text" inputmode="decimal" autocomplete="off">
           </p>
           <p>Si la rellenas, la base de deducción no puede superar el 10 % de la base liquidable.</p>
+          <p>
+            <label for="residenciaAragon">¿Reside en Aragón? (obligatorio)</label>
+            <select id="residenciaAragon" name="residenciaAragon">
+              <option value="no">No</option>
+              <option value="si">Sí</option>
+            </select>
+          </p>
+          <p>
+            <label for="cuotaAutonomica">Cuota íntegra autonómica en euros (opcional, solo si reside en Aragón)</label>
+            <input id="cuotaAutonomica" name="cuotaAutonomica" type="text" inputmode="decimal" autocomplete="off">
+          </p>
+          <p>Si la rellenas, la deducción de Aragón no puede superar el 10 % de la cuota.</p>
           <p><button type="submit">Calcular la deducción</button></p>
         </form>
         <dl class="totales" id="resultado" hidden>
@@ -69,6 +81,12 @@
           <div><dt>Deducción</dt><dd id="res-deduccion"></dd></div>
         </dl>
         <p class="aviso" id="res-limite" hidden>Se ha aplicado el límite del 10 % de la base liquidable.</p>
+        <dl class="totales" id="resultado-aragon" hidden>
+          <div><dt>Deducción de Aragón</dt><dd id="res-aragon"></dd></div>
+          <div><dt>Total (estatal + Aragón)</dt><dd id="res-total"></dd></div>
+        </dl>
+        <p class="aviso" id="res-limite-aragon" hidden>Se ha aplicado el límite del 10 % de la cuota íntegra autonómica.</p>
+        <p class="aviso" id="res-motivo-aragon" hidden></p>
       </section>
 
       <section aria-labelledby="titulo-182">

@@ -43,6 +43,7 @@ function quitarLogo() {
 function rellenarFormulario(entidad) {
   for (const campo of CAMPOS_DE_TEXTO) formulario.elements[campo].value = entidad[campo] ?? "";
   formulario.elements.acogidaLey49.checked = Boolean(entidad.acogidaLey49);
+  formulario.elements.aragonEcoId.checked = Boolean(entidad.aragonEcoId);
   formulario.elements.logoAlt.value = entidad.logoAlt ?? "";
   logoActual = entidad.logo ?? "";
   pintarLogo();
@@ -52,6 +53,7 @@ function leerFormulario() {
   const entidad = {};
   for (const campo of CAMPOS_DE_TEXTO) entidad[campo] = formulario.elements[campo].value.trim();
   entidad.acogidaLey49 = formulario.elements.acogidaLey49.checked;
+  entidad.aragonEcoId = formulario.elements.aragonEcoId.checked;
   entidad.logo = logoActual;
   entidad.logoAlt = logoActual ? formulario.elements.logoAlt.value.trim() : "";
   return entidad;
