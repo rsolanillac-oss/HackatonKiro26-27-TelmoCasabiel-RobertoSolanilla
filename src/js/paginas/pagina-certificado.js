@@ -1,8 +1,9 @@
 // Página del certificado: lo ve la persona donante al donar y la ONG desde el listado.
-import { leerDatos } from "../almacen.js";
-import { armarCertificado, armarCertificadoAnual, camposQueFaltan, textoParaLeer } from "../certificado.js";
+import { leerDatos, guardarDatos } from "../almacen.js";
+import { armarCertificado, armarCertificadoAnual, camposQueFaltan, donacionesDelEjercicio, textoParaLeer } from "../certificado.js";
+import { certificadoEmitido, claveAnual, claveIndividual, guardarCertificadoEmitido } from "../emitidos.js";
 import { fechaDeHoy } from "../formato.js";
-import { anunciar, pintarCabeceraPublica } from "./comun.js";
+import { anunciar, confirmar, pintarCabeceraPublica } from "./comun.js";
 
 const parametros = new URLSearchParams(location.search);
 const contenedor = document.getElementById("certificado");
@@ -22,7 +23,7 @@ function crearLista(pares) {
 function crearCabecera(entidad, c) {
   const cabecera = document.createElement("div");
   cabecera.className = "cert-cabecera";
-  if (entidad.logo) {
+  if (entidad?.logo) {
     const logo = document.createElement("img");
     logo.src = entidad.logo; // ya validado al guardar la ficha
     logo.alt = entidad.logoAlt;
@@ -94,20 +95,22 @@ function configurarLectura(c) {
   const parar = document.getElementById("parar");
   leer.hidden = false;
   parar.hidden = false;
-  leer.addEventListener("click", () => {
+  // onclick y no addEventListener: al volver a emitir se pinta otra vez y no deben acumularse lecturas.
+  leer.onclick = () => {
     window.speechSynthesis.cancel();
     const lectura = new SpeechSynthesisUtterance(textoParaLeer(c));
     lectura.lang = "es-ES";
     window.speechSynthesis.speak(lectura);
     anunciar("Leyendo el certificado en voz alta.");
-  });
-  parar.addEventListener("click", () => {
+  };
+  parar.onclick = () => {
     window.speechSynthesis.cancel();
     anunciar("Lectura detenida.");
-  });
+  };
 }
 
 function pintarCertificado(entidad, c) {
+  contenedor.replaceChildren();
   contenedor.append(
     crearCabecera(entidad, c),
     crearSeccion("Entidad que recibe la donación", crearLista([["Denominación", c.entidad.denominacion], ["NIF", c.entidad.nif], ["Domicilio fiscal", c.entidad.domicilio]])),
@@ -133,40 +136,84 @@ function mostrarMensaje(texto, enlace, textoEnlace) {
   document.getElementById("mensaje").append(aviso, parrafo);
 }
 
-function configurarVuelta() {
-  if (parametros.get("origen") !== "donar") return;
+function configurarVuelta(pedido) {
   const enlace = document.getElementById("volver");
-  enlace.href = "donar.html";
-  enlace.textContent = "Volver a la página de donación";
+  if (pedido.anual) {
+    enlace.href = "donantes.html";
+    enlace.textContent = "Volver a los donantes";
+  } else if (parametros.get("origen") === "donar") {
+    enlace.href = "donar.html";
+    enlace.textContent = "Volver a la página de donación";
+  }
 }
 
-function pintarCertificadoAnual(datos) {
+// Devuelve { clave, armar, anual } o { mensaje, enlace, textoEnlace } si no se encuentra lo pedido.
+function pedidoAnual(datos) {
   const donante = datos.donantes.find((d) => String(d.id) === parametros.get("donante"));
   const ejercicio = Number(parametros.get("ejercicio"));
-  if (!donante || !Number.isInteger(ejercicio)) return mostrarMensaje("No se ha encontrado ese donante o ese ejercicio.", "donantes.html", "Ir a los donantes");
-  const certificado = armarCertificadoAnual(datos.entidad, donante, datos.donaciones, ejercicio, fechaDeHoy());
-  if (certificado.lineas.length === 0) return mostrarMensaje(`${donante.nombre} no tiene donaciones en ${ejercicio}.`, "donantes.html", "Volver a los donantes");
+  if (!donante || !Number.isInteger(ejercicio)) return { mensaje: "No se ha encontrado ese donante o ese ejercicio.", enlace: "donantes.html", textoEnlace: "Ir a los donantes" };
+  if (donacionesDelEjercicio(datos.donaciones, donante.id, ejercicio).length === 0) {
+    return { mensaje: `${donante.nombre} no tiene donaciones en ${ejercicio}.`, enlace: "donantes.html", textoEnlace: "Volver a los donantes" };
+  }
+  return { clave: claveAnual(donante.id, ejercicio), anual: true, armar: () => armarCertificadoAnual(datos.entidad, donante, datos.donaciones, ejercicio, fechaDeHoy()) };
+}
+
+function pedidoIndividual(datos) {
+  const donacion = datos.donaciones.find((d) => String(d.id) === parametros.get("donacion"));
+  const donante = datos.donantes.find((d) => d.id === donacion?.donanteId);
+  if (!donacion || !donante) return { mensaje: "No se ha encontrado esa donación.", enlace: "donaciones.html", textoEnlace: "Ir al listado de donaciones" };
+  return { clave: claveIndividual(donacion.id), armar: () => armarCertificado(datos.entidad, donante, donacion, fechaDeHoy()) };
+}
+
+function buscarPedido(datos) {
+  return parametros.has("ejercicio") ? pedidoAnual(datos) : pedidoIndividual(datos);
+}
+
+// Texto de lo que impide emitir un certificado nuevo, o "" si se puede.
+function motivoDeBloqueo(datos) {
+  const faltan = datos.entidad ? camposQueFaltan(datos.entidad) : ["Ficha de la entidad"];
+  return faltan.length > 0 ? `No se puede emitir el certificado. Falta en la ficha de la entidad: ${faltan.join(", ")}.` : "";
+}
+
+// Guarda la copia: a partir de aquí el certificado se muestra siempre tal como está guardado.
+function emitirNuevo(datos, pedido) {
+  const certificado = pedido.armar();
+  guardarCertificadoEmitido(datos, pedido.clave, certificado);
+  const { error } = guardarDatos(datos);
+  if (error) anunciar(error);
+  return certificado;
+}
+
+function mostrar(datos, certificado, pedido) {
   pintarCertificado(datos.entidad, certificado);
-  const volver = document.getElementById("volver");
-  volver.href = "donantes.html";
-  volver.textContent = "Volver a los donantes";
+  configurarVuelta(pedido);
+  document.getElementById("reemitir").hidden = false;
+}
+
+async function volverAEmitir() {
+  const { datos, error } = leerDatos(); // se lee otra vez por si otra pestaña ha cambiado los datos
+  if (error) return anunciar(error);
+  const pedido = buscarPedido(datos);
+  const motivo = pedido.mensaje ?? motivoDeBloqueo(datos);
+  if (motivo) return anunciar(motivo);
+  if (!(await confirmar("Se creará un certificado nuevo con los datos actuales y la fecha de hoy. El anterior dejará de mostrarse. ¿Seguro?"))) return;
+  mostrar(datos, emitirNuevo(datos, pedido), pedido);
+  anunciar("Certificado emitido de nuevo con los datos actuales.");
 }
 
 function iniciar() {
   const { datos, error } = leerDatos();
   pintarCabeceraPublica(datos?.entidad);
   if (error) return mostrarMensaje(error, "donaciones.html", "Ir a las donaciones");
-  const faltan = datos.entidad ? camposQueFaltan(datos.entidad) : ["Ficha de la entidad"];
-  if (faltan.length > 0) {
-    return mostrarMensaje(`No se puede mostrar el certificado. Falta en la ficha de la entidad: ${faltan.join(", ")}.`, "entidad.html", "Ir a la ficha de la entidad");
-  }
-  if (parametros.has("ejercicio")) return pintarCertificadoAnual(datos);
-  const donacion = datos.donaciones.find((d) => String(d.id) === parametros.get("donacion"));
-  const donante = datos.donantes.find((d) => d.id === donacion?.donanteId);
-  if (!donacion || !donante) return mostrarMensaje("No se ha encontrado esa donación.", "donaciones.html", "Ir al listado de donaciones");
-  pintarCertificado(datos.entidad, armarCertificado(datos.entidad, donante, donacion, fechaDeHoy()));
-  configurarVuelta();
+  const pedido = buscarPedido(datos);
+  if (pedido.mensaje) return mostrarMensaje(pedido.mensaje, pedido.enlace, pedido.textoEnlace);
+  const copia = certificadoEmitido(datos, pedido.clave);
+  if (copia) return mostrar(datos, copia, pedido);
+  const motivo = motivoDeBloqueo(datos);
+  if (motivo) return mostrarMensaje(motivo, "entidad.html", "Ir a la ficha de la entidad");
+  mostrar(datos, emitirNuevo(datos, pedido), pedido);
 }
 
 document.getElementById("imprimir").addEventListener("click", () => window.print());
+document.getElementById("reemitir").addEventListener("click", volverAEmitir);
 iniciar();

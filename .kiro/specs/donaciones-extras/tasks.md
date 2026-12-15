@@ -6,10 +6,10 @@ Orden: spec, certificados emitidos, impacto social y datos personales. Cada tare
   - [x] 1.1 Escribir `requirements.md`, `design.md` y `tasks.md`
     - _Requisitos: 1, 2, 3_
 
-- [ ] 2. Certificados emitidos que no cambian
-  - [ ] 2.1 `emitidos.js`: `claveIndividual`, `claveAnual`, `certificadoEmitido` y `guardarCertificadoEmitido`, con tests en `tests/emitidos.test.js`
+- [x] 2. Certificados emitidos que no cambian
+  - [x] 2.1 `emitidos.js`: `claveIndividual`, `claveAnual`, `certificadoEmitido` y `guardarCertificadoEmitido`, con tests en `tests/emitidos.test.js`
     - _Requisitos: 1.1, 1.2, 1.5_
-  - [ ] 2.2 `pagina-certificado.js`: mostrar la copia guardada y botón "Volver a emitir con los datos actuales" con confirmación
+  - [x] 2.2 `pagina-certificado.js`: mostrar la copia guardada y botón "Volver a emitir con los datos actuales" con confirmación
     - _Requisitos: 1.1, 1.2, 1.3, 1.4_
 
 - [ ] 3. Panel de impacto social
