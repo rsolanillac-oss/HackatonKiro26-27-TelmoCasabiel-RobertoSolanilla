@@ -70,6 +70,7 @@ nav a { text-decoration: none; border: 2px solid transparent; }
 nav a[aria-current="page"] { border-bottom-color: var(--principal); font-weight: bold; }
 .enlace-aparte { margin: 0.5rem 0 0; }
 .pie-enlaces { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.aviso-prototipo { margin: 0.75rem 0 0; font-weight: bold; }
 
 main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
 

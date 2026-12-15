@@ -27,10 +27,10 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
   - [x] 2.6 `almacen.js`: `leerDatos`, `guardarDatos`, `reemplazarDatos`, `borrarTodo` y `siguienteId` con la clave `donaciones.v1`, sin sobrescribir datos ilegibles ni perder lo anterior si el almacenamiento está lleno, con tests en `tests/almacen.test.js` con un `localStorage` simulado
     - _Requisitos: 5.3, 6.1, 6.2, 6.3_
 
-- [ ] 3. Datos de demostración
-  - [ ] 3.1 Crear `data/demo.json` ficticio con Singa Camerun como entidad (nombre y misión con palabras propias; NIF, domicilio, correo y teléfono inventados; logo SVG propio con texto alternativo), acogida a la Ley 49/2002; al menos 5 donantes (físicas y jurídicas) y al menos 10 donaciones en 4 meses o más, con NIF de letra de control válida. Añadir `tests/demo.test.js` con lo que ya se puede validar (NIF, importes y cifras mínimas)
+- [x] 3. Datos de demostración
+  - [x] 3.1 Crear `data/demo.json` ficticio con Singa Camerun como entidad (nombre y misión con palabras propias; NIF, domicilio, correo y teléfono inventados; logo SVG propio con texto alternativo), acogida a la Ley 49/2002; al menos 5 donantes (físicas y jurídicas) y al menos 10 donaciones en 4 meses o más, con NIF de letra de control válida. Añadir `tests/demo.test.js` con lo que ya se puede validar (NIF, importes y cifras mínimas)
     - _Requisitos: 5.1_
-  - [ ] 3.2 Crear `index.html` y `paginas/inicio.js`: qué hace la aplicación, el recorrido en cuatro pasos con enlaces, y los botones "Cargar datos de demostración" y "Borrar todos los datos" con confirmación en `<dialog>`
+  - [x] 3.2 Crear `index.html` y `paginas/inicio.js`: qué hace la aplicación, el recorrido en cuatro pasos con enlaces, y los botones "Cargar datos de demostración" y "Borrar todos los datos" con confirmación en `<dialog>`
     - _Requisitos: 5.1, 5.2, 5.3, 6.2_
 
 - [ ] 4. Recorrido de punta a punta (versión sencilla)

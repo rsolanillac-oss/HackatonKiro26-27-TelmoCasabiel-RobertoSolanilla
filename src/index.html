@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio · Gestor de donaciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido principal</a>
+  <header>
+    <p class="marca">Gestor de donaciones</p>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="entidad.html">Entidad</a></li>
+        <li><a href="donantes.html">Donantes</a></li>
+        <li><a href="donaciones.html">Donaciones</a></li>
+        <li><a href="panel.html">Panel</a></li>
+      </ul>
+    </nav>
+    <p class="enlace-aparte"><a href="donar.html">Ver página pública de donación</a></p>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <h1>Gestor de donaciones con certificado fiscal</h1>
+    <p>Esta aplicación ayuda a una ONG a recibir donaciones en dinero y a emitir el certificado que la persona donante necesita para deducirse la donación en la declaración de la renta.</p>
+
+    <h2>El recorrido en cuatro pasos</h2>
+    <ol>
+      <li><a href="entidad.html">La ONG se da a conocer</a>: rellena su ficha con su misión y su contacto.</li>
+      <li><a href="donar.html">La persona dona</a>: se registra y elige el importe en un solo formulario. El pago es simulado.</li>
+      <li>La persona obtiene su certificado en pantalla y lo imprime o lo guarda como PDF.</li>
+      <li><a href="panel.html">La ONG ve su impacto</a>: total recaudado, donantes y donaciones por mes.</li>
+    </ol>
+
+    <h2>Datos de demostración</h2>
+    <p>Para probar la aplicación puedes cargar unos datos inventados de la ONG de ejemplo, con donantes y donaciones.</p>
+    <p>
+      <button type="button" id="cargar-demo">Cargar datos de demostración</button>
+      <button type="button" id="borrar-datos" class="secundario">Borrar todos los datos</button>
+    </p>
+    <div role="status"></div>
+  </main>
+  <footer>
+    <ul class="pie-enlaces">
+      <li><a href="aviso-legal.html">Aviso legal</a></li>
+      <li><a href="privacidad.html">Política de privacidad</a></li>
+    </ul>
+    <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+  </footer>
+  <script type="module" src="js/paginas/inicio.js"></script>
+</body>
+</html>

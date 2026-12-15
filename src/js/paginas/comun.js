@@ -13,6 +13,33 @@ export function marcarPaginaActual() {
   if (enlace) enlace.setAttribute("aria-current", "page");
 }
 
+function crearBoton(texto, valor, secundario) {
+  const boton = document.createElement("button");
+  boton.value = valor;
+  boton.textContent = texto;
+  if (secundario) boton.className = "secundario";
+  return boton;
+}
+
+// Pregunta en un <dialog> y devuelve una promesa con true (sí) o false (cancelar o Escape).
+export function confirmar(texto) {
+  return new Promise((resolver) => {
+    const dialogo = document.createElement("dialog");
+    const formulario = document.createElement("form");
+    formulario.method = "dialog";
+    const pregunta = document.createElement("p");
+    pregunta.textContent = texto;
+    formulario.append(pregunta, crearBoton("Sí, continuar", "si"), crearBoton("Cancelar", "no", true));
+    dialogo.append(formulario);
+    dialogo.addEventListener("close", () => {
+      dialogo.remove();
+      resolver(dialogo.returnValue === "si");
+    });
+    document.body.append(dialogo);
+    dialogo.showModal();
+  });
+}
+
 function quitarErrores(formulario) {
   formulario.querySelectorAll(".error").forEach((p) => p.remove());
   formulario.querySelectorAll("[aria-invalid]").forEach((campo) => {
