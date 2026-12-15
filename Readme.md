@@ -14,7 +14,7 @@ No hay nada que instalar: sin frameworks, sin dependencias y sin servicios exter
 
 ## Funcionalidades
 
-- **Web pública** (spec `web-publica`): portada (`index.html`) con los cinco ejes, **proyectos con barra de progreso** (recaudado entre objetivo), cifras de impacto y la sección "Tu donación desgrava". En `donar.html` se elige el destino de la donación ("Donde más se necesite" o un proyecto). Todas las páginas públicas comparten la cabecera y el pie de la portada.
+- **Web pública** (specs `web-publica` y `rediseno-profesional`): portada (`index.html`) con foto a pantalla completa, cifras calculadas de los datos (total recaudado, personas donantes, proyectos y donaciones), "Quiénes somos", **proyectos con barra de progreso** y botón "Apoyar este proyecto" que abre `donar.html` con el proyecto elegido, selector "Descubre lo que puede conseguir tu ayuda" (15, 30, 50, 100 € u otra cantidad) que pasa el importe a donar, Transparencia (incluida "Tu donación desgrava"), preguntas frecuentes con `details` y llamada final. `donar.html` acepta `?proyecto=`, `?importe=` y `?periodicidad=mensual`. Todas las páginas públicas comparten la misma cabecera, con menú hamburguesa accesible por debajo de 64rem (`aria-expanded`, cierre con Escape y vuelta del foco; sin JavaScript el menú se ve).
 - **Mi área** (`mi-area.html`): la persona donante crea su área de forma opcional al donar, con una contraseña de al menos 8 caracteres. Se guarda solo la sal y el hash (PBKDF2, SHA-256, 100 000 iteraciones), nunca la contraseña. Con su NIF y su contraseña ve su resumen (total, donaciones y si es socia), su impacto, sus donaciones con el enlace a cada certificado y los certificados anuales; puede descargar o suprimir sus datos y darse de baja como socia. La sesión dura lo que la pestaña. Es una barrera de navegación en un prototipo sin servidor, no seguridad real. Solo una persona nueva puede crear su área al donar, para que nadie se apropie de un NIF ya registrado.
 
 - **Núcleo**: ficha de la entidad con logo, misión y contacto; página pública de donación (`donar.html`) con pago simulado; alta de donantes; registro de donaciones; certificado individual del artículo 24 imprimible o en PDF; panel con totales y donaciones por mes.
@@ -25,7 +25,7 @@ No hay nada que instalar: sin frameworks, sin dependencias y sin servicios exter
 - **Extras de la spec `donaciones-extras`**:
   - **Certificados emitidos que no cambian**: la primera vez que se muestra un certificado (individual o anual) se guarda una copia con su fecha de emisión, y después se muestra siempre esa copia aunque cambien la ficha o el donante. El botón "Volver a emitir con los datos actuales" pide confirmación.
   - **Impacto social**: en `panel.html` y en la pantalla tras donar, el dinero se traduce en equivalencias (un kit de material escolar, un mes de vaso de leche, material para cuatro estudiantes, parte de una beca agrícola) con el aviso "Equivalencias ficticias para la demostración".
-  - **Datos propios**: en `donantes.html`, "Descargar sus datos (JSON)" y "Suprimir sus datos" (se conservan bloqueados los certificados ya emitidos y los datos fiscales); en `gestion.html`, "Descargar copia de seguridad (JSON)".
+  - **Datos propios**: en `donantes.html`, "Descargar sus datos (JSON)" y "Suprimir sus datos" (se conservan bloqueados los certificados ya emitidos y los datos fiscales); en `gestion.html`, "Descargar copia de seguridad (JSON)" y "Restaurar una copia de seguridad (JSON)": la copia se valida entera antes de tocar nada (versión, registros nulos, identificadores repetidos, `siguienteId`, donantes suprimidos y entidad sin configurar), se pide confirmación y se cierra la sesión de Mi área.
 
 ## Recorrido en cuatro pasos
 
@@ -54,6 +54,14 @@ Cada uno tiene su test en `tests/regresiones.test.js`:
 2. Mi área y la reemisión de certificados vuelven a leer los datos tras el diálogo de confirmación, para no pisar cambios hechos en otra pestaña.
 3. Si falla el guardado al emitir un certificado, no se muestra éxito y se conserva la copia anterior.
 4. El progreso de un proyecto redondea hacia abajo: 99,99 de 100 se muestra como 99 %.
+5. No se pueden registrar donaciones de una persona cuyos datos se han suprimido.
+6. El CSV del modelo 182 no incluye a donantes suprimidos.
+7. Una persona que vuelve a registrarse tras suprimir sus datos puede entrar en Mi área.
+8. Al crear la cuenta al donar, la contraseña se cifra antes de leer los datos, para no pisar cambios de otra pestaña.
+9. "Borrar todos los datos" no vuelve a cargar la demo sola y, si el guardado falla, avisa del error en vez de decir que se ha borrado.
+10. Restaurar una copia, borrar o cargar la demo cierran la sesión de Mi área.
+
+En total, `node --test tests/` ejecuta 187 tests (15/12/2026).
 
 ## Fotografías
 
@@ -128,6 +136,7 @@ Las fotos de la web pública vienen de Wikimedia Commons con licencia CC BY-SA 4
 - [x] Hoja `@media print` para el certificado (A4, sin menús ni botones, también con alto contraste)
 - [x] `simulador.html` con tabla de recurrentes como tarjetas por debajo de 600 px
 - [x] Sin desplazamiento horizontal a 320 px en todas las páginas (comprobado el 15/12/2026)
+- [x] Menú hamburguesa por debajo de 64rem, con `aria-expanded`, Escape y foco; sin JavaScript el menú se ve (comprobado a 320 px el 15/12/2026)
 
 ## Protección de datos
 
