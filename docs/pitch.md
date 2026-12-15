@@ -2,27 +2,29 @@
 
 Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.
 
-## 1. A quién ayuda (20 s)
+## 1. A quién ayuda (15 s)
 A dos personas. A la persona de administración o voluntariado de una ONG pequeña, con poco tiempo y poca formación técnica. Y a la persona donante, que necesita un certificado correcto para deducirse la donación en el IRPF o en el Impuesto sobre Sociedades. Usamos como ejemplo a Singa Camerun, que crea oportunidades en comunidades rurales de Camerún.
 
-## 2. Qué problema resuelve (25 s)
+## 2. Qué problema resuelve (20 s)
 Las ONG pierden horas preparando certificados a mano. Y un certificado al que le falta un dato del artículo 24 de la Ley 49/2002 puede dejar a la persona donante sin deducción. La aplicación no deja emitir un certificado si falta algún dato obligatorio.
 
-## 3. Cómo lo hemos construido con Kiro (40 s)
+## 3. Cómo lo hemos construido con Kiro (30 s)
 - **Steering**: reglas del proyecto (producto, tecnología, estructura, accesibilidad, protección de datos y código sencillo) que Kiro aplica siempre.
-- **Spec**: requisitos, diseño y tareas. Primero el recorrido completo de punta a punta y después el pulido.
+- **Tres specs** con requisitos, diseño y tareas: núcleo, mejoras y desafío. Primero el recorrido completo de punta a punta y después los extras.
 - **Un commit por tarea**, con los requisitos que cubre en el mensaje. Cada requisito se rastrea hasta su código y su test.
-- HTML, CSS y JavaScript sin dependencias, y 66 tests con `node --test`.
+- HTML, CSS y JavaScript sin dependencias, y más de 100 tests con `node --test`.
 
-## 4. Impacto (25 s)
+## 4. Impacto (15 s)
 La ONG emite certificados válidos sin tocar una hoja de cálculo y ve de un vistazo cuánto recauda y cuándo. La persona donante dona en un solo formulario y tiene su certificado al instante. Todo es accesible, funciona en el móvil, no guarda datos bancarios y los datos no salen del navegador.
 
-## 5. Demo paso a paso (1 min 10 s)
-1. **Ficha** (`entidad.html`): se muestran la denominación, la misión, el contacto y la acogida a la Ley 49/2002. Con esto se genera la página pública.
-2. **Donar** (`donar.html`): se elige un importe rápido (por ejemplo, 35 €), se rellenan los datos, se marca el consentimiento y se dona. Se señala el aviso de pago simulado.
-3. **Certificado** (`certificado.html`): aparece al instante con todos los datos del artículo 24. Se pulsa "Imprimir o guardar como PDF" y se enseña la vista previa A4.
-4. **Panel** (`panel.html`): total recaudado, donantes, donaciones y barras por mes. Se ve la donación recién hecha.
-5. **Vista móvil**: se reduce la ventana a 320 px. Las tablas pasan a tarjetas, no hay desplazamiento horizontal y todo se maneja con el teclado.
+## 5. Demo paso a paso (1 min 35 s)
+1. **Ficha** (`entidad.html`), 10 s: denominación, misión, contacto y acogida a la Ley 49/2002. Con esto se genera la página pública.
+2. **Donar** (`donar.html`), 15 s: importe rápido (por ejemplo, 35 €), datos, consentimiento y donar. Se enseña la opción "Quiero hacerme socio (cada mes)" y el aviso de pago simulado.
+3. **Certificado** (`certificado.html`), 15 s: aparece al instante con los datos del artículo 24. Se pulsa "Leer el certificado en voz alta" y después "Parar la lectura". Se muestra la vista previa A4 de "Imprimir o guardar como PDF".
+4. **Mejoras** (`donantes.html`), 15 s: "Ver histórico" de Lucía Marín y su **certificado anual** con todas las donaciones del año y la suma.
+5. **Panel** (`panel.html`), 10 s: total recaudado, donantes, donaciones y barras por mes.
+6. **Desafío** (`simulador.html`), 20 s: la lista de donantes recurrentes se detecta sola. Se simula la deducción de Carmen Soler (recurrente, 225,50 € donados) y se explica el tramo del 45 % con los ejemplos de los tests: 500 € dan 300 € si no es recurrente y 312,50 € si lo es. Se pulsa "Exportar datos para el modelo 182 (CSV)" y se señala el aviso de que es un fichero de apoyo.
+7. **Accesibilidad**, 10 s: se activa el interruptor de **Alto contraste** y se reduce la ventana a 320 px: las tablas pasan a tarjetas y todo se maneja con el teclado.
 
 ## Cierre (5 s)
 Menos tiempo en papeles para la ONG y certificados correctos para quien dona.

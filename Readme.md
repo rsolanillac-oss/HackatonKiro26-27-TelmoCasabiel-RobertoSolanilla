@@ -14,6 +14,13 @@ Después se abre <http://localhost:8000/src/>. En la página de inicio, el botó
 
 No hay nada que instalar: sin frameworks, sin dependencias y sin servicios externos.
 
+## Funcionalidades
+
+- **Núcleo**: ficha de la entidad con logo, misión y contacto; página pública de donación (`donar.html`) con pago simulado; alta de donantes; registro de donaciones; certificado individual del artículo 24 imprimible o en PDF; panel con totales y donaciones por mes.
+- **Mejoras**: certificado anual por donante y ejercicio, histórico por donante y donaciones periódicas ("hacerse socio", simuladas).
+- **Desafío**: simulador de la deducción por donativos en el IRPF (`simulador.html`: 80 % de los primeros 250 euros, 40 % del resto y 45 % del exceso para donantes recurrentes, con límite del 10 % de la base liquidable), detección automática de donantes recurrentes y exportación en CSV de apoyo para el modelo 182. Es un cálculo orientativo y el CSV no es el formato oficial de la AEAT.
+- **Extras de accesibilidad**: lectura del certificado en voz alta (`speechSynthesis`, con botón de parar y oculta si el navegador no la admite) e interruptor de alto contraste con la preferencia guardada.
+
 ## Recorrido en cuatro pasos
 
 1. La ONG rellena su ficha (`entidad.html`) y se genera la página pública de donación.
@@ -27,12 +34,15 @@ No hay nada que instalar: sin frameworks, sin dependencias y sin servicios exter
 node --test tests/
 ```
 
-Se prueba la lógica pura (validación de NIF, importes, fechas, certificado, resumen y almacén) con `node:test`.
+Se prueba la lógica pura (validación de NIF, importes, fechas, certificados, resumen, almacén, deducción del IRPF y modelo 182) con `node:test`.
 
 ## Cómo se ha construido con Kiro
 
 - **Steering** (`.kiro/steering/`): producto, tecnología, estructura, accesibilidad, protección de datos y código sencillo.
-- **Spec** (`.kiro/specs/donaciones-nucleo/`): requisitos, diseño y tareas.
+- **Specs** (`.kiro/specs/`), una por nivel del reto, cada una con requisitos, diseño y tareas:
+  - `donaciones-nucleo`: el recorrido completo.
+  - `donaciones-mejoras`: certificado anual, histórico y donaciones periódicas.
+  - `donaciones-desafio`: simulador del IRPF con donantes recurrentes y exportación para el modelo 182.
 - **Commits por tarea**: cada tarea de `tasks.md` es un commit, con los requisitos que cubre en el mensaje (por ejemplo, `Tarea 9: ... (Req 2, 3, 8.3)`), así que cada requisito se puede rastrear hasta el código y sus tests.
 
 ## Lista de comprobación de accesibilidad (WCAG 2.1 AA, mínimos)
@@ -49,6 +59,9 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificado, re
 - [x] Confirmaciones con `<dialog>`
 - [x] Sin animaciones con `prefers-reduced-motion`
 - [x] Tamaños en `rem` y sin `user-scalable=no`
+- [x] Extra: interruptor de alto contraste con `aria-pressed` y preferencia guardada
+- [x] Extra: lectura del certificado en voz alta con botón de parar (oculta si no hay soporte)
+- [x] Simulador: errores junto al campo y resultado anunciado en `role="status"`
 - [ ] Contraste medido con herramienta en todas las pantallas
 - [ ] Prueba con lector de pantalla (NVDA o Narrador)
 - [ ] Revisión completa al 200 % de zoom
@@ -58,7 +71,8 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificado, re
 - [x] Diseño pensado primero para el móvil, con `<meta name="viewport">`
 - [x] Botones y enlaces de al menos 44 × 44 px
 - [x] Tablas como tarjetas apiladas por debajo de 600 px
-- [x] Hoja `@media print` para el certificado (A4, sin menús ni botones)
+- [x] Hoja `@media print` para el certificado (A4, sin menús ni botones, también con alto contraste)
+- [x] `simulador.html` con tabla de recurrentes como tarjetas por debajo de 600 px
 - [ ] Revisado en 320 px, página por página, sin desplazamiento horizontal
 
 ## Protección de datos
@@ -69,6 +83,7 @@ Se prueba la lógica pura (validación de NIF, importes, fechas, certificado, re
 - Los formularios con datos personales muestran la información básica y una casilla de consentimiento sin marcar.
 - Enlaces a "Aviso legal" y "Política de privacidad" en todas las páginas, con texto orientativo.
 - Todos los datos de la demo son ficticios y no se usan logo, fotos ni textos de Singa Camerun.
+- El fichero CSV del modelo 182 solo contiene NIF, nombre, provincia e importes, se genera en el navegador y no se envía a ningún sitio. La preferencia de alto contraste se guarda aparte de los datos de donaciones.
 
 ## Briefing del reto
 
