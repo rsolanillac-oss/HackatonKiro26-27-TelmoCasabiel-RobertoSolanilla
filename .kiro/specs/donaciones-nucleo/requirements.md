@@ -48,7 +48,7 @@ Esta spec cubre solo el **núcleo obligatorio** del reto, más los requisitos tr
 3. SI el NIF no es válido, falta algún campo obligatorio, el correo no tiene formato válido, el teléfono no es un número español de 9 dígitos (se admiten espacios y el prefijo +34) o la misión supera los 500 caracteres, ENTONCES EL Sistema NO DEBERÁ guardar y DEBERÁ mostrar el error de cada campo junto a él.
 4. CUANDO ya exista una ficha guardada, EL Sistema DEBERÁ mostrarla rellena para poder editarla. Solo existe una Entidad.
 5. MIENTRAS la Entidad no esté acogida a la Ley 49/2002, EL Sistema DEBERÁ mostrar un aviso visible de que no puede emitir certificados con derecho a deducción.
-6. CUANDO el Usuario suba un logo, EL Sistema DEBERÁ aceptar solo imágenes PNG, JPEG o WebP de hasta 200 KB, mostrar una vista previa, exigir un texto alternativo que lo describa y permitir quitarlo. SI el fichero no cumple, ENTONCES EL Sistema NO DEBERÁ guardarlo y DEBERÁ explicar el motivo. El logo se guarda en el navegador junto con el resto de la ficha.
+6. CUANDO el Usuario suba un logo, EL Sistema DEBERÁ aceptar solo imágenes PNG, JPEG, WebP o SVG de hasta 200 KB, mostrar una vista previa, exigir un texto alternativo que lo describa y permitir quitarlo. SI el fichero no cumple, ENTONCES EL Sistema NO DEBERÁ guardarlo y DEBERÁ explicar el motivo. El logo se guarda en el navegador junto con el resto de la ficha.
 7. CUANDO la ficha se guarde, EL Sistema DEBERÁ ofrecer un enlace "Ver página pública de donación" que lleve a la página de donación generada con esos datos.
 
 ### Requisito 2: alta de donantes
@@ -103,7 +103,7 @@ Esta spec cubre solo el **núcleo obligatorio** del reto, más los requisitos tr
 
 #### Criterios de aceptación
 
-1. CUANDO el Usuario pulse "Cargar datos de demostración", EL Sistema DEBERÁ cargar desde `data/demo.json` una Entidad acogida a la Ley 49/2002 (con logo y su texto alternativo, misión y contacto), al menos 5 Donantes (personas físicas y jurídicas) y al menos 10 Donaciones repartidas en al menos 4 meses distintos, todos ficticios y con NIF válidos.
+1. CUANDO el Usuario pulse "Cargar datos de demostración", EL Sistema DEBERÁ cargar desde `data/demo.json` una Entidad acogida a la Ley 49/2002 (con logo y su texto alternativo, misión y contacto), al menos 5 Donantes (personas físicas y jurídicas) y al menos 10 Donaciones repartidas en al menos 4 meses distintos, todos ficticios y con NIF válidos. La Entidad de la demo es Singa Camerun, con su nombre y su misión redactada con palabras propias y con NIF, domicilio, correo y teléfono inventados. El logo es un SVG sencillo propio, y no se usan logos, fotos ni nombres de personas reales de su web.
 2. SI ya hay datos guardados, ENTONCES EL Sistema DEBERÁ pedir confirmación antes de sustituirlos.
 3. CUANDO el Usuario pulse "Borrar todos los datos" y lo confirme, EL Sistema DEBERÁ eliminar todos los datos guardados.
 4. EL Sistema DEBERÁ validar los datos importados con las mismas reglas que los formularios (incluidos el logo, el correo y el teléfono) y rechazar el fichero entero si alguno no es válido.
@@ -144,6 +144,7 @@ Esta spec cubre solo el **núcleo obligatorio** del reto, más los requisitos tr
 3. CUANDO se muestre un formulario con datos personales (alta de donantes y página de donación), EL Sistema DEBERÁ incluir la información básica de protección de datos (responsable, finalidad, legitimación, destinatarios y derechos) y una casilla de consentimiento sin marcar.
 4. EL Sistema DEBERÁ pedir solo los datos necesarios para el certificado y NO DEBERÁ cargar recursos ni enviar datos a servidores de terceros.
 5. EL Sistema NO DEBERÁ pedir ni guardar números de tarjeta, IBAN ni otros datos bancarios en ningún formulario.
+6. EL Sistema DEBERÁ mostrar en todas las páginas, de forma visible, el aviso "Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios."
 
 ### Requisito 9: página pública de donación (la persona se registra y dona)
 
@@ -161,6 +162,7 @@ Esta spec cubre solo el **núcleo obligatorio** del reto, más los requisitos tr
 8. SI ya existe un Donante con ese NIF pero con otro nombre, ENTONCES EL Sistema NO DEBERÁ guardar y DEBERÁ pedir que se revisen los datos o se contacte con la Entidad, sin mostrar los datos que ya hay guardados.
 9. CUANDO los datos sean correctos, EL Sistema DEBERÁ guardar el Donante (si es nuevo, con la fecha y la versión de la política aceptada) y la Donación, con el importe en céntimos, y llevar a la persona a su certificado (requisito 4.6).
 10. LAS donaciones hechas desde la página de donación DEBERÁN aparecer en el listado de donaciones y en el Panel.
+11. EL Sistema DEBERÁ ofrecer en la página de donación botones de importe rápido de 20, 35, 50 y 100 euros, además de la opción "Otra cantidad" con el campo de importe. Los botones serán `<button>` accesibles de al menos 44 × 44 px, el elegido se marcará con `aria-pressed="true"` (y no solo con el color) y al elegir uno el importe se rellena en el campo, que sigue validándose con las reglas de 3.2.
 
 ### Requisito 10: panel de la ONG (la ONG ve su impacto)
 

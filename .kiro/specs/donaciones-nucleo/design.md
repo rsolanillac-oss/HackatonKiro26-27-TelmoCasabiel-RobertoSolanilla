@@ -25,7 +25,7 @@ Decisiones principales:
 | `donar.html` se genera leyendo la ficha, sin contenido fijo | La ONG se da a conocer con sus propios datos | 1.7, 9.1, 9.2 |
 | Donante y donación en un solo formulario público | Menos pasos para la persona; si el NIF ya existe se reutiliza el donante | 9.3, 9.7–9.9 |
 | Pago simulado: ni campos ni datos bancarios | Evita tratar datos sensibles en un prototipo | 8.5, 9.4 |
-| Logo como imagen en base64 (`data:`) dentro del JSON, máximo 200 KB, solo PNG, JPEG o WebP | Sin servidor ni ficheros externos. SVG se descarta por ser más difícil de validar | 1.6, 6.3 |
+| Logo como imagen `data:` dentro del JSON, máximo 200 KB, solo PNG, JPEG, WebP o SVG | Sin servidor ni ficheros externos. El SVG se admite porque el logo de la demo es un SVG propio; se muestra siempre con `<img>`, donde el navegador no ejecuta scripts | 1.6, 6.3 |
 | Lógica pura separada del DOM | Se prueba con `node --test` sin navegador | 1.3, 2.2–2.4, 3.2–3.3, 4.1, 4.2, 9.6–9.8, 10.1–10.6 |
 | Importes en céntimos (enteros) | Evita errores de redondeo, también en el panel | 3.5, 10.6 |
 | Barras del panel solo con CSS y tabla visible equivalente | Sin librerías de gráficos y sin depender del color o de la barra | 10.2, 10.3 |
@@ -81,7 +81,7 @@ Cada función de validación devuelve un texto de error, o `""` si el valor es c
 | `validarCodigoPostal(texto)` | Exactamente 5 dígitos | 2.3, 9.6 |
 | `validarCorreo(texto)` | Una sola `@`, texto a cada lado y un punto en el dominio, sin espacios | 1.3 |
 | `validarTelefono(texto)` | 9 dígitos que empiezan por 6, 7, 8 o 9, tras quitar espacios y el prefijo `+34` | 1.3 |
-| `validarLogo(tipo, tamanoBytes, textoAlternativo)` | Tipo `image/png`, `image/jpeg` o `image/webp`, tamaño ≤ 200 KB y texto alternativo no vacío | 1.6 |
+| `validarLogo(tipo, tamanoBytes, textoAlternativo)` | Tipo `image/png`, `image/jpeg`, `image/webp` o `image/svg+xml`, tamaño ≤ 200 KB y texto alternativo no vacío | 1.6 |
 | `validarEntidad(entidad)` | Devuelve `{ campo: error }` solo con los campos erróneos. Incluye misión (≤ 500 caracteres), correo, teléfono y, si hay logo, que sea un `data:image/...;base64,` válido con su texto alternativo | 1.3, 1.6 |
 | `validarDonante(donante, otrosDonantes)` | Campos obligatorios, NIF, código postal, consentimiento y NIF repetido | 2.2–2.5 |
 | `validarDonacion(donacion, donantes, hoy)` | Donante existente, fecha, importe y forma de pago | 3.1–3.3 |
@@ -151,7 +151,8 @@ Para evitar confundirlo con `js/certificado.js`, el módulo de la página se lla
 
 - Todas comparten: enlace "Saltar al contenido principal", `header`, `main` y `footer` con "Aviso legal" y "Política de privacidad" (requisitos 7.1, 8.1). La `nav` depende de la zona (ver "Zonas y navegación") y marca la página actual con `aria-current="page"` en la zona de la ONG (7.6).
 - `aviso-legal.html` y `privacidad.html` llevan el texto "Texto orientativo generado como borrador para un prototipo. No sustituye el asesoramiento jurídico." (8.2). La política menciona que el pago es simulado y que no se guardan datos bancarios.
-- `donar.html`: `<h1>` con la denominación, logo con su `alt`, misión, contacto, el aviso de pago simulado junto al botón y el formulario único. Enlaces `mailto:` y `tel:` con correo y teléfono ya validados.
+- `donar.html`: `<h1>` con la denominación, logo con su `alt`, misión, contacto, el aviso de pago simulado junto al botón y el formulario único. Los importes rápidos (20, 35, 50 y 100 euros) son `<button type="button">` con `aria-pressed` que rellenan el campo de importe; "Otra cantidad" es el propio campo. Enlaces `mailto:` y `tel:` con correo y teléfono ya validados.
+- Todas las páginas llevan, dentro del `footer`, un párrafo con el aviso "Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios." (8.6), escrito igual en cada HTML.
 - `panel.html`: tres tarjetas de totales, una lista de barras (`aria-hidden="true"`) y la tabla con `<caption>` ("Donaciones por mes").
 - `estilos.css`: móvil primero desde 320 px, variables de color con contraste ≥ 4,5:1, `:focus-visible` de 3 px, botones de al menos 44 × 44 px, tablas que pasan a tarjetas por debajo de 600 px con `data-label` en cada celda (`td::before`), y `prefers-reduced-motion` (7.1–7.5). Las barras del panel son bloques con `width: var(--ancho)`, color con contraste ≥ 3:1 respecto al fondo, sin animación (10.2).
 - Hoja `@media print` en el mismo fichero: A4, negro sobre blanco, oculta cabecera, navegación, pie y botones, y evita saltos de página dentro del certificado (4.4).
@@ -200,7 +201,7 @@ Objeto único guardado como JSON bajo la clave `donaciones.v1`:
 
 Reglas:
 - `entidad` es `null` hasta que se guarda la ficha (solo hay una, requisito 1.4).
-- `logo` es `""` si no hay logo. Si hay logo, `logoAlt` no puede estar vacío. Solo se admiten `data:image/png`, `data:image/jpeg` y `data:image/webp` en base64; un fichero de 200 KB ocupa unos 270 KB como texto, muy por debajo del límite habitual de `localStorage` (unos 5 MB).
+- `logo` es `""` si no hay logo. Si hay logo, `logoAlt` no puede estar vacío. Solo se admiten `data:image/png`, `data:image/jpeg`, `data:image/webp` y `data:image/svg+xml` (en base64 o con el texto codificado); un fichero de 200 KB ocupa unos 270 KB como texto, muy por debajo del límite habitual de `localStorage` (unos 5 MB).
 - `tipo`: `"fisica"` o `"juridica"`. Para personas jurídicas, `nombre` guarda la razón social.
 - `formaPago`: `transferencia`, `domiciliacion`, `tarjeta`, `bizum` o `efectivo` (3.1). Desde la página pública solo `transferencia`, `tarjeta` o `bizum`. Es solo una etiqueta: nunca se guardan datos bancarios (8.5).
 - `importeCentimos`: entero positivo (3.5). Fechas `AAAA-MM-DD`.

@@ -28,6 +28,13 @@ inclusion: always
 - Todos son **ficticios**: personas, empresas, direcciones y NIF inventados, nunca de personas o entidades reales.
 - Los NIF de la demo tienen una letra de control válida para que pasen la validación, pero los números están inventados.
 
+## ONG de referencia: Singa Camerun
+- El nombre y la misión de Singa Camerun se usan **redactados con palabras propias**, sin copiar textos de su web.
+- El **NIF, el domicilio, el correo y el teléfono** de la entidad en la demo son **inventados** (correo con dominio `.example`, teléfono de ejemplo).
+- **No se copian su logo ni sus fotos**: la demo usa un logo SVG sencillo, propio y con texto alternativo.
+- **No aparecen nombres de personas reales** de su web. La persona que firma los certificados es ficticia.
+- **Todas las páginas** (zona de la ONG y zona pública) muestran, de forma visible, el aviso: *"Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios."*
+
 ## Extras (puntúan si sobra tiempo)
 - En los listados, el NIF aparece enmascarado (por ejemplo, `***4567**`). Completo solo en la ficha y en el certificado.
 - Se guarda la versión de la política aceptada y la fecha del consentimiento de cada donante.

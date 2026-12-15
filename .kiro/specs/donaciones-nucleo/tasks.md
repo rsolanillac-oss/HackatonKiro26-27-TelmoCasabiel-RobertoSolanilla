@@ -9,8 +9,8 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
     - _Requisitos: 6.1_
   - [x] 1.2 Crear `src/css/estilos.css` con variables de color, base móvil desde 320 px, `:focus-visible`, botones de 44 × 44 px, `prefers-reduced-motion` y tablas como tarjetas por debajo de 600 px
     - _Requisitos: 7.1, 7.2, 7.5_
-  - [x] 1.3 Crear `paginas/comun.js` con `anunciar`, `marcarPaginaActual`, `mostrarErrores` y `pintarCabeceraPublica`, y las dos cabeceras (ONG con menú Inicio, Entidad, Donantes, Donaciones y Panel más el enlace aparte "Ver página pública de donación", y pública con "Donar" y "Acceso de la ONG"), con enlace de salto y pie con enlaces legales
-    - _Requisitos: 2.3, 7.1, 7.3, 7.6, 8.1_
+  - [x] 1.3 Crear `paginas/comun.js` con `anunciar`, `marcarPaginaActual`, `mostrarErrores` y `pintarCabeceraPublica`, y las dos cabeceras (ONG con menú Inicio, Entidad, Donantes, Donaciones y Panel más el enlace aparte "Ver página pública de donación", y pública con "Donar" y "Acceso de la ONG"), con enlace de salto y pie con enlaces legales y el aviso "Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios."
+    - _Requisitos: 2.3, 7.1, 7.3, 7.6, 8.1, 8.6_
 
 - [x] 2. Lógica mínima del flujo, con sus tests (lógica pura)
   - [x] 2.1 `validacion.js`: `normalizarNif`, `tipoDeNif` (DNI, NIE y NIF jurídico con sus reglas de control), `validarNif` según el tipo de persona y `convertirImporteACentimos`
@@ -28,7 +28,7 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
     - _Requisitos: 5.3, 6.1, 6.2, 6.3_
 
 - [ ] 3. Datos de demostración
-  - [ ] 3.1 Crear `data/demo.json` ficticio: una entidad acogida a la Ley 49/2002 con logo pequeño y texto alternativo, misión y contacto; al menos 5 donantes (físicas y jurídicas) y al menos 10 donaciones en 4 meses o más, con NIF de letra de control válida
+  - [ ] 3.1 Crear `data/demo.json` ficticio con Singa Camerun como entidad (nombre y misión con palabras propias; NIF, domicilio, correo y teléfono inventados; logo SVG propio con texto alternativo), acogida a la Ley 49/2002; al menos 5 donantes (físicas y jurídicas) y al menos 10 donaciones en 4 meses o más, con NIF de letra de control válida. Añadir `tests/demo.test.js` con lo que ya se puede validar (NIF, importes y cifras mínimas)
     - _Requisitos: 5.1_
   - [ ] 3.2 Crear `index.html` y `paginas/inicio.js`: qué hace la aplicación, el recorrido en cuatro pasos con enlaces, y los botones "Cargar datos de demostración" y "Borrar todos los datos" con confirmación en `<dialog>`
     - _Requisitos: 5.1, 5.2, 5.3, 6.2_
@@ -36,8 +36,8 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
 - [ ] 4. Recorrido de punta a punta (versión sencilla)
   - [ ] 4.1 **Paso 1.** `entidad.html` y `paginas/entidad.js`: formulario con denominación, NIF, domicilio, lugar de expedición, acogida a la Ley 49/2002, firmante, misión, correo y teléfono (sin logo todavía); comprobar NIF y campos obligatorios, guardar, anunciar "Datos de la entidad guardados" y enlazar "Ver página pública de donación"
     - _Requisitos: 1.1, 1.2, 1.4, 1.7_
-  - [ ] 4.2 **Paso 2.** `donar.html` y `paginas/donar.js`: pinta denominación, misión y contacto de la ficha, muestra el aviso de pago simulado y un formulario único (donante, importe y forma de pago), crea o reutiliza el donante por NIF, guarda la donación con la fecha de hoy y lleva al certificado
-    - _Requisitos: 8.5, 9.1, 9.3, 9.4, 9.7, 9.9, 9.10_
+  - [ ] 4.2 **Paso 2.** `donar.html` y `paginas/donar.js`: pinta denominación, misión y contacto de la ficha, muestra el aviso de pago simulado y un formulario único (donante, importe y forma de pago) con botones de importe rápido 20, 35, 50 y 100 euros u otra cantidad (`aria-pressed`), crea o reutiliza el donante por NIF, guarda la donación con la fecha de hoy y lleva al certificado
+    - _Requisitos: 8.5, 9.1, 9.3, 9.4, 9.7, 9.9, 9.10, 9.11_
   - [ ] 4.3 **Paso 3.** `certificado.html` y `paginas/pagina-certificado.js`: leer `?donacion=<id>&origen=...`, pintar el certificado con `armarCertificado` y `textContent`, botón "Imprimir o guardar como PDF" (`window.print()`) y enlace de vuelta
     - _Requisitos: 4.1, 4.4, 4.6_
   - [ ] 4.4 **Paso 4.** `panel.html` y `paginas/panel.js`: tarjetas con total recaudado, número de donantes y de donaciones, y la tabla de donaciones por mes (las barras llegan en la tarea 8)
