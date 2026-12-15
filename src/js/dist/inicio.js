@@ -109,286 +109,8 @@ function siguienteId(datos) {
 return { datosVacios, leerDatos, hayClaveGuardada, guardarDatos, reemplazarDatos, borrarTodo, leerContraste, guardarContraste, MENSAJE_DONANTE_SUPRIMIDO, puedeVerCertificado, donanteActivo, emitirYGuardar, siguienteId };
 })();
 
-// --- js/formato.js ---
-const __m1 = (() => {
-// Formato para mostrar (lógica pura).
-
-const FORMAS_DE_PAGO = {
-  transferencia: "Transferencia",
-  domiciliacion: "Domiciliación bancaria",
-  tarjeta: "Tarjeta",
-  bizum: "Bizum",
-  efectivo: "Efectivo",
-};
-
-// useGrouping "always" para que 1234,56 salga como 1.234,56 €
-const formatoEuros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" });
-const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
-
-function formatearEuros(centimos) {
-  return formatoEuros.format(centimos / 100);
-}
-
-function formatearFecha(aaaaMmDd) {
-  const [anio, mes, dia] = aaaaMmDd.split("-");
-  return `${dia}/${mes}/${anio}`;
-}
-
-function formatearMes(aaaaMm) {
-  const [anio, mes] = aaaaMm.split("-").map(Number);
-  return formatoMes.format(new Date(Date.UTC(anio, mes - 1, 1)));
-}
-
-function formatearFormaDePago(clave) {
-  return FORMAS_DE_PAGO[clave] ?? clave;
-}
-
-// Solo para listados: deja visibles 4 cifras. En la ficha y el certificado va completo.
-function enmascararNif(nif) {
-  return `***${nif.slice(3, 7)}**`;
-}
-
-
-// Fecha de hoy en hora local, como AAAA-MM-DD.
-function fechaDeHoy() {
-  const hoy = new Date();
-  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-  const dia = String(hoy.getDate()).padStart(2, "0");
-  return `${hoy.getFullYear()}-${mes}-${dia}`;
-}
-
-function formatearPeriodicidad(periodicidad) {
-  return periodicidad === "mensual" ? "Mensual (socio)" : "Una vez";
-}
-
-return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif, fechaDeHoy, formatearPeriodicidad };
-})();
-
-// --- js/impacto.js ---
-const __m2 = (() => {
-// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
-
-const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
-
-// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
-const EQUIVALENCIAS = [
-  { euros: 15, texto: "un kit de material escolar" },
-  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
-  { euros: 60, texto: "material educativo para cuatro estudiantes" },
-  { euros: 150, texto: "parte de una beca agrícola" },
-];
-
-// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
-function calcularEquivalencias(importeCentimos) {
-  return EQUIVALENCIAS
-    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
-    .filter((e) => e.veces >= 1);
-}
-
-
-// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
-function fraseEquivalencia(e) {
-  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
-  return `O bien, equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
-}
-
-return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
-})();
-
-// --- js/paginas/contraste.js ---
-const __m3 = (() => {
-// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
-const { guardarContraste, leerContraste } = __m0;
-
-function aplicar(boton, activo) {
-  document.documentElement.classList.toggle("alto-contraste", activo);
-  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
-}
-
-function crearBoton() {
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "secundario";
-  boton.textContent = "Alto contraste";
-  return boton;
-}
-
-function iniciar() {
-  const cabecera = document.querySelector("header");
-  if (!cabecera) return;
-  const boton = crearBoton();
-  const parrafo = document.createElement("p");
-  parrafo.append(boton);
-  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
-  aplicar(boton, leerContraste());
-  boton.addEventListener("click", () => {
-    const activo = boton.getAttribute("aria-pressed") !== "true";
-    aplicar(boton, activo);
-    guardarContraste(activo);
-  });
-}
-
-iniciar();
-
-return {  };
-})();
-
-// --- js/paginas/comun.js ---
-const __m4 = (() => {
-// Funciones de página compartidas por varias pantallas.
-const { leerDatos, datosVacios } = __m0;
-const { formatearEuros } = __m1;
-const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m2;
-
-
-// Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
-function anunciar(mensaje) {
-  const zona = document.querySelector('[role="status"]');
-  if (zona) zona.textContent = mensaje;
-}
-
-// Marca con aria-current="page" el enlace del menú que apunta a esta página.
-function marcarPaginaActual() {
-  const actual = location.pathname.split("/").pop() || "index.html";
-  const enlace = document.querySelector(`nav a[href="${actual}"]`);
-  if (enlace) enlace.setAttribute("aria-current", "page");
-}
-
-function crearBoton(texto, valor, secundario) {
-  const boton = document.createElement("button");
-  boton.value = valor;
-  boton.textContent = texto;
-  if (secundario) boton.className = "secundario";
-  return boton;
-}
-
-// Pregunta en un <dialog> y devuelve una promesa con true (sí) o false (cancelar o Escape).
-function confirmar(texto) {
-  return new Promise((resolver) => {
-    const dialogo = document.createElement("dialog");
-    const formulario = document.createElement("form");
-    formulario.method = "dialog";
-    const pregunta = document.createElement("p");
-    pregunta.textContent = texto;
-    const cancelar = crearBoton("Cancelar", "no", true);
-    cancelar.autofocus = true; // el foco inicial va a la opción segura, porque se confirman acciones destructivas
-    formulario.append(pregunta, crearBoton("Sí, continuar", "si"), cancelar);
-    dialogo.append(formulario);
-    dialogo.addEventListener("close", () => {
-      dialogo.remove();
-      resolver(dialogo.returnValue === "si");
-    });
-    document.body.append(dialogo);
-    dialogo.showModal();
-  });
-}
-
-// Devuelve los datos para modificarlos, o null si están dañados y la persona no quiere empezar de cero.
-async function datosParaGuardar() {
-  const { datos, error } = leerDatos();
-  if (!error) return datos;
-  const empezar = await confirmar(`${error} ¿Quieres empezar de cero? Se perderán los datos que no se pueden leer.`);
-  return empezar ? datosVacios() : null;
-}
-
-function quitarErrores(formulario) {
-  formulario.querySelectorAll(".error").forEach((p) => p.remove());
-  formulario.querySelectorAll("[aria-invalid]").forEach((campo) => {
-    campo.removeAttribute("aria-invalid");
-    campo.removeAttribute("aria-describedby");
-  });
-  formulario.querySelector(".resumen-errores")?.remove();
-}
-
-function pintarErrorJuntoAlCampo(campo, texto) {
-  const aviso = document.createElement("p");
-  aviso.className = "error";
-  aviso.id = `error-${campo.name}`;
-  aviso.textContent = texto;
-  campo.insertAdjacentElement("afterend", aviso);
-  campo.setAttribute("aria-invalid", "true");
-  campo.setAttribute("aria-describedby", aviso.id);
-}
-
-// errores = { nombreDelCampo: "texto del error" }. Con errores, el foco va al resumen.
-function mostrarErrores(formulario, errores) {
-  quitarErrores(formulario);
-  const lista = document.createElement("ul");
-  for (const [nombre, texto] of Object.entries(errores)) {
-    const campo = formulario.elements[nombre];
-    if (!campo) continue;
-    pintarErrorJuntoAlCampo(campo, texto);
-    const item = document.createElement("li");
-    const enlace = document.createElement("a");
-    enlace.href = `#${campo.id}`;
-    enlace.textContent = texto;
-    item.append(enlace);
-    lista.append(item);
-  }
-  if (!lista.children.length) return;
-  const resumen = document.createElement("div");
-  resumen.className = "resumen-errores";
-  resumen.tabIndex = -1;
-  const titulo = document.createElement("h2");
-  titulo.textContent = "Hay datos que corregir";
-  resumen.append(titulo, lista);
-  formulario.prepend(resumen);
-  resumen.focus();
-}
-
-// Descarga un objeto como fichero JSON. Se genera en el navegador y no se envía a ningún sitio.
-function descargarJson(nombreFichero, objeto) {
-  const fichero = new Blob([JSON.stringify(objeto, null, 2)], { type: "application/json;charset=utf-8" });
-  const enlace = document.createElement("a");
-  enlace.href = URL.createObjectURL(fichero);
-  enlace.download = nombreFichero;
-  enlace.click();
-  URL.revokeObjectURL(enlace.href);
-}
-
-// Pinta las equivalencias de un importe en la sección #impacto (panel y pantalla tras donar).
-// Cada una va escrita en texto, con su importe y las veces que cabe.
-function pintarImpacto(introduccion, importeCentimos) {
-  document.getElementById("impacto-intro").textContent = introduccion;
-  document.getElementById("impacto-aviso").textContent = AVISO_EQUIVALENCIAS;
-  const lista = document.getElementById("lista-impacto");
-  lista.replaceChildren();
-  const equivalencias = calcularEquivalencias(importeCentimos);
-  if (equivalencias.length === 0) {
-    const vacio = document.createElement("li");
-    vacio.textContent = `Todavía no se alcanza ninguna equivalencia: la más pequeña es de ${formatearEuros(EQUIVALENCIAS[0].euros * 100)}.`;
-    lista.append(vacio);
-  }
-  for (const e of equivalencias) {
-    const item = document.createElement("li");
-    item.textContent = fraseEquivalencia(e);
-    lista.append(item);
-  }
-  document.getElementById("impacto").hidden = false;
-}
-
-// En la zona pública, sustituye "Gestor de donaciones" por el logo y la denominación.
-function pintarCabeceraPublica(entidad) {
-  if (entidad?.denominacion) {
-    document.querySelectorAll(".nombre-entidad").forEach((sitio) => { sitio.textContent = entidad.denominacion; });
-  }
-  const marca = document.getElementById("marca");
-  if (!marca || !entidad || !entidad.denominacion) return;
-  marca.textContent = "";
-  if (entidad.logo) {
-    const logo = document.createElement("img");
-    logo.src = entidad.logo; // ya validado al guardar la ficha
-    logo.alt = entidad.logoAlt;
-    marca.append(logo);
-  }
-  marca.append(entidad.denominacion);
-}
-
-return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarErrores, descargarJson, pintarImpacto, pintarCabeceraPublica };
-})();
-
 // --- js/proyectos.js ---
-const __m5 = (() => {
+const __m1 = (() => {
 // Proyectos de la ONG y su progreso (lógica pura). Todo en céntimos.
 
 const EJES = [
@@ -459,9 +181,9 @@ return { EJES, nombreDelEje, recaudadoDelProyecto, calcularPorcentaje, calcularP
 })();
 
 // --- js/validacion.js ---
-const __m6 = (() => {
+const __m2 = (() => {
 // Validación (lógica pura). Cada función devuelve un texto de error o "" si todo va bien.
-const { validarListaProyectos, validarProyecto } = __m5;
+const { validarListaProyectos, validarProyecto } = __m1;
 
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 const LETRAS_JURIDICA = "ABCDEFGHJNPQRSUVW";
@@ -729,13 +451,334 @@ function validarPeriodicidad(valor) {
 return { normalizarNif, tipoDeNif, validarNif, convertirImporteACentimos, validarCodigoPostal, validarCorreo, normalizarTelefono, validarTelefono, validarLogo, validarEntidad, FORMAS_DE_PAGO_PUBLICAS, FORMAS_DE_PAGO_MANUALES, validarDonativoPublico, validarFecha, validarDonante, validarDonacion, validarDatosImportados, PERIODICIDADES, validarPeriodicidad };
 })();
 
-// --- js/paginas/demo.js ---
+// --- js/formato.js ---
+const __m3 = (() => {
+// Formato para mostrar (lógica pura).
+
+const FORMAS_DE_PAGO = {
+  transferencia: "Transferencia",
+  domiciliacion: "Domiciliación bancaria",
+  tarjeta: "Tarjeta",
+  bizum: "Bizum",
+  efectivo: "Efectivo",
+};
+
+// useGrouping "always" para que 1234,56 salga como 1.234,56 €
+const formatoEuros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" });
+const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
+
+function formatearEuros(centimos) {
+  return formatoEuros.format(centimos / 100);
+}
+
+function formatearFecha(aaaaMmDd) {
+  const [anio, mes, dia] = aaaaMmDd.split("-");
+  return `${dia}/${mes}/${anio}`;
+}
+
+function formatearMes(aaaaMm) {
+  const [anio, mes] = aaaaMm.split("-").map(Number);
+  return formatoMes.format(new Date(Date.UTC(anio, mes - 1, 1)));
+}
+
+function formatearFormaDePago(clave) {
+  return FORMAS_DE_PAGO[clave] ?? clave;
+}
+
+// Solo para listados: deja visibles 4 cifras. En la ficha y el certificado va completo.
+function enmascararNif(nif) {
+  return `***${nif.slice(3, 7)}**`;
+}
+
+
+// Fecha de hoy en hora local, como AAAA-MM-DD.
+function fechaDeHoy() {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+}
+
+function formatearPeriodicidad(periodicidad) {
+  return periodicidad === "mensual" ? "Mensual (socio)" : "Una vez";
+}
+
+return { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif, fechaDeHoy, formatearPeriodicidad };
+})();
+
+// --- js/impacto.js ---
+const __m4 = (() => {
+// Impacto social: equivalencias del dinero en ejemplos concretos (lógica pura).
+
+const AVISO_EQUIVALENCIAS = "Equivalencias ficticias para la demostración";
+
+// De menos a más euros. El importe va en euros enteros y se compara en céntimos.
+const EQUIVALENCIAS = [
+  { euros: 15, texto: "un kit de material escolar" },
+  { euros: 30, texto: "un mes de un vaso de leche al día para un niño de casa de acogida" },
+  { euros: 60, texto: "material educativo para cuatro estudiantes" },
+  { euros: 150, texto: "parte de una beca agrícola" },
+];
+
+// Solo devuelve las equivalencias que caben al menos una vez, con cuántas veces caben.
+function calcularEquivalencias(importeCentimos) {
+  return EQUIVALENCIAS
+    .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
+    .filter((e) => e.veces >= 1);
+}
+
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+}
+
+return { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia };
+})();
+
+// --- js/paginas/contraste.js ---
+const __m5 = (() => {
+// Interruptor de alto contraste: se pone en la cabecera de todas las páginas y recuerda la preferencia.
+const { guardarContraste, leerContraste } = __m0;
+
+function aplicar(boton, activo) {
+  document.documentElement.classList.toggle("alto-contraste", activo);
+  boton.setAttribute("aria-pressed", String(activo)); // el texto no cambia: el estado lo dice aria-pressed
+}
+
+function crearBoton() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "secundario";
+  boton.textContent = "Alto contraste";
+  return boton;
+}
+
+function iniciar() {
+  const cabecera = document.querySelector("header");
+  if (!cabecera) return;
+  const boton = crearBoton();
+  const parrafo = document.createElement("p");
+  parrafo.append(boton);
+  (cabecera.querySelector(".contenedor") ?? cabecera).append(parrafo);
+  aplicar(boton, leerContraste());
+  boton.addEventListener("click", () => {
+    const activo = boton.getAttribute("aria-pressed") !== "true";
+    aplicar(boton, activo);
+    guardarContraste(activo);
+  });
+}
+
+iniciar();
+
+return {  };
+})();
+
+// --- js/paginas/menu.js ---
+const __m6 = (() => {
+// Menú hamburguesa de la cabecera pública. Se crea con JS para que sin JS la página quede igual.
+function iniciarMenu() {
+  const nav = document.querySelector(".cabecera-publica nav");
+  if (!nav) return;
+  const lista = nav.querySelector("ul");
+  if (!lista) return;
+  if (!lista.id) lista.id = "menu-principal";
+
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton-menu";
+  boton.setAttribute("aria-expanded", "false");
+  boton.setAttribute("aria-controls", lista.id);
+  boton.textContent = "Menú";
+  nav.parentNode.insertBefore(boton, nav);
+
+  function poner(abierto) {
+    boton.setAttribute("aria-expanded", String(abierto));
+    nav.classList.toggle("abierto", abierto);
+  }
+
+  boton.addEventListener("click", () => {
+    poner(boton.getAttribute("aria-expanded") !== "true");
+  });
+  nav.addEventListener("click", (evento) => {
+    if (evento.target.closest("a")) poner(false);
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && nav.classList.contains("abierto")) {
+      poner(false);
+      boton.focus();
+    }
+  });
+}
+
+iniciarMenu();
+
+return {  };
+})();
+
+// --- js/paginas/comun.js ---
 const __m7 = (() => {
+// Funciones de página compartidas por varias pantallas.
+const { leerDatos, datosVacios } = __m0;
+const { formatearEuros } = __m3;
+const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m4;
+
+
+
+// Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
+function anunciar(mensaje) {
+  const zona = document.querySelector('[role="status"]');
+  if (zona) zona.textContent = mensaje;
+}
+
+// Marca con aria-current="page" el enlace del menú que apunta a esta página.
+function marcarPaginaActual() {
+  const actual = location.pathname.split("/").pop() || "index.html";
+  const enlace = document.querySelector(`nav a[href="${actual}"]`);
+  if (enlace) enlace.setAttribute("aria-current", "page");
+}
+
+function crearBoton(texto, valor, secundario) {
+  const boton = document.createElement("button");
+  boton.value = valor;
+  boton.textContent = texto;
+  if (secundario) boton.className = "secundario";
+  return boton;
+}
+
+// Pregunta en un <dialog> y devuelve una promesa con true (sí) o false (cancelar o Escape).
+function confirmar(texto) {
+  return new Promise((resolver) => {
+    const dialogo = document.createElement("dialog");
+    const formulario = document.createElement("form");
+    formulario.method = "dialog";
+    const pregunta = document.createElement("p");
+    pregunta.textContent = texto;
+    const cancelar = crearBoton("Cancelar", "no", true);
+    cancelar.autofocus = true; // el foco inicial va a la opción segura, porque se confirman acciones destructivas
+    formulario.append(pregunta, crearBoton("Sí, continuar", "si"), cancelar);
+    dialogo.append(formulario);
+    dialogo.addEventListener("close", () => {
+      dialogo.remove();
+      resolver(dialogo.returnValue === "si");
+    });
+    document.body.append(dialogo);
+    dialogo.showModal();
+  });
+}
+
+// Devuelve los datos para modificarlos, o null si están dañados y la persona no quiere empezar de cero.
+async function datosParaGuardar() {
+  const { datos, error } = leerDatos();
+  if (!error) return datos;
+  const empezar = await confirmar(`${error} ¿Quieres empezar de cero? Se perderán los datos que no se pueden leer.`);
+  return empezar ? datosVacios() : null;
+}
+
+function quitarErrores(formulario) {
+  formulario.querySelectorAll(".error").forEach((p) => p.remove());
+  formulario.querySelectorAll("[aria-invalid]").forEach((campo) => {
+    campo.removeAttribute("aria-invalid");
+    campo.removeAttribute("aria-describedby");
+  });
+  formulario.querySelector(".resumen-errores")?.remove();
+}
+
+function pintarErrorJuntoAlCampo(campo, texto) {
+  const aviso = document.createElement("p");
+  aviso.className = "error";
+  aviso.id = `error-${campo.name}`;
+  aviso.textContent = texto;
+  campo.insertAdjacentElement("afterend", aviso);
+  campo.setAttribute("aria-invalid", "true");
+  campo.setAttribute("aria-describedby", aviso.id);
+}
+
+// errores = { nombreDelCampo: "texto del error" }. Con errores, el foco va al resumen.
+function mostrarErrores(formulario, errores) {
+  quitarErrores(formulario);
+  const lista = document.createElement("ul");
+  for (const [nombre, texto] of Object.entries(errores)) {
+    const campo = formulario.elements[nombre];
+    if (!campo) continue;
+    pintarErrorJuntoAlCampo(campo, texto);
+    const item = document.createElement("li");
+    const enlace = document.createElement("a");
+    enlace.href = `#${campo.id}`;
+    enlace.textContent = texto;
+    item.append(enlace);
+    lista.append(item);
+  }
+  if (!lista.children.length) return;
+  const resumen = document.createElement("div");
+  resumen.className = "resumen-errores";
+  resumen.tabIndex = -1;
+  const titulo = document.createElement("h2");
+  titulo.textContent = "Hay datos que corregir";
+  resumen.append(titulo, lista);
+  formulario.prepend(resumen);
+  resumen.focus();
+}
+
+// Descarga un objeto como fichero JSON. Se genera en el navegador y no se envía a ningún sitio.
+function descargarJson(nombreFichero, objeto) {
+  const fichero = new Blob([JSON.stringify(objeto, null, 2)], { type: "application/json;charset=utf-8" });
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(fichero);
+  enlace.download = nombreFichero;
+  enlace.click();
+  URL.revokeObjectURL(enlace.href);
+}
+
+// Pinta las equivalencias de un importe en la sección #impacto (panel y pantalla tras donar).
+// Cada una va escrita en texto, con su importe y las veces que cabe.
+function pintarImpacto(introduccion, importeCentimos) {
+  document.getElementById("impacto-intro").textContent = introduccion;
+  document.getElementById("impacto-aviso").textContent = AVISO_EQUIVALENCIAS;
+  const lista = document.getElementById("lista-impacto");
+  lista.replaceChildren();
+  const equivalencias = calcularEquivalencias(importeCentimos);
+  if (equivalencias.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.textContent = `Todavía no se alcanza ninguna equivalencia: la más pequeña es de ${formatearEuros(EQUIVALENCIAS[0].euros * 100)}.`;
+    lista.append(vacio);
+  }
+  for (const e of equivalencias) {
+    const item = document.createElement("li");
+    item.textContent = fraseEquivalencia(e);
+    lista.append(item);
+  }
+  document.getElementById("impacto").hidden = false;
+}
+
+// En la zona pública, sustituye "Gestor de donaciones" por el logo y la denominación.
+function pintarCabeceraPublica(entidad) {
+  if (entidad?.denominacion) {
+    document.querySelectorAll(".nombre-entidad").forEach((sitio) => { sitio.textContent = entidad.denominacion; });
+  }
+  const marca = document.getElementById("marca");
+  if (!marca || !entidad || !entidad.denominacion) return;
+  marca.textContent = "";
+  if (entidad.logo) {
+    const logo = document.createElement("img");
+    logo.src = entidad.logo; // ya validado al guardar la ficha
+    logo.alt = entidad.logoAlt;
+    marca.append(logo);
+  }
+  marca.append(entidad.denominacion);
+}
+
+return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarErrores, descargarJson, pintarImpacto, pintarCabeceraPublica };
+})();
+
+// --- js/paginas/demo.js ---
+const __m8 = (() => {
 // Carga de los datos de demostración, compartida por la gestión y las páginas públicas.
 const { hayClaveGuardada, reemplazarDatos } = __m0;
-const { validarDatosImportados } = __m6;
-const { fechaDeHoy } = __m1;
-const { anunciar } = __m4;
+const { validarDatosImportados } = __m2;
+const { fechaDeHoy } = __m3;
+const { anunciar } = __m7;
 
 // Con doble clic (file://) el fetch está bloqueado: los datos llegan en dist/datos-demo.js.
 async function descargarDemo() {
@@ -771,10 +814,11 @@ return { cargarDemoDesdeFichero, cargarDemoSiNoHayDatos };
 
 // --- js/paginas/inicio.js ---
 // Página de inicio: cargar los datos de demostración y borrar todos los datos.
-const { leerDatos, borrarTodo } = __m0;
-const { fechaDeHoy } = __m1;
-const { anunciar, confirmar, descargarJson, marcarPaginaActual } = __m4;
-const { cargarDemoDesdeFichero } = __m7;
+const { leerDatos, borrarTodo, reemplazarDatos } = __m0;
+const { validarDatosImportados } = __m2;
+const { fechaDeHoy } = __m3;
+const { anunciar, confirmar, descargarJson, marcarPaginaActual } = __m7;
+const { cargarDemoDesdeFichero } = __m8;
 
 function hayDatosGuardados() {
   const { datos, error } = leerDatos();
@@ -802,7 +846,31 @@ function descargarCopia() {
   anunciar("Copia de seguridad descargada.");
 }
 
+async function restaurarCopia(evento) {
+  const entrada = evento.target;
+  const fichero = entrada.files[0];
+  if (!fichero) return;
+  let datos;
+  try {
+    datos = JSON.parse(await fichero.text());
+  } catch {
+    entrada.value = "";
+    return anunciar("El fichero no es un JSON válido. No se ha cambiado ningún dato.");
+  }
+  const errorDeFormato = validarDatosImportados(datos, fechaDeHoy());
+  if (errorDeFormato) {
+    entrada.value = "";
+    return anunciar(`${errorDeFormato} No se ha cambiado ningún dato.`);
+  }
+  if (await confirmar("Se reemplazarán todos los datos de este navegador por los de la copia. ¿Seguro?")) {
+    const { error } = reemplazarDatos(datos);
+    anunciar(error ?? "Copia de seguridad restaurada.");
+  }
+  entrada.value = "";
+}
+
 marcarPaginaActual();
+document.getElementById("restaurar-copia").addEventListener("change", restaurarCopia);
 document.getElementById("cargar-demo").addEventListener("click", cargarDemo);
 document.getElementById("copia-seguridad").addEventListener("click", descargarCopia);
 document.getElementById("borrar-datos").addEventListener("click", borrarDatos);

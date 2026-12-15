@@ -674,12 +674,55 @@ iniciar();
 return {  };
 })();
 
-// --- js/paginas/comun.js ---
+// --- js/paginas/menu.js ---
 const __m8 = (() => {
+// Menú hamburguesa de la cabecera pública. Se crea con JS para que sin JS la página quede igual.
+function iniciarMenu() {
+  const nav = document.querySelector(".cabecera-publica nav");
+  if (!nav) return;
+  const lista = nav.querySelector("ul");
+  if (!lista) return;
+  if (!lista.id) lista.id = "menu-principal";
+
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton-menu";
+  boton.setAttribute("aria-expanded", "false");
+  boton.setAttribute("aria-controls", lista.id);
+  boton.textContent = "Menú";
+  nav.parentNode.insertBefore(boton, nav);
+
+  function poner(abierto) {
+    boton.setAttribute("aria-expanded", String(abierto));
+    nav.classList.toggle("abierto", abierto);
+  }
+
+  boton.addEventListener("click", () => {
+    poner(boton.getAttribute("aria-expanded") !== "true");
+  });
+  nav.addEventListener("click", (evento) => {
+    if (evento.target.closest("a")) poner(false);
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && nav.classList.contains("abierto")) {
+      poner(false);
+      boton.focus();
+    }
+  });
+}
+
+iniciarMenu();
+
+return {  };
+})();
+
+// --- js/paginas/comun.js ---
+const __m9 = (() => {
 // Funciones de página compartidas por varias pantallas.
 const { leerDatos, datosVacios } = __m0;
 const { formatearEuros } = __m1;
 const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m6;
+
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -835,7 +878,7 @@ const { enmascararNif, fechaDeHoy, formatearEuros, formatearFecha, formatearForm
 const { historicoDelDonante } = __m2;
 const { MENSAJE_SUPRESION, exportarDatosDelDonante, suprimirDatosDelDonante } = __m3;
 const { normalizarNif, validarDonante } = __m5;
-const { anunciar, confirmar, datosParaGuardar, descargarJson, marcarPaginaActual, mostrarErrores } = __m8;
+const { anunciar, confirmar, datosParaGuardar, descargarJson, marcarPaginaActual, mostrarErrores } = __m9;
 
 const VERSION_POLITICA = "1.0";
 const CAMPOS = ["tipo", "nombre", "nif", "direccion", "codigoPostal", "municipio", "provincia"];

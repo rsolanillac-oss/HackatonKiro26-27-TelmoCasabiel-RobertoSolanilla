@@ -3,6 +3,7 @@ import { leerDatos, datosVacios } from "../almacen.js";
 import { formatearEuros } from "../formato.js";
 import { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } from "../impacto.js";
 import "./contraste.js";
+import "./menu.js";
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
 export function anunciar(mensaje) {

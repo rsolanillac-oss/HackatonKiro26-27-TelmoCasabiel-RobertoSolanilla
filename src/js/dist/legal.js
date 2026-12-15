@@ -233,12 +233,55 @@ iniciar();
 return {  };
 })();
 
-// --- js/paginas/comun.js ---
+// --- js/paginas/menu.js ---
 const __m4 = (() => {
+// Menú hamburguesa de la cabecera pública. Se crea con JS para que sin JS la página quede igual.
+function iniciarMenu() {
+  const nav = document.querySelector(".cabecera-publica nav");
+  if (!nav) return;
+  const lista = nav.querySelector("ul");
+  if (!lista) return;
+  if (!lista.id) lista.id = "menu-principal";
+
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton-menu";
+  boton.setAttribute("aria-expanded", "false");
+  boton.setAttribute("aria-controls", lista.id);
+  boton.textContent = "Menú";
+  nav.parentNode.insertBefore(boton, nav);
+
+  function poner(abierto) {
+    boton.setAttribute("aria-expanded", String(abierto));
+    nav.classList.toggle("abierto", abierto);
+  }
+
+  boton.addEventListener("click", () => {
+    poner(boton.getAttribute("aria-expanded") !== "true");
+  });
+  nav.addEventListener("click", (evento) => {
+    if (evento.target.closest("a")) poner(false);
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && nav.classList.contains("abierto")) {
+      poner(false);
+      boton.focus();
+    }
+  });
+}
+
+iniciarMenu();
+
+return {  };
+})();
+
+// --- js/paginas/comun.js ---
+const __m5 = (() => {
 // Funciones de página compartidas por varias pantallas.
 const { leerDatos, datosVacios } = __m0;
 const { formatearEuros } = __m1;
 const { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } = __m2;
+
 
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -390,7 +433,7 @@ return { anunciar, marcarPaginaActual, confirmar, datosParaGuardar, mostrarError
 // --- js/paginas/legal.js ---
 // Páginas legales (zona pública): ponen el logo y la denominación de la entidad en la cabecera.
 const { leerDatos } = __m0;
-const { pintarCabeceraPublica } = __m4;
+const { pintarCabeceraPublica } = __m5;
 
 const { datos } = leerDatos();
 pintarCabeceraPublica(datos?.entidad);

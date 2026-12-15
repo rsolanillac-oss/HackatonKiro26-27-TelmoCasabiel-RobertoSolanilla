@@ -1,5 +1,6 @@
 // Página de inicio: cargar los datos de demostración y borrar todos los datos.
-import { leerDatos, borrarTodo } from "../almacen.js";
+import { leerDatos, borrarTodo, reemplazarDatos } from "../almacen.js";
+import { validarDatosImportados } from "../validacion.js";
 import { fechaDeHoy } from "../formato.js";
 import { anunciar, confirmar, descargarJson, marcarPaginaActual } from "./comun.js";
 import { cargarDemoDesdeFichero } from "./demo.js";
@@ -30,7 +31,31 @@ function descargarCopia() {
   anunciar("Copia de seguridad descargada.");
 }
 
+async function restaurarCopia(evento) {
+  const entrada = evento.target;
+  const fichero = entrada.files[0];
+  if (!fichero) return;
+  let datos;
+  try {
+    datos = JSON.parse(await fichero.text());
+  } catch {
+    entrada.value = "";
+    return anunciar("El fichero no es un JSON válido. No se ha cambiado ningún dato.");
+  }
+  const errorDeFormato = validarDatosImportados(datos, fechaDeHoy());
+  if (errorDeFormato) {
+    entrada.value = "";
+    return anunciar(`${errorDeFormato} No se ha cambiado ningún dato.`);
+  }
+  if (await confirmar("Se reemplazarán todos los datos de este navegador por los de la copia. ¿Seguro?")) {
+    const { error } = reemplazarDatos(datos);
+    anunciar(error ?? "Copia de seguridad restaurada.");
+  }
+  entrada.value = "";
+}
+
 marcarPaginaActual();
+document.getElementById("restaurar-copia").addEventListener("change", restaurarCopia);
 document.getElementById("cargar-demo").addEventListener("click", cargarDemo);
 document.getElementById("copia-seguridad").addEventListener("click", descargarCopia);
 document.getElementById("borrar-datos").addEventListener("click", borrarDatos);

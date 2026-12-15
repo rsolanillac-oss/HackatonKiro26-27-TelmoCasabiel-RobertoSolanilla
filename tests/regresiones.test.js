@@ -99,3 +99,12 @@ test("fallo 5: borrarTodo deja datos vacíos y la clave guardada", () => {
   assert.deepEqual(leerDatos().datos.donantes, []);
   delete globalThis.localStorage;
 });
+
+
+test("restaurar copia: el validador rechaza un JSON inválido y acepta la demo", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { validarDatosImportados } = await import("../src/js/validacion.js");
+  const demo = JSON.parse(await readFile(new URL("../data/demo.json", import.meta.url), "utf8"));
+  assert.notEqual(validarDatosImportados({ foo: 1 }, "2026-12-15"), "");
+  assert.equal(validarDatosImportados(demo, "2026-12-15"), "");
+});

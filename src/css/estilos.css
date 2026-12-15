@@ -420,3 +420,25 @@ main.portada { max-width: none; padding: 0; }
   .cabecera-publica .boton-acento { white-space: nowrap; }
   .cabecera-publica p button { font-size: 0.875rem; padding-left: 0.625rem; padding-right: 0.625rem; white-space: nowrap; min-height: 44px; }
 }
+
+/* Menú hamburguesa de la cabecera pública (el botón lo crea menu.js) */
+.boton-menu { display: none; }
+@media (max-width: 63.99rem) {
+  .cabecera-publica .boton-menu {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 1rem; border: 2px solid var(--principal); border-radius: 8px;
+    color: var(--principal); background: var(--fondo); font-weight: 700; cursor: pointer;
+  }
+  .cabecera-publica .contenedor > nav { display: none; }
+  .cabecera-publica .contenedor > nav.abierto { display: block; order: 3; flex: 1 1 100%; flex-basis: 100%; }
+  .cabecera-publica nav.abierto ul { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; }
+  .cabecera-publica nav.abierto a { display: flex; align-items: center; min-height: 44px; white-space: normal; }
+}
+@media (min-width: 64rem) {
+  .cabecera-publica .boton-menu { display: none; }
+  .cabecera-publica .contenedor > nav { display: block; }
+}
+.alto-contraste .boton-menu { color: var(--principal); background: var(--fondo); border-color: var(--principal); }
+@media (prefers-reduced-motion: reduce) {
+  .boton-menu { transition: none; }
+}
