@@ -20,7 +20,7 @@ Dos funciones sobre los datos que ya existen, sin dependencias. La lógica es pu
 
 - Constantes: `LIMITE_TRAMO_CENTIMOS = 25000`, `PORCENTAJE_PRIMER_TRAMO = 8000`, `PORCENTAJE_RESTO = 4000`, `PORCENTAJE_RESTO_RECURRENTE = 4500` y `LIMITE_BASE_LIQUIDABLE = 1000` (10 %), con el comentario de la fuente.
 - `importeDelEjercicio(donaciones, donanteId, anio)`: suma en céntimos.
-- `esRecurrente(donaciones, donanteId, ejercicio)`: `d3 > 0 && d2 >= d3 && d1 >= d2` con los importes de N-3, N-2 y N-1.
+- `esRecurrente(donaciones, donanteId, ejercicio)`: `d2 > 0 && d1 > 0 && d1 >= d2 && d2 >= d3` (si en N-3 no donó, d3 vale 0) con los importes de N-3, N-2 y N-1.
 - `donantesRecurrentes(donantes, donaciones, ejercicio)`: lista de Donantes recurrentes.
 - `calcularDeduccion(importeCentimos, recurrente, baseLiquidableCentimos)`: devuelve `{ baseDeduccion, limitada, deduccion }`.
 
@@ -38,7 +38,7 @@ Dos funciones sobre los datos que ya existen, sin dependencias. La lógica es pu
 
 ## Modelo de datos
 
-No cambia. La demo gana donaciones de 2023, 2024 y 2025 para que haya Donantes recurrentes en 2026 (hacen falta tres años anteriores).
+No cambia. La demo gana donaciones de 2023, 2024 y 2025 para que haya Donantes recurrentes en 2026 (hacen falta dos años anteriores; N-3 es opcional).
 
 ## Pruebas
 

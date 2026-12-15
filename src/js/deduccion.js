@@ -19,12 +19,13 @@ export function importeDelEjercicio(donaciones, donanteId, anio) {
     .reduce((suma, d) => suma + d.importeCentimos, 0);
 }
 
-// Recurrente en el ejercicio N: donó en N-3, N-2 y N-1, y cada año igual o más que el anterior.
+// Recurrente en el ejercicio N: donó en N-1 y N-2, con N-1 >= N-2 y N-2 >= N-3.
+// Si en N-3 no donó cuenta como 0, así que esa condición se cumple.
 export function esRecurrente(donaciones, donanteId, ejercicio) {
   const hace3 = importeDelEjercicio(donaciones, donanteId, ejercicio - 3);
   const hace2 = importeDelEjercicio(donaciones, donanteId, ejercicio - 2);
   const hace1 = importeDelEjercicio(donaciones, donanteId, ejercicio - 1);
-  return hace3 > 0 && hace2 >= hace3 && hace1 >= hace2;
+  return hace2 > 0 && hace1 > 0 && hace1 >= hace2 && hace2 >= hace3;
 }
 
 export function donantesRecurrentes(donantes, donaciones, ejercicio) {

@@ -49,12 +49,22 @@ test("R1.3: importe del ejercicio suma solo las donaciones de ese donante y año
   assert.equal(importeDelEjercicio(demo.donaciones, 1, 2025), 7500);
 });
 
-test("R1.3: recurrente exige donar en los tres años anteriores sin bajar el importe", () => {
+test("R1.3: recurrente exige donar en N-1 y N-2 sin bajar el importe", () => {
   const d = (anio, importeCentimos) => ({ donanteId: 1, fecha: `${anio}-05-01`, importeCentimos });
   assert.equal(esRecurrente([d(2023, 100), d(2024, 100), d(2025, 150)], 1, 2026), true);
   assert.equal(esRecurrente([d(2023, 100), d(2024, 90), d(2025, 150)], 1, 2026), false);
   assert.equal(esRecurrente([d(2023, 100), d(2024, 100), d(2025, 99)], 1, 2026), false);
-  assert.equal(esRecurrente([d(2024, 100), d(2025, 100)], 1, 2026), false);
+  assert.equal(esRecurrente([d(2025, 100)], 1, 2026), false);
+});
+
+test("R1.3: sin donación en N-3 sí es recurrente (cuenta como 0)", () => {
+  const d = (anio, importeCentimos) => ({ donanteId: 1, fecha: `${anio}-05-01`, importeCentimos });
+  assert.equal(esRecurrente([d(2024, 100), d(2025, 100)], 1, 2026), true);
+});
+
+test("R1.3: con N-1 menor que N-2 no es recurrente", () => {
+  const d = (anio, importeCentimos) => ({ donanteId: 1, fecha: `${anio}-05-01`, importeCentimos });
+  assert.equal(esRecurrente([d(2024, 200), d(2025, 100)], 1, 2026), false);
 });
 
 test("R1.3: la demo tiene al menos dos donantes recurrentes en 2026", () => {

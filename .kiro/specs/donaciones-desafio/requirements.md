@@ -8,7 +8,7 @@ Desafío del reto sobre el núcleo y las mejoras (specs `donaciones-nucleo` y `d
 
 - **Sistema**, **Usuario**, **Entidad**, **Donante** y **Donación**: igual que en `donaciones-nucleo`.
 - **Ejercicio**: año natural de la fecha de las Donaciones.
-- **Donante recurrente en el ejercicio N**: Donante que ha donado a la Entidad en N-2 y N-3, y en N-1 un importe igual o superior al de N-2, y en N-2 uno igual o superior al de N-3. Es la condición del artículo 19 de la Ley 49/2002 tras el RDL 6/2023 para el tramo del 45 %.
+- **Donante recurrente en el ejercicio N**: Donante que ha donado a la Entidad en N-1 y en N-2 (ambos importes mayores que 0), con N-1 igual o superior a N-2 y N-2 igual o superior a N-3. Si en N-3 no donó, cuenta como 0 y se cumple; no se exige donación en N-3. Es la condición del artículo 19 de la Ley 49/2002 tras el RDL 6/2023 para el tramo del 45 %.
 - **Base de deducción**: importe donado en el ejercicio, limitado al 10 % de la base liquidable si se conoce.
 
 ## Requisitos
