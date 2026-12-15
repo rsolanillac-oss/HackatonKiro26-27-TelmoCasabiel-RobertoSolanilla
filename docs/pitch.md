@@ -24,6 +24,8 @@ La ONG emite certificados válidos sin tocar una hoja de cálculo y ve de un vis
 4. **Mejoras** (`donantes.html`), 15 s: "Ver histórico" de Lucía Marín y su **certificado anual** con todas las donaciones del año y la suma.
 5. **Panel** (`panel.html`), 10 s: total recaudado, donantes, donaciones y barras por mes.
 6. **Desafío** (`simulador.html`), 20 s: la lista de donantes recurrentes se detecta sola. Se simula la deducción de Carmen Soler (recurrente, 225,50 € donados) y se explica el tramo del 45 % con los ejemplos de los tests: 500 € dan 300 € si no es recurrente y 312,50 € si lo es. Se pulsa "Exportar datos para el modelo 182 (CSV)" y se señala el aviso de que es un fichero de apoyo.
+   El simulador también contempla Aragón: detecta que la deducción aragonesa (20 % para entidades registradas en Aragón con finalidad ecológica o de I+D) no aplica a Singa, y explica por qué y que sí aplica la estatal.
+
 7. **Accesibilidad**, 10 s: se activa el interruptor de **Alto contraste** y se reduce la ventana a 320 px: las tablas pasan a tarjetas y todo se maneja con el teclado.
 
 ## Cierre (5 s)

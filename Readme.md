@@ -19,6 +19,7 @@ No hay nada que instalar: sin frameworks, sin dependencias y sin servicios exter
 - **Núcleo**: ficha de la entidad con logo, misión y contacto; página pública de donación (`donar.html`) con pago simulado; alta de donantes; registro de donaciones; certificado individual del artículo 24 imprimible o en PDF; panel con totales y donaciones por mes.
 - **Mejoras**: certificado anual por donante y ejercicio, histórico por donante y donaciones periódicas ("hacerse socio", simuladas).
 - **Desafío**: simulador de la deducción por donativos en el IRPF (`simulador.html`: 80 % de los primeros 250 euros, 40 % del resto y 45 % del exceso para donantes recurrentes, con límite del 10 % de la base liquidable), detección automática de donantes recurrentes y exportación en CSV de apoyo para el modelo 182. Es un cálculo orientativo y el CSV no es el formato oficial de la AEAT.
+- **Aragón**: el simulador pregunta si el donante reside en Aragón y suma la deducción autonómica (20 % de lo donado, con límite del 10 % de la cuota íntegra autonómica) solo si la entidad está registrada en Aragón con finalidad ecológica o de I+D. Singa Camerun no cumple, así que el simulador explica por qué no aplica y que sí aplica la estatal. Puede cambiar con los presupuestos de Aragón de 2027.
 - **Extras de accesibilidad**: lectura del certificado en voz alta (`speechSynthesis`, con botón de parar y oculta si el navegador no la admite) e interruptor de alto contraste con la preferencia guardada.
 
 ## Recorrido en cuatro pasos
