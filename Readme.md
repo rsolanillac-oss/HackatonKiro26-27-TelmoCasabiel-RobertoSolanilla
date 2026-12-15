@@ -24,7 +24,7 @@ No hay nada que instalar: sin frameworks, sin dependencias y sin servicios exter
 - **Extras de la spec `donaciones-extras`**:
   - **Certificados emitidos que no cambian**: la primera vez que se muestra un certificado (individual o anual) se guarda una copia con su fecha de emisión, y después se muestra siempre esa copia aunque cambien la ficha o el donante. El botón "Volver a emitir con los datos actuales" pide confirmación.
   - **Impacto social**: en `panel.html` y en la pantalla tras donar, el dinero se traduce en equivalencias (un kit de material escolar, un mes de vaso de leche, material para cuatro estudiantes, parte de una beca agrícola) con el aviso "Equivalencias ficticias para la demostración".
-  - **Datos propios**: en `donantes.html`, "Descargar sus datos (JSON)" y "Suprimir sus datos" (se conservan bloqueados los certificados ya emitidos y los datos fiscales); en `index.html`, "Descargar copia de seguridad (JSON)".
+  - **Datos propios**: en `donantes.html`, "Descargar sus datos (JSON)" y "Suprimir sus datos" (se conservan bloqueados los certificados ya emitidos y los datos fiscales); en `gestion.html`, "Descargar copia de seguridad (JSON)".
 
 ## Recorrido en cuatro pasos
 
