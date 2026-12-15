@@ -4,12 +4,12 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
 
 ## Fase A: flujo completo (versión sencilla)
 
-- [ ] 1. Preparar el esqueleto del proyecto
-  - [ ] 1.1 Crear las carpetas `src/css`, `src/js/paginas`, `data`, `tests` y `docs` según `structure.md`
+- [x] 1. Preparar el esqueleto del proyecto
+  - [x] 1.1 Crear las carpetas `src/css`, `src/js/paginas`, `data`, `tests` y `docs` según `structure.md`
     - _Requisitos: 6.1_
-  - [ ] 1.2 Crear `src/css/estilos.css` con variables de color, base móvil desde 320 px, `:focus-visible`, botones de 44 × 44 px, `prefers-reduced-motion` y tablas como tarjetas por debajo de 600 px
+  - [x] 1.2 Crear `src/css/estilos.css` con variables de color, base móvil desde 320 px, `:focus-visible`, botones de 44 × 44 px, `prefers-reduced-motion` y tablas como tarjetas por debajo de 600 px
     - _Requisitos: 7.1, 7.2, 7.5_
-  - [ ] 1.3 Crear `paginas/comun.js` con `anunciar`, `marcarPaginaActual`, `mostrarErrores` y `pintarCabeceraPublica`, y las dos cabeceras (ONG con menú Inicio, Entidad, Donantes, Donaciones y Panel más el enlace aparte "Ver página pública de donación", y pública con "Donar" y "Acceso de la ONG"), con enlace de salto y pie con enlaces legales
+  - [x] 1.3 Crear `paginas/comun.js` con `anunciar`, `marcarPaginaActual`, `mostrarErrores` y `pintarCabeceraPublica`, y las dos cabeceras (ONG con menú Inicio, Entidad, Donantes, Donaciones y Panel más el enlace aparte "Ver página pública de donación", y pública con "Donar" y "Acceso de la ONG"), con enlace de salto y pie con enlaces legales
     - _Requisitos: 2.3, 7.1, 7.3, 7.6, 8.1_
 
 - [ ] 2. Lógica mínima del flujo, con sus tests (lógica pura)

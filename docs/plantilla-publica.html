@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Plantilla de la zona pública (donar, certificado, aviso-legal y privacidad).
+     Se copia a src/ y se cambian el title, el h1 y el contenido de main. Sin enlaces de gestión. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Título de la página · Gestor de donaciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido principal</a>
+  <header>
+    <p class="marca" id="marca">Gestor de donaciones</p>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="donar.html">Donar</a></li>
+        <li><a href="index.html">Acceso de la ONG</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <h1>Título de la página</h1>
+    <div role="status"></div>
+  </main>
+  <footer>
+    <ul class="pie-enlaces">
+      <li><a href="aviso-legal.html">Aviso legal</a></li>
+      <li><a href="privacidad.html">Política de privacidad</a></li>
+    </ul>
+  </footer>
+  <script type="module">
+    import { leerDatos } from "./js/almacen.js";
+    import { pintarCabeceraPublica } from "./js/paginas/comun.js";
+    pintarCabeceraPublica(leerDatos().datos?.entidad);
+  </script>
+</body>
+</html>
