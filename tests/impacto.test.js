@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EQUIVALENCIAS, AVISO_EQUIVALENCIAS, calcularEquivalencias } from "../src/js/impacto.js";
+import { EQUIVALENCIAS, AVISO_EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } from "../src/js/impacto.js";
 
 test("Extra 2.2: las cuatro equivalencias tienen los importes pedidos", () => {
   assert.deepEqual(EQUIVALENCIAS.map((e) => e.euros), [15, 30, 60, 150]);
@@ -33,4 +33,11 @@ test("Extra 2.3: 100 € caben 6 veces en 15 €, 3 en 30 € y 1 en 60 €, y n
 test("Extra 2.3: un importe grande cuenta en céntimos sin errores de redondeo", () => {
   const r = calcularEquivalencias(45099); // 450,99 €
   assert.deepEqual(r.map((e) => e.veces), [30, 15, 7, 3]);
+});
+
+
+test("Extra 2.3: la frase deja claro que cada equivalencia es una alternativa", () => {
+  const [kit] = calcularEquivalencias(10000);
+  assert.equal(fraseEquivalencia(kit), "O bien, lo recaudado equivale a 6 veces un kit de material escolar (15 € cada uno).");
+  assert.match(fraseEquivalencia({ ...kit, veces: 1 }), /equivale a 1 vez /);
 });

@@ -16,3 +16,10 @@ export function calcularEquivalencias(importeCentimos) {
     .map((e) => ({ ...e, veces: Math.floor(importeCentimos / (e.euros * 100)) }))
     .filter((e) => e.veces >= 1);
 }
+
+
+// Cada frase es una alternativa: el mismo dinero se gasta en una cosa o en otra, no en todas.
+export function fraseEquivalencia(e) {
+  const veces = e.veces === 1 ? "1 vez" : `${e.veces} veces`;
+  return `O bien, lo recaudado equivale a ${veces} ${e.texto} (${e.euros} € cada uno).`;
+}

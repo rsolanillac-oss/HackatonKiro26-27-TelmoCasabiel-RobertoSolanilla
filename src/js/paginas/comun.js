@@ -1,7 +1,7 @@
 // Funciones de página compartidas por varias pantallas.
 import { leerDatos, datosVacios } from "../almacen.js";
 import { formatearEuros } from "../formato.js";
-import { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias } from "../impacto.js";
+import { AVISO_EQUIVALENCIAS, EQUIVALENCIAS, calcularEquivalencias, fraseEquivalencia } from "../impacto.js";
 import "./contraste.js";
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
@@ -33,7 +33,9 @@ export function confirmar(texto) {
     formulario.method = "dialog";
     const pregunta = document.createElement("p");
     pregunta.textContent = texto;
-    formulario.append(pregunta, crearBoton("Sí, continuar", "si"), crearBoton("Cancelar", "no", true));
+    const cancelar = crearBoton("Cancelar", "no", true);
+    cancelar.autofocus = true; // el foco inicial va a la opción segura, porque se confirman acciones destructivas
+    formulario.append(pregunta, crearBoton("Sí, continuar", "si"), cancelar);
     dialogo.append(formulario);
     dialogo.addEventListener("close", () => {
       dialogo.remove();
@@ -122,7 +124,7 @@ export function pintarImpacto(introduccion, importeCentimos) {
   }
   for (const e of equivalencias) {
     const item = document.createElement("li");
-    item.textContent = `${formatearEuros(e.euros * 100)} = ${e.texto}. Con este importe: ${e.veces}.`;
+    item.textContent = fraseEquivalencia(e);
     lista.append(item);
   }
   document.getElementById("impacto").hidden = false;
