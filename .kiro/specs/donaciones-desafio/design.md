@@ -1,0 +1,46 @@
+# Documento de diseño: desafío (simulador IRPF y modelo 182)
+
+## Visión general
+
+Dos funciones sobre los datos que ya existen, sin dependencias. La lógica es pura y se prueba con `node --test`; la página solo pinta y descarga.
+
+| Decisión | Motivo | Requisitos |
+|---|---|---|
+| `deduccion.js` con las constantes y los cálculos | Una regla fiscal vive en un solo sitio, con su fuente citada | 1.1, 1.4 |
+| Porcentajes en puntos básicos (8000 = 80 %) y resultado redondeado al céntimo | Enteros, sin errores de coma flotante | 1.1 |
+| El recurrente se calcula con las donaciones guardadas, no se marca a mano | Evita errores y se ve en la demo | 1.3 |
+| El límite del 10 % se aplica a la base antes de los porcentajes | Es la forma en que lo define el artículo 19 | 1.2 |
+| `modelo182.js` separado de `deduccion.js`, que le presta `esRecurrente` | Cada módulo tiene una responsabilidad | 2.1–2.3 |
+| CSV con `;`, coma decimal y BOM al descargar | Se abre bien en Excel en español | 2.3 |
+| Una sola página `simulador.html` en la zona de la ONG, con el ejercicio compartido | Menos pantallas y menos navegación | 1, 2 |
+
+## Componentes
+
+### `deduccion.js` (lógica pura)
+
+- Constantes: `LIMITE_TRAMO_CENTIMOS = 25000`, `PORCENTAJE_PRIMER_TRAMO = 8000`, `PORCENTAJE_RESTO = 4000`, `PORCENTAJE_RESTO_RECURRENTE = 4500` y `LIMITE_BASE_LIQUIDABLE = 1000` (10 %), con el comentario de la fuente.
+- `importeDelEjercicio(donaciones, donanteId, anio)`: suma en céntimos.
+- `esRecurrente(donaciones, donanteId, ejercicio)`: `d3 > 0 && d2 >= d3 && d1 >= d2` con los importes de N-3, N-2 y N-1.
+- `donantesRecurrentes(donantes, donaciones, ejercicio)`: lista de Donantes recurrentes.
+- `calcularDeduccion(importeCentimos, recurrente, baseLiquidableCentimos)`: devuelve `{ baseDeduccion, limitada, deduccion }`.
+
+### `modelo182.js` (lógica pura)
+
+- `filasModelo182(donantes, donaciones, ejercicio)`: una fila por Donante con donaciones en el ejercicio: `{ nif, nombre, provincia, clave, importeCentimos, recurrente, naturaleza }`.
+- `crearCsv(filas)`: texto con cabecera, `;` como separador y coma decimal. Escapa comillas y `;`, y neutraliza `=`, `+`, `-` y `@` al principio.
+
+### Página `simulador.html` / `paginas/simulador.js`
+
+- Zona de la ONG, con enlace "Simulador" en la navegación de todas las páginas de la zona.
+- Aviso "Cálculo orientativo; consulta la normativa vigente y a la Agencia Tributaria" y aviso de que el CSV es un fichero de apoyo.
+- Selector de ejercicio, lista de donantes recurrentes y formulario del simulador (donante persona física, base liquidable opcional) con el resultado en `role="status"`.
+- Botón de exportación que crea un `Blob` y lo descarga con un enlace temporal.
+
+## Modelo de datos
+
+No cambia. La demo gana donaciones de 2023, 2024 y 2025 para que haya Donantes recurrentes en 2026 (hacen falta tres años anteriores).
+
+## Pruebas
+
+- `tests/deduccion.test.js`: ejemplos calculados a mano (500 € no recurrente = 300 €; recurrente = 312,50 €; 100 € = 80 €; con límite del 10 %), recurrencia y donantes recurrentes de la demo.
+- `tests/modelo182.test.js`: filas, provincia, naturaleza, importe con coma, escape del CSV y ejercicio sin donaciones.
