@@ -13,7 +13,7 @@
     <nav aria-label="Principal">
       <ul>
         <li><a href="donar.html" aria-current="page">Donar</a></li>
-        <li><a href="index.html">Acceso de la ONG</a></li>
+        <li><a href="gestion.html">Acceso de la ONG</a></li>
       </ul>
     </nav>
   </header>
@@ -23,7 +23,7 @@
 
     <section id="no-disponible" hidden>
       <p class="aviso">Esta entidad todavía no puede recibir donaciones.</p>
-      <p><a href="index.html">Acceso de la ONG</a></p>
+      <p><a href="gestion.html">Acceso de la ONG</a></p>
     </section>
 
     <section id="datos-entidad" hidden>
@@ -67,6 +67,12 @@
       </p>
 
       <h2>Tu donación</h2>
+      <p>
+        <label for="proyectoId">Destino de tu donación</label>
+        <select id="proyectoId" name="proyectoId">
+          <option value="">Donde más se necesite</option>
+        </select>
+      </p>
       <fieldset>
         <legend>¿Cómo quieres donar?</legend>
         <p>

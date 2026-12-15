@@ -1,4 +1,5 @@
 // Validación (lógica pura). Cada función devuelve un texto de error o "" si todo va bien.
+import { validarListaProyectos, validarProyecto } from "./proyectos.js";
 
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
 const LETRAS_JURIDICA = "ABCDEFGHJNPQRSUVW";
@@ -170,7 +171,7 @@ function buscarDonanteExistente(formulario, donantes, errores) {
 }
 
 // Formulario de donar.html. Devuelve { errores, donanteExistente, importeCentimos }.
-export function validarDonativoPublico(formulario, donantes) {
+export function validarDonativoPublico(formulario, donantes, proyectos = []) {
   const errores = {};
   if (!String(formulario.nombre ?? "").trim()) errores.nombre = "Escribe tu nombre y apellidos o la razón social.";
   const errorNif = validarNif(formulario.nif, formulario.tipo);
@@ -182,6 +183,8 @@ export function validarDonativoPublico(formulario, donantes) {
   if (!FORMAS_DE_PAGO_PUBLICAS.includes(formulario.formaPago)) errores.formaPago = "Elige una forma de pago.";
   const errorPeriodicidad = validarPeriodicidad(formulario.periodicidad);
   if (errorPeriodicidad) errores.periodicidad = errorPeriodicidad;
+  const errorProyecto = validarProyecto(formulario.proyectoId, proyectos);
+  if (errorProyecto) errores.proyectoId = errorProyecto;
   if (!formulario.consentimiento) errores.consentimiento = "Para donar tienes que aceptar el tratamiento de tus datos.";
   return { errores, donanteExistente, importeCentimos: importe.centimos };
 }
@@ -236,6 +239,8 @@ export function validarDatosImportados(datos, hoy) {
   }
   const errorEntidad = primerError(validarEntidad(datos.entidad));
   if (errorEntidad) return `Entidad: ${errorEntidad}`;
+  const errorProyectos = validarListaProyectos(datos.proyectos);
+  if (errorProyectos) return errorProyectos;
   for (const donante of datos.donantes) {
     const errorDonante = primerError(validarDonante(donante, datos.donantes, donante.id));
     if (errorDonante) return `Donante ${donante.nombre ?? ""}: ${errorDonante}`;
@@ -244,6 +249,8 @@ export function validarDatosImportados(datos, hoy) {
     const formulario = { ...donacion, importe: String((donacion.importeCentimos ?? 0) / 100) };
     const errorDonacion = primerError(validarDonacion(formulario, datos.donantes, hoy).errores);
     if (errorDonacion) return `Donación ${donacion.id}: ${errorDonacion}`;
+    const errorProyecto = validarProyecto(donacion.proyectoId, datos.proyectos ?? []);
+    if (errorProyecto) return `Donación ${donacion.id}: ${errorProyecto}`;
   }
   return "";
 }

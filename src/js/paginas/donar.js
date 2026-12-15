@@ -2,6 +2,7 @@
 import { leerDatos, guardarDatos, siguienteId } from "../almacen.js";
 import { camposQueFaltan } from "../certificado.js";
 import { fechaDeHoy } from "../formato.js";
+import { validarProyecto } from "../proyectos.js";
 import { convertirImporteACentimos, normalizarNif, normalizarTelefono, validarDonativoPublico } from "../validacion.js";
 import { anunciar, mostrarErrores, pintarCabeceraPublica } from "./comun.js";
 
@@ -51,7 +52,7 @@ function cambiarEtiquetaDeNombre() {
 }
 
 function leerFormulario() {
-  const campos = ["tipo", "nombre", "nif", "direccion", "codigoPostal", "municipio", "provincia", "importe", "formaPago"];
+  const campos = ["tipo", "nombre", "nif", "direccion", "codigoPostal", "municipio", "provincia", "importe", "formaPago", "proyectoId"];
   const valores = {};
   for (const campo of campos) valores[campo] = formulario.elements[campo].value.trim();
   valores.consentimiento = formulario.elements.consentimiento.checked;
@@ -69,21 +70,41 @@ function crearDonante(datos, valores, hoy) {
   return donante;
 }
 
+// Sin proyecto elegido no se guarda el campo: la donación es general.
+function crearDonacion(datos, donante, valores, importeCentimos, hoy) {
+  const donacion = { id: siguienteId(datos), donanteId: donante.id, fecha: hoy, importeCentimos, formaPago: valores.formaPago, periodicidad: valores.periodicidad };
+  if (valores.proyectoId) donacion.proyectoId = valores.proyectoId;
+  return donacion;
+}
+
 function donar(evento) {
   evento.preventDefault();
   const { datos, error } = leerDatos(); // se lee otra vez por si otra pestaña ha cambiado los datos
   if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
   const valores = leerFormulario();
-  const { errores, donanteExistente, importeCentimos } = validarDonativoPublico(valores, datos.donantes);
+  const { errores, donanteExistente, importeCentimos } = validarDonativoPublico(valores, datos.donantes, datos.proyectos ?? []);
   mostrarErrores(formulario, errores);
   if (Object.keys(errores).length > 0) return;
   const hoy = fechaDeHoy();
   const donante = donanteExistente ?? crearDonante(datos, valores, hoy);
-  const donacion = { id: siguienteId(datos), donanteId: donante.id, fecha: hoy, importeCentimos, formaPago: valores.formaPago, periodicidad: valores.periodicidad };
+  const donacion = crearDonacion(datos, donante, valores, importeCentimos, hoy);
   datos.donaciones.push(donacion);
   const resultado = guardarDatos(datos);
   if (resultado.error) return anunciar(resultado.error);
   location.href = `certificado.html?donacion=${donacion.id}&origen=donar`;
+}
+
+// Rellena el selector con los proyectos. Con ?proyecto=<id> y un proyecto que existe, viene elegido.
+function pintarSelectorDeProyectos(proyectos) {
+  const selector = formulario.elements.proyectoId;
+  for (const proyecto of proyectos) {
+    const opcion = document.createElement("option");
+    opcion.value = proyecto.id;
+    opcion.textContent = proyecto.titulo;
+    selector.append(opcion);
+  }
+  const pedido = new URLSearchParams(location.search).get("proyecto");
+  if (validarProyecto(pedido, proyectos) === "") selector.value = pedido ?? "";
 }
 
 function iniciar() {
@@ -92,6 +113,7 @@ function iniciar() {
   if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
   if (!datos.entidad || camposQueFaltan(datos.entidad).length > 0) return mostrar("no-disponible", true);
   pintarDatosDeLaEntidad(datos.entidad);
+  pintarSelectorDeProyectos(datos.proyectos ?? []);
   mostrar("datos-entidad", true);
   mostrar("formulario-donar", true);
   botonesImporte.forEach((boton) => boton.addEventListener("click", () => elegirImporte(boton)));
