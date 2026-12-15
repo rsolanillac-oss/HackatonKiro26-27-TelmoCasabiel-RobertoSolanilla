@@ -407,3 +407,16 @@ main.portada { max-width: none; padding: 0; }
 .alto-contraste .opcion-importe span { background: #000000; }
 @media (prefers-reduced-motion: reduce) { .boton:hover { transform: none; } }
 .hero-foto p.pie-foto-hero, .llamada-final p.pie-foto-hero { font-size: 0.875rem; }
+
+/* Cabecera pública: entre 40 y 64 rem, el menú ocupa su propia fila; desde 64 rem, todo en una fila */
+@media (min-width: 40rem) {
+  .cabecera-publica .contenedor > nav { order: 3; flex: 1 1 100%; }
+}
+@media (min-width: 64rem) {
+  .cabecera-publica .contenedor { max-width: 80rem; flex-wrap: nowrap; align-items: center; gap: 0.5rem 0.75rem; }
+  .cabecera-publica .contenedor > nav { order: 0; flex: 1; }
+  .cabecera-publica nav ul { flex-wrap: nowrap; justify-content: center; gap: 0.125rem; }
+  .cabecera-publica nav a { padding-left: 0.5rem; padding-right: 0.5rem; white-space: nowrap; }
+  .cabecera-publica .boton-acento { white-space: nowrap; }
+  .cabecera-publica p button { font-size: 0.875rem; padding-left: 0.625rem; padding-right: 0.625rem; white-space: nowrap; min-height: 44px; }
+}
