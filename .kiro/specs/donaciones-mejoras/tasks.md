@@ -6,10 +6,10 @@ Orden: certificado anual, histórico y donaciones periódicas. Cada tarea es un 
   - [x] 1.1 Escribir `requirements.md`, `design.md` y `tasks.md`
     - _Requisitos: 1, 2, 3_
 
-- [ ] 2. Certificado anual por donante y ejercicio
-  - [ ] 2.1 `certificado.js`: `donacionesDelEjercicio`, `numeroDeCertificadoAnual` y `armarCertificadoAnual`, con tests en `tests/certificado-anual.test.js`
+- [x] 2. Certificado anual por donante y ejercicio
+  - [x] 2.1 `certificado.js`: `donacionesDelEjercicio`, `numeroDeCertificadoAnual` y `armarCertificadoAnual`, con tests en `tests/certificado-anual.test.js`
     - _Requisitos: 1.1, 1.2, 1.3_
-  - [ ] 2.2 `certificado.html?donante=&ejercicio=`: pintar el certificado anual con la tabla de donaciones y el total, con los mismos bloqueos y el mismo diseño de impresión; mensaje si no hay donaciones
+  - [x] 2.2 `certificado.html?donante=&ejercicio=`: pintar el certificado anual con la tabla de donaciones y el total, con los mismos bloqueos y el mismo diseño de impresión; mensaje si no hay donaciones
     - _Requisitos: 1.4, 1.5, 1.6_
 
 - [ ] 3. Histórico por donante

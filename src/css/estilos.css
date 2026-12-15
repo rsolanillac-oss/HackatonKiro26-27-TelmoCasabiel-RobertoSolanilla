@@ -152,6 +152,7 @@ button[aria-pressed="true"]::before { content: "✓ "; }
 .certificado dd { margin: 0 0 0.5rem; font-size: 1.0625rem; overflow-wrap: anywhere; }
 .certificado p { overflow-wrap: anywhere; }
 .cert-firma { margin-top: 1.5rem; text-align: center; }
+.cert-total { font-weight: bold; font-size: 1.25rem; text-align: right; }
 .espacio-firma { height: 4rem; border-bottom: 1px solid var(--texto); max-width: 20rem; margin: 0 auto; }
 
 @media (min-width: 600px) {

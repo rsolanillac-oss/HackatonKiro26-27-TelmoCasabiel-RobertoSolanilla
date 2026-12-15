@@ -1,6 +1,6 @@
 // Página del certificado: lo ve la persona donante al donar y la ONG desde el listado.
 import { leerDatos } from "../almacen.js";
-import { armarCertificado, camposQueFaltan } from "../certificado.js";
+import { armarCertificado, armarCertificadoAnual, camposQueFaltan } from "../certificado.js";
 import { fechaDeHoy } from "../formato.js";
 import { pintarCabeceraPublica } from "./comun.js";
 
@@ -52,13 +52,48 @@ function crearFirma(c) {
   return firma;
 }
 
+function crearCeldaTabla(etiqueta, texto) {
+  const celda = crear("td", texto);
+  celda.dataset.label = etiqueta;
+  return celda;
+}
+
+function crearTablaAnual(c) {
+  const tabla = document.createElement("table");
+  const cuerpo = document.createElement("tbody");
+  const cabecera = document.createElement("thead");
+  const filaCabecera = document.createElement("tr");
+  for (const titulo of ["Fecha", "Importe", "Forma de pago"]) {
+    const th = crear("th", titulo);
+    th.scope = "col";
+    filaCabecera.append(th);
+  }
+  cabecera.append(filaCabecera);
+  for (const linea of c.lineas) {
+    const fila = document.createElement("tr");
+    fila.append(crearCeldaTabla("Fecha", linea.fecha), crearCeldaTabla("Importe", linea.importe), crearCeldaTabla("Forma de pago", linea.formaPago));
+    cuerpo.append(fila);
+  }
+  tabla.append(crear("caption", `Donaciones del ejercicio ${c.ejercicio}`), cabecera, cuerpo);
+  return tabla;
+}
+
+function crearSeccionDonacion(c) {
+  if (!c.ejercicio) {
+    return crearSeccion("Donación", crearLista([["Tipo", c.tipoDonacion], ["Fecha", c.fecha], ["Importe", c.importe], ["Forma de pago", c.formaPago]]));
+  }
+  const total = crear("p", `Total donado en ${c.ejercicio}: ${c.total}`);
+  total.className = "cert-total";
+  return crearSeccion(`Donaciones del ejercicio ${c.ejercicio}`, crearTablaAnual(c), total);
+}
+
 function pintarCertificado(entidad, c) {
   contenedor.append(
     crearCabecera(entidad, c),
     crearSeccion("Entidad que recibe la donación", crearLista([["Denominación", c.entidad.denominacion], ["NIF", c.entidad.nif], ["Domicilio fiscal", c.entidad.domicilio]])),
     crearSeccion("Persona donante", crearLista([["Nombre y apellidos o razón social", c.donante.nombre], ["NIF", c.donante.nif], ["Domicilio fiscal", c.donante.domicilio]])),
     crear("p", c.mencionMecenazgo + "."),
-    crearSeccion("Donación", crearLista([["Tipo", c.tipoDonacion], ["Fecha", c.fecha], ["Importe", c.importe], ["Forma de pago", c.formaPago]])),
+    crearSeccionDonacion(c),
     crear("p", c.mencionIrrevocable + "."),
     crearFirma(c),
   );
@@ -83,6 +118,18 @@ function configurarVuelta() {
   enlace.textContent = "Volver a la página de donación";
 }
 
+function pintarCertificadoAnual(datos) {
+  const donante = datos.donantes.find((d) => String(d.id) === parametros.get("donante"));
+  const ejercicio = Number(parametros.get("ejercicio"));
+  if (!donante || !Number.isInteger(ejercicio)) return mostrarMensaje("No se ha encontrado ese donante o ese ejercicio.", "donantes.html", "Ir a los donantes");
+  const certificado = armarCertificadoAnual(datos.entidad, donante, datos.donaciones, ejercicio, fechaDeHoy());
+  if (certificado.lineas.length === 0) return mostrarMensaje(`${donante.nombre} no tiene donaciones en ${ejercicio}.`, "donantes.html", "Volver a los donantes");
+  pintarCertificado(datos.entidad, certificado);
+  const volver = document.getElementById("volver");
+  volver.href = "donantes.html";
+  volver.textContent = "Volver a los donantes";
+}
+
 function iniciar() {
   const { datos, error } = leerDatos();
   pintarCabeceraPublica(datos?.entidad);
@@ -91,6 +138,7 @@ function iniciar() {
   if (faltan.length > 0) {
     return mostrarMensaje(`No se puede mostrar el certificado. Falta en la ficha de la entidad: ${faltan.join(", ")}.`, "entidad.html", "Ir a la ficha de la entidad");
   }
+  if (parametros.has("ejercicio")) return pintarCertificadoAnual(datos);
   const donacion = datos.donaciones.find((d) => String(d.id) === parametros.get("donacion"));
   const donante = datos.donantes.find((d) => d.id === donacion?.donanteId);
   if (!donacion || !donante) return mostrarMensaje("No se ha encontrado esa donación.", "donaciones.html", "Ir al listado de donaciones");

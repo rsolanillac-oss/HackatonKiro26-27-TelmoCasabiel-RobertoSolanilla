@@ -52,3 +52,30 @@ export function armarCertificado(entidad, donante, donacion, hoy) {
     firmanteCargo: entidad.firmanteCargo,
   };
 }
+
+// Donaciones de un donante dentro de un ejercicio (año natural), de la más antigua a la más reciente.
+export function donacionesDelEjercicio(donaciones, donanteId, ejercicio) {
+  return donaciones
+    .filter((d) => d.donanteId === donanteId && d.fecha.startsWith(`${ejercicio}-`))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+}
+
+export function numeroDeCertificadoAnual(donanteId, ejercicio) {
+  return `${ejercicio}-A-${String(donanteId).padStart(4, "0")}`;
+}
+
+// Mismo contenido del artículo 24 que el individual, con la lista de donaciones y la suma total.
+export function armarCertificadoAnual(entidad, donante, donaciones, ejercicio, hoy) {
+  const lista = donacionesDelEjercicio(donaciones, donante.id, ejercicio);
+  const total = lista.reduce((suma, d) => suma + d.importeCentimos, 0); // en céntimos para no perder exactitud
+  const base = armarCertificado(entidad, donante, lista[0] ?? { id: 0, fecha: `${ejercicio}-01-01`, importeCentimos: 0, formaPago: "" }, hoy);
+  return {
+    ...base,
+    numero: numeroDeCertificadoAnual(donante.id, ejercicio),
+    titulo: "Certificado anual de donativos",
+    ejercicio,
+    tipoDonacion: "Donaciones dinerarias",
+    lineas: lista.map((d) => ({ fecha: formatearFecha(d.fecha), importe: formatearEuros(d.importeCentimos), formaPago: formatearFormaDePago(d.formaPago) })),
+    total: formatearEuros(total),
+  };
+}
