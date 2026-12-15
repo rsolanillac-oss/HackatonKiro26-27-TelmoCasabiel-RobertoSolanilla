@@ -68,6 +68,19 @@
         <label for="telefono">Teléfono de contacto (obligatorio)</label>
         <input id="telefono" name="telefono" type="tel" required autocomplete="tel" inputmode="tel">
       </p>
+      <h2>Logo (opcional)</h2>
+      <p>
+        <label for="logo">Imagen del logo (PNG, JPEG, WebP o SVG, hasta 200 KB)</label>
+        <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      </p>
+      <p id="bloque-vista-logo" hidden>
+        <img id="vista-logo" alt="" class="vista-logo">
+        <button type="button" id="quitar-logo" class="secundario">Quitar logo</button>
+      </p>
+      <p>
+        <label for="logoAlt">Texto alternativo del logo (obligatorio si subes un logo)</label>
+        <input id="logoAlt" name="logoAlt" type="text" autocomplete="off">
+      </p>
       <p><button type="submit">Guardar datos de la entidad</button></p>
     </form>
     <p id="enlace-publico" hidden><a href="donar.html">Ver página pública de donación</a></p>

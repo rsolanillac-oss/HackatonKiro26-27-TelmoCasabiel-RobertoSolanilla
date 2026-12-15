@@ -56,6 +56,8 @@ footer { border-top: 2px solid var(--principal); margin-top: 2rem; }
 
 .marca { display: flex; align-items: center; gap: 0.75rem; font-weight: bold; font-size: 1.125rem; margin: 0 0 0.5rem; }
 .marca img { max-height: 3rem; width: auto; }
+.vista-logo { display: block; max-height: 6rem; width: auto; margin-bottom: 0.5rem; border: 1px solid var(--borde); }
+.logo-donar { display: block; max-height: 6rem; width: auto; margin: 0 0 1rem; }
 
 nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 nav a, .boton, button {

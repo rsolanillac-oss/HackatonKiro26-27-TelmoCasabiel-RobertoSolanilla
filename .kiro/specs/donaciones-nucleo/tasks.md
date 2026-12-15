@@ -61,22 +61,22 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
   - [x] 5.6 Tests en `tests/validacion-datos.test.js` (fechas, código postal, correo, teléfono, logo y los tres validadores), `tests/donativo-publico.test.js` y `tests/demo.test.js` (la demo pasa la validación y un fichero con un dato erróneo se rechaza entero)
     - _Requisitos: 1.3, 1.6, 2.3, 2.4, 2.5, 3.2, 3.3, 5.1, 5.4, 9.5, 9.6, 9.7, 9.8_
 
-- [ ] 6. Ficha de la entidad completa
-  - [ ] 6.1 Añadir a `entidad.html` el logo: subida de imagen leída como `data:`, vista previa, texto alternativo obligatorio, límite de 200 KB y botón "Quitar logo"
+- [x] 6. Ficha de la entidad completa
+  - [x] 6.1 Añadir a `entidad.html` el logo: subida de imagen leída como `data:`, vista previa, texto alternativo obligatorio, límite de 200 KB y botón "Quitar logo"
     - _Requisitos: 1.6, 7.4_
-  - [ ] 6.2 Usar `validarEntidad` con error junto a cada campo, resumen con foco y aviso visible cuando la entidad no está acogida a la Ley 49/2002; avisar si el almacenamiento está lleno
+  - [x] 6.2 Usar `validarEntidad` con error junto a cada campo, resumen con foco y aviso visible cuando la entidad no está acogida a la Ley 49/2002; avisar si el almacenamiento está lleno
     - _Requisitos: 1.3, 1.5, 6.3, 7.3_
-  - [ ] 6.3 Mostrar el logo en la cabecera pública y en `donar.html`, con su texto alternativo
+  - [x] 6.3 Mostrar el logo en la cabecera pública y en `donar.html`, con su texto alternativo
     - _Requisitos: 7.4, 9.1_
 
-- [ ] 7. Página de donación completa
-  - [ ] 7.1 Completar el formulario de `donar.html`: dirección, código postal, municipio y provincia, fecha de hoy visible y no editable, y validación con `validarDonativoPublico`, con errores junto a cada campo
+- [x] 7. Página de donación completa
+  - [x] 7.1 Completar el formulario de `donar.html`: dirección, código postal, municipio y provincia, fecha de hoy visible y no editable, y validación con `validarDonativoPublico`, con errores junto a cada campo
     - _Requisitos: 9.3, 9.6, 7.3_
-  - [ ] 7.2 Añadir la información básica de protección de datos y la casilla de consentimiento sin marcar, con error accesible; guardar fecha y versión de la política
+  - [x] 7.2 Añadir la información básica de protección de datos y la casilla de consentimiento sin marcar, con error accesible; guardar fecha y versión de la política
     - _Requisitos: 8.3, 9.5, 9.9_
-  - [ ] 7.3 Mostrar el aviso "Esta entidad todavía no puede recibir donaciones" en lugar del formulario cuando falte la ficha o algún campo del certificado, o la entidad no esté acogida a la Ley 49/2002
+  - [x] 7.3 Mostrar el aviso "Esta entidad todavía no puede recibir donaciones" en lugar del formulario cuando falte la ficha o algún campo del certificado, o la entidad no esté acogida a la Ley 49/2002
     - _Requisitos: 9.2_
-  - [ ] 7.4 Revisar el aviso de pago simulado junto al botón y que no exista ningún campo bancario
+  - [x] 7.4 Revisar el aviso de pago simulado junto al botón y que no exista ningún campo bancario
     - _Requisitos: 8.5, 9.4_
 
 - [x] 8. Panel completo

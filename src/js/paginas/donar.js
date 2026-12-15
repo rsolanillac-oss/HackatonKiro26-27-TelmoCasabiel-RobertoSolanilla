@@ -17,6 +17,12 @@ function pintarDatosDeLaEntidad(entidad) {
   document.getElementById("titulo").textContent = `Dona a ${entidad.denominacion}`;
   document.getElementById("mision").textContent = entidad.mision;
   document.getElementById("responsable").textContent = entidad.denominacion;
+  const logo = document.getElementById("logo-donar");
+  if (entidad.logo) {
+    logo.src = entidad.logo; // ya validado al guardar la ficha
+    logo.alt = entidad.logoAlt;
+    logo.hidden = false;
+  }
   const correo = document.getElementById("enlace-correo");
   correo.textContent = entidad.correo;
   correo.href = `mailto:${entidad.correo}`;
