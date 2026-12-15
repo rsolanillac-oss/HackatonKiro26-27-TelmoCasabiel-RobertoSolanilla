@@ -50,7 +50,7 @@ function reemplazarDatos(datos) {
 }
 
 function borrarTodo() {
-  localStorage.removeItem(CLAVE);
+  guardarDatos(datosVacios()); // con la clave presente, la portada no vuelve a cargar la demo sola
 }
 
 // Preferencia de alto contraste. Va con su propia clave porque no es un dato de donaciones:
@@ -604,7 +604,7 @@ function validarDonante(formulario, donantes, idEditado = null) {
   if (!String(formulario.nombre ?? "").trim()) errores.nombre = "Escribe el nombre y apellidos o la razón social.";
   const errorNif = validarNif(formulario.nif, formulario.tipo);
   if (errorNif) errores.nif = errorNif;
-  const repetido = donantes.some((d) => d.id !== idEditado && normalizarNif(d.nif) === normalizarNif(formulario.nif));
+  const repetido = donantes.some((d) => !d.suprimido && d.id !== idEditado && normalizarNif(d.nif) === normalizarNif(formulario.nif));
   if (!errorNif && repetido) errores.nif = "Ya hay un donante con ese NIF.";
   Object.assign(errores, validarDomicilio(formulario));
   if (idEditado === null && !formulario.consentimiento) errores.consentimiento = "Para guardar el donante hay que marcar el consentimiento.";
@@ -614,7 +614,9 @@ function validarDonante(formulario, donantes, idEditado = null) {
 // Donación registrada a mano. Devuelve { errores, importeCentimos }.
 function validarDonacion(formulario, donantes, hoy) {
   const errores = {};
-  if (!donantes.some((d) => String(d.id) === String(formulario.donanteId))) errores.donanteId = "Elige un donante.";
+  const elegido = donantes.find((d) => String(d.id) === String(formulario.donanteId));
+  if (!elegido) errores.donanteId = "Elige un donante.";
+  else if (elegido.suprimido) errores.donanteId = "No se pueden registrar donaciones de una persona cuyos datos se han suprimido.";
   const errorFecha = validarFecha(formulario.fecha, hoy);
   if (errorFecha) errores.fecha = errorFecha;
   const importe = convertirImporteACentimos(formulario.importe);
@@ -1030,7 +1032,7 @@ async function entrar(evento) {
   evento.preventDefault();
   const { datos } = leerDatos();
   const nif = normalizarNif(formulario.elements.nif.value);
-  const donante = datos?.donantes.find((d) => d.nif === nif);
+  const donante = datos?.donantes.find((d) => d.nif === nif && !d.suprimido);
   const valida = await comprobarCredencial(formulario.elements.contrasena.value, donante?.credencial);
   formulario.elements.contrasena.value = "";
   if (!valida || !donanteActivo(leerDatos().datos, donante.id)) return mostrarErrorDeAcceso();

@@ -46,7 +46,7 @@ export function reemplazarDatos(datos) {
 }
 
 export function borrarTodo() {
-  localStorage.removeItem(CLAVE);
+  guardarDatos(datosVacios()); // con la clave presente, la portada no vuelve a cargar la demo sola
 }
 
 // Preferencia de alto contraste. Va con su propia clave porque no es un dato de donaciones:

@@ -64,11 +64,12 @@ test("R5.1: reemplazarDatos sustituye lo guardado", () => {
   assert.equal(leerDatos().datos.siguienteId, 12);
 });
 
-test("R5.3: borrarTodo elimina los datos", () => {
+test("R5.3: borrarTodo deja datos vacíos", () => {
   const guardado = simularAlmacenamiento();
-  guardarDatos(datosVacios());
+  guardarDatos({ ...datosVacios(), donantes: [{ id: 1 }] });
   borrarTodo();
-  assert.equal(guardado.size, 0);
+  assert.equal(guardado.size, 1);
+  assert.deepEqual(JSON.parse([...guardado.values()][0]), datosVacios());
 });
 
 test("siguienteId entrega ids distintos y crecientes", () => {

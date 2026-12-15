@@ -63,3 +63,39 @@ test("error 3: si se guarda bien queda la copia nueva", () => {
   assert.deepEqual(emitirYGuardar(datos, "d1", { numero: "nuevo" }, () => ({})), {});
   assert.equal(datos.certificadosEmitidos.d1.numero, "nuevo");
 });
+
+
+import { validarDonacion, validarDonante } from "../src/js/validacion.js";
+import { filasModelo182 } from "../src/js/modelo182.js";
+import { borrarTodo, hayClaveGuardada, leerDatos } from "../src/js/almacen.js";
+
+test("fallo 1: no se registran donaciones de un donante suprimido", () => {
+  const donantes = [{ id: 1, suprimido: true }];
+  const { errores } = validarDonacion({ donanteId: "1", fecha: "2026-01-01", importe: "10", formaPago: "transferencia" }, donantes, "2026-12-15");
+  assert.equal(errores.donanteId, "No se pueden registrar donaciones de una persona cuyos datos se han suprimido.");
+});
+
+test("fallo 2: el modelo 182 excluye donantes suprimidos", () => {
+  const donantes = [{ id: 1, suprimido: true, nif: "", nombre: "Donante suprimido", codigoPostal: "", tipo: "fisica" }];
+  const donaciones = [{ donanteId: 1, importeCentimos: 1000, fecha: "2026-03-01" }];
+  assert.deepEqual(filasModelo182(donantes, donaciones, 2026), []);
+});
+
+test("fallo 3: un donante suprimido no cuenta como NIF repetido", () => {
+  const donantes = [{ id: 1, suprimido: true, nif: "46183925V" }];
+  const errores = validarDonante({ nombre: "Lucía", nif: "46183925V", tipo: "fisica" }, donantes);
+  assert.equal(errores.nif, undefined);
+});
+
+test("fallo 5: borrarTodo deja datos vacíos y la clave guardada", () => {
+  const memoria = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (memoria.has(k) ? memoria.get(k) : null),
+    setItem: (k, v) => memoria.set(k, String(v)),
+    removeItem: (k) => memoria.delete(k),
+  };
+  borrarTodo();
+  assert.equal(hayClaveGuardada(), true);
+  assert.deepEqual(leerDatos().datos.donantes, []);
+  delete globalThis.localStorage;
+});

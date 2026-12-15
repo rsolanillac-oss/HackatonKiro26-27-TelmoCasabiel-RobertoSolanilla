@@ -91,9 +91,11 @@ function errorDeContrasena(valores, donanteExistente) {
 
 async function donar(evento) {
   evento.preventDefault();
-  const { datos, error } = leerDatos(); // se lee otra vez por si otra pestaña ha cambiado los datos
-  if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
   const valores = leerFormulario();
+  // La credencial se calcula antes de leer: después no hay awaits y no se pisan cambios de otra pestaña.
+  const credencial = valores.crearArea ? await crearCredencial(valores.contrasena) : null;
+  const { datos, error } = leerDatos();
+  if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
   const { errores, donanteExistente, importeCentimos } = validarDonativoPublico(valores, datos.donantes, datos.proyectos ?? []);
   const errorContrasena = errorDeContrasena(valores, donanteExistente);
   if (errorContrasena) errores.contrasena = errorContrasena;
@@ -101,7 +103,7 @@ async function donar(evento) {
   if (Object.keys(errores).length > 0) return;
   const hoy = fechaDeHoy();
   const donante = donanteExistente ?? crearDonante(datos, valores, hoy);
-  if (valores.crearArea) donante.credencial = await crearCredencial(valores.contrasena);
+  if (credencial) donante.credencial = credencial;
   if (valores.periodicidad === "mensual") delete donante.bajaSocio; // vuelve a ser socio
   const donacion = crearDonacion(datos, donante, valores, importeCentimos, hoy);
   datos.donaciones.push(donacion);

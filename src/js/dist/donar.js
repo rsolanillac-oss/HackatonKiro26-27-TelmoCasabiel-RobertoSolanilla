@@ -50,7 +50,7 @@ function reemplazarDatos(datos) {
 }
 
 function borrarTodo() {
-  localStorage.removeItem(CLAVE);
+  guardarDatos(datosVacios()); // con la clave presente, la portada no vuelve a cargar la demo sola
 }
 
 // Preferencia de alto contraste. Va con su propia clave porque no es un dato de donaciones:
@@ -620,7 +620,7 @@ function validarDonante(formulario, donantes, idEditado = null) {
   if (!String(formulario.nombre ?? "").trim()) errores.nombre = "Escribe el nombre y apellidos o la razón social.";
   const errorNif = validarNif(formulario.nif, formulario.tipo);
   if (errorNif) errores.nif = errorNif;
-  const repetido = donantes.some((d) => d.id !== idEditado && normalizarNif(d.nif) === normalizarNif(formulario.nif));
+  const repetido = donantes.some((d) => !d.suprimido && d.id !== idEditado && normalizarNif(d.nif) === normalizarNif(formulario.nif));
   if (!errorNif && repetido) errores.nif = "Ya hay un donante con ese NIF.";
   Object.assign(errores, validarDomicilio(formulario));
   if (idEditado === null && !formulario.consentimiento) errores.consentimiento = "Para guardar el donante hay que marcar el consentimiento.";
@@ -630,7 +630,9 @@ function validarDonante(formulario, donantes, idEditado = null) {
 // Donación registrada a mano. Devuelve { errores, importeCentimos }.
 function validarDonacion(formulario, donantes, hoy) {
   const errores = {};
-  if (!donantes.some((d) => String(d.id) === String(formulario.donanteId))) errores.donanteId = "Elige un donante.";
+  const elegido = donantes.find((d) => String(d.id) === String(formulario.donanteId));
+  if (!elegido) errores.donanteId = "Elige un donante.";
+  else if (elegido.suprimido) errores.donanteId = "No se pueden registrar donaciones de una persona cuyos datos se han suprimido.";
   const errorFecha = validarFecha(formulario.fecha, hoy);
   if (errorFecha) errores.fecha = errorFecha;
   const importe = convertirImporteACentimos(formulario.importe);
@@ -1035,9 +1037,11 @@ function errorDeContrasena(valores, donanteExistente) {
 
 async function donar(evento) {
   evento.preventDefault();
-  const { datos, error } = leerDatos(); // se lee otra vez por si otra pestaña ha cambiado los datos
-  if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
   const valores = leerFormulario();
+  // La credencial se calcula antes de leer: después no hay awaits y no se pisan cambios de otra pestaña.
+  const credencial = valores.crearArea ? await crearCredencial(valores.contrasena) : null;
+  const { datos, error } = leerDatos();
+  if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
   const { errores, donanteExistente, importeCentimos } = validarDonativoPublico(valores, datos.donantes, datos.proyectos ?? []);
   const errorContrasena = errorDeContrasena(valores, donanteExistente);
   if (errorContrasena) errores.contrasena = errorContrasena;
@@ -1045,7 +1049,7 @@ async function donar(evento) {
   if (Object.keys(errores).length > 0) return;
   const hoy = fechaDeHoy();
   const donante = donanteExistente ?? crearDonante(datos, valores, hoy);
-  if (valores.crearArea) donante.credencial = await crearCredencial(valores.contrasena);
+  if (credencial) donante.credencial = credencial;
   if (valores.periodicidad === "mensual") delete donante.bajaSocio; // vuelve a ser socio
   const donacion = crearDonacion(datos, donante, valores, importeCentimos, hoy);
   datos.donaciones.push(donacion);

@@ -102,7 +102,7 @@ async function entrar(evento) {
   evento.preventDefault();
   const { datos } = leerDatos();
   const nif = normalizarNif(formulario.elements.nif.value);
-  const donante = datos?.donantes.find((d) => d.nif === nif);
+  const donante = datos?.donantes.find((d) => d.nif === nif && !d.suprimido);
   const valida = await comprobarCredencial(formulario.elements.contrasena.value, donante?.credencial);
   formulario.elements.contrasena.value = "";
   if (!valida || !donanteActivo(leerDatos().datos, donante.id)) return mostrarErrorDeAcceso();

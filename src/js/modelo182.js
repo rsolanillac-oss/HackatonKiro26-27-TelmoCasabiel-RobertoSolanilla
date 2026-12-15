@@ -7,6 +7,7 @@ const CLAVE_DONATIVO = "A";
 // Una fila por donante con donaciones en el ejercicio.
 export function filasModelo182(donantes, donaciones, ejercicio) {
   return donantes
+    .filter((d) => !d.suprimido) // sin datos fiscales completos
     .map((d) => ({ donante: d, importeCentimos: importeDelEjercicio(donaciones, d.id, ejercicio) }))
     .filter((x) => x.importeCentimos > 0)
     .map(({ donante, importeCentimos }) => ({
