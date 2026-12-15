@@ -17,32 +17,32 @@
   },
   "donantes": [
     {
-      "id": 1, "tipo": "fisica", "nombre": "Lucía Marín Ficticia", "nif": "46000003A",
+      "id": 1, "tipo": "fisica", "nombre": "Lucía Marín Ficticia", "nif": "46183925V",
       "direccion": "Calle Ejemplo 12", "codigoPostal": "28001", "municipio": "Madrid", "provincia": "Madrid",
       "consentimiento": { "aceptado": true, "fecha": "2026-08-03", "versionPolitica": "1.0" }
     },
     {
-      "id": 2, "tipo": "fisica", "nombre": "Andrés Prado Inventado", "nif": "46000005M",
+      "id": 2, "tipo": "fisica", "nombre": "Andrés Prado Inventado", "nif": "52746318G",
       "direccion": "Avenida Falsa 5", "codigoPostal": "08001", "municipio": "Barcelona", "provincia": "Barcelona",
       "consentimiento": { "aceptado": true, "fecha": "2026-08-10", "versionPolitica": "1.0" }
     },
     {
-      "id": 3, "tipo": "fisica", "nombre": "Carmen Soler Imaginaria", "nif": "69000001R",
+      "id": 3, "tipo": "fisica", "nombre": "Carmen Soler Imaginaria", "nif": "70925461Q",
       "direccion": "Calle Irreal 8", "codigoPostal": "46001", "municipio": "Valencia", "provincia": "Valencia",
       "consentimiento": { "aceptado": true, "fecha": "2026-09-02", "versionPolitica": "1.0" }
     },
     {
-      "id": 4, "tipo": "fisica", "nombre": "Jorge Vidal Ejemplar", "nif": "69000007F",
+      "id": 4, "tipo": "fisica", "nombre": "Jorge Vidal Ejemplar", "nif": "38472056W",
       "direccion": "Calle Nueva 20", "codigoPostal": "50001", "municipio": "Zaragoza", "provincia": "Zaragoza",
       "consentimiento": { "aceptado": true, "fecha": "2026-10-05", "versionPolitica": "1.0" }
     },
     {
-      "id": 5, "tipo": "juridica", "nombre": "Panadería Ejemplo S.L.", "nif": "B20000006",
+      "id": 5, "tipo": "juridica", "nombre": "Panadería Ejemplo S.L.", "nif": "B48172639",
       "direccion": "Calle del Horno 3", "codigoPostal": "41001", "municipio": "Sevilla", "provincia": "Sevilla",
       "consentimiento": { "aceptado": true, "fecha": "2026-09-15", "versionPolitica": "1.0" }
     },
     {
-      "id": 6, "tipo": "juridica", "nombre": "Fundación Ficticia del Norte", "nif": "G33333337",
+      "id": 6, "tipo": "juridica", "nombre": "Fundación Ficticia del Norte", "nif": "G35928142",
       "direccion": "Plaza Mayor 1", "codigoPostal": "48001", "municipio": "Bilbao", "provincia": "Bizkaia",
       "consentimiento": { "aceptado": true, "fecha": "2026-11-04", "versionPolitica": "1.0" }
     }

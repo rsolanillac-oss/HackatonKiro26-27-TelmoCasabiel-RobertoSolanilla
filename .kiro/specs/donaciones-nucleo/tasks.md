@@ -47,18 +47,18 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
 
 ## Fase B: pulir validaciones, zona de gestión, accesibilidad y extras del núcleo
 
-- [ ] 5. Validación completa (lógica pura)
-  - [ ] 5.1 `validarFecha`, `validarCodigoPostal`, `validarCorreo` y `validarTelefono`
+- [x] 5. Validación completa (lógica pura)
+  - [x] 5.1 `validarFecha`, `validarCodigoPostal`, `validarCorreo` y `validarTelefono`
     - _Requisitos: 1.3, 2.3, 3.3_
-  - [ ] 5.2 `validarLogo` (PNG, JPEG o WebP, hasta 200 KB, texto alternativo obligatorio) y `validarEntidad` completa (incluye misión de hasta 500 caracteres, correo, teléfono y logo)
+  - [x] 5.2 `validarLogo` (PNG, JPEG o WebP, hasta 200 KB, texto alternativo obligatorio) y `validarEntidad` completa (incluye misión de hasta 500 caracteres, correo, teléfono y logo)
     - _Requisitos: 1.3, 1.6_
-  - [ ] 5.3 `validarDonante` (campos obligatorios, NIF, código postal, consentimiento y NIF repetido) y `validarDonacion`
+  - [x] 5.3 `validarDonante` (campos obligatorios, NIF, código postal, consentimiento y NIF repetido) y `validarDonacion`
     - _Requisitos: 2.3, 2.4, 2.5, 3.1, 3.2, 3.3_
-  - [ ] 5.4 `validarDonativoPublico`: formas de pago públicas, donante existente con el mismo nombre (se reutiliza) o con otro nombre (error sin datos guardados)
+  - [x] 5.4 `validarDonativoPublico`: formas de pago públicas, donante existente con el mismo nombre (se reutiliza) o con otro nombre (error sin datos guardados)
     - _Requisitos: 9.3, 9.5, 9.6, 9.7, 9.8_
-  - [ ] 5.5 `validarDatosImportados` (reutiliza los validadores)
+  - [x] 5.5 `validarDatosImportados` (reutiliza los validadores)
     - _Requisitos: 5.4_
-  - [ ] 5.6 Tests en `tests/validacion-datos.test.js` (fechas, código postal, correo, teléfono, logo y los tres validadores), `tests/donativo-publico.test.js` y `tests/demo.test.js` (la demo pasa la validación y un fichero con un dato erróneo se rechaza entero)
+  - [x] 5.6 Tests en `tests/validacion-datos.test.js` (fechas, código postal, correo, teléfono, logo y los tres validadores), `tests/donativo-publico.test.js` y `tests/demo.test.js` (la demo pasa la validación y un fichero con un dato erróneo se rechaza entero)
     - _Requisitos: 1.3, 1.6, 2.3, 2.4, 2.5, 3.2, 3.3, 5.1, 5.4, 9.5, 9.6, 9.7, 9.8_
 
 - [ ] 6. Ficha de la entidad completa

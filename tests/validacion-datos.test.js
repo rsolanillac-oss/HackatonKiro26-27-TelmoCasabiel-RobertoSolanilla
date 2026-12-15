@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convertirImporteACentimos, validarEntidad, validarDonativoPublico, validarTelefono, validarCorreo, validarCodigoPostal } from "../src/js/validacion.js";
+import { convertirImporteACentimos, validarEntidad, validarDonativoPublico, validarTelefono, validarCorreo, validarCodigoPostal, validarLogo } from "../src/js/validacion.js";
 
 test("R3.2: acepta coma y punto", () => {
   assert.deepEqual(convertirImporteACentimos("25,50"), { centimos: 2550 });
@@ -92,4 +92,25 @@ test("R9.8: mismo NIF con otro nombre da error sin datos guardados", () => {
   const { errores } = validarDonativoPublico({ ...formularioValido, nif: "46000003A" }, donantes);
   assert.ok(errores.nif);
   assert.ok(!errores.nif.includes("Lucía"));
+});
+
+
+test("R1.6: logo opcional, con tipo, tamaño y texto alternativo", () => {
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  assert.equal(validarLogo("", ""), "");
+  assert.equal(validarLogo(png, "Logotipo azul"), "");
+  assert.equal(validarLogo("data:image/svg+xml,%3Csvg%3E%3C/svg%3E", "Logotipo"), "");
+  assert.notEqual(validarLogo(png, "  "), "");
+  assert.notEqual(validarLogo("data:image/gif;base64,R0lGOD", "Logotipo"), "");
+  assert.notEqual(validarLogo("data:application/pdf;base64,AAAA", "Logotipo"), "");
+});
+
+test("R1.6: logo de más de 200 KB se rechaza", () => {
+  const grande = "data:image/png;base64," + "A".repeat(300 * 1024);
+  assert.match(validarLogo(grande, "Logotipo"), /200 KB/);
+});
+
+test("R1.6: la ficha rechaza un logo sin texto alternativo", () => {
+  const errores = validarEntidad({ ...entidadValida, logo: "data:image/png;base64,AAAA", logoAlt: "" });
+  assert.deepEqual(Object.keys(errores), ["logo"]);
 });

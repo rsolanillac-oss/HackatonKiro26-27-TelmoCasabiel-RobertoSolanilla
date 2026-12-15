@@ -1,5 +1,7 @@
 // Página de inicio: cargar los datos de demostración y borrar todos los datos.
 import { leerDatos, reemplazarDatos, borrarTodo } from "../almacen.js";
+import { validarDatosImportados } from "../validacion.js";
+import { fechaDeHoy } from "../formato.js";
 import { anunciar, confirmar, marcarPaginaActual } from "./comun.js";
 
 function hayDatosGuardados() {
@@ -14,16 +16,12 @@ async function descargarDemo() {
   return respuesta.json();
 }
 
-// Comprobación mínima del formato; la validación completa llega con validarDatosImportados (tarea 5.5).
-function tieneFormatoDeDemo(datos) {
-  return Boolean(datos?.entidad) && Array.isArray(datos.donantes) && Array.isArray(datos.donaciones);
-}
-
 async function cargarDemo() {
   if (hayDatosGuardados() && !(await confirmar("Ya hay datos guardados. ¿Quieres sustituirlos por los de demostración?"))) return;
   try {
     const demo = await descargarDemo();
-    if (!tieneFormatoDeDemo(demo)) throw new Error("El fichero de demostración no tiene el formato esperado.");
+    const errorDeFormato = validarDatosImportados(demo, fechaDeHoy());
+    if (errorDeFormato) throw new Error(errorDeFormato);
     const { error } = reemplazarDatos(demo);
     anunciar(error ?? "Datos de demostración cargados.");
   } catch (fallo) {

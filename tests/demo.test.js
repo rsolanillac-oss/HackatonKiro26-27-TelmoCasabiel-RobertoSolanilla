@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { tipoDeNif, validarNif, convertirImporteACentimos } from "../src/js/validacion.js";
+import { tipoDeNif, validarNif, convertirImporteACentimos, validarDatosImportados } from "../src/js/validacion.js";
+import { enmascararNif } from "../src/js/formato.js";
 import { camposQueFaltan } from "../src/js/certificado.js";
 
 const demo = JSON.parse(readFileSync(new URL("../data/demo.json", import.meta.url), "utf8"));
@@ -60,4 +61,24 @@ test("R5.1: al menos 10 donaciones válidas en 4 meses o más", () => {
   }
   const meses = new Set(demo.donaciones.map((d) => d.fecha.slice(0, 7)));
   assert.ok(meses.size >= 4);
+});
+
+
+test("R5.4: la demo pasa la validación completa", () => {
+  assert.equal(validarDatosImportados(demo, "2026-12-15"), "");
+});
+
+test("R5.4: un solo dato erróneo rechaza el fichero entero", () => {
+  const conNifMalo = structuredClone(demo);
+  conNifMalo.donantes[2].nif = "12345678A";
+  assert.match(validarDatosImportados(conNifMalo, "2026-12-15"), /Donante/);
+  const conImporteMalo = structuredClone(demo);
+  conImporteMalo.donaciones[0].importeCentimos = 0;
+  assert.match(validarDatosImportados(conImporteMalo, "2026-12-15"), /Donación/);
+  assert.notEqual(validarDatosImportados({ donantes: [] }, "2026-12-15"), "");
+});
+
+test("R5.1: los NIF de la demo se enmascaran de forma distinta", () => {
+  const mascaras = demo.donantes.map((d) => enmascararNif(d.nif));
+  assert.equal(new Set(mascaras).size, mascaras.length);
 });

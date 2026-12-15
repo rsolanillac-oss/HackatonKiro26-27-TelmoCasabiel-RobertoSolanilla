@@ -100,7 +100,24 @@ const OBLIGATORIOS_ENTIDAD = {
   mision: "Escribe la misión de la entidad.",
 };
 
-// Versión sencilla de la ficha (sin logo todavía). Devuelve { campo: error } solo con los campos erróneos.
+const TIPOS_DE_LOGO = /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/;
+const MAXIMO_LOGO_BYTES = 200 * 1024;
+
+// El logo es opcional. Se guarda como texto data:, así que el tamaño real es el del texto
+// (o tres cuartas partes si va en base64).
+function bytesDelLogo(logo) {
+  return logo.includes(";base64,") ? Math.floor((logo.length * 3) / 4) : logo.length;
+}
+
+export function validarLogo(logo, logoAlt) {
+  if (!logo) return "";
+  if (!TIPOS_DE_LOGO.test(logo)) return "El logo debe ser una imagen PNG, JPEG, WebP o SVG.";
+  if (bytesDelLogo(logo) > MAXIMO_LOGO_BYTES) return "El logo pesa más de 200 KB. Elige una imagen más pequeña.";
+  if (!String(logoAlt ?? "").trim()) return "Describe el logo con un texto alternativo.";
+  return "";
+}
+
+// Devuelve { campo: error } solo con los campos erróneos.
 export function validarEntidad(entidad) {
   const errores = {};
   for (const [campo, mensaje] of Object.entries(OBLIGATORIOS_ENTIDAD)) {
@@ -113,6 +130,8 @@ export function validarEntidad(entidad) {
   if (errorCorreo) errores.correo = errorCorreo;
   const errorTelefono = validarTelefono(entidad.telefono);
   if (errorTelefono) errores.telefono = errorTelefono;
+  const errorLogo = validarLogo(entidad.logo, entidad.logoAlt);
+  if (errorLogo) errores.logo = errorLogo;
   return errores;
 }
 
@@ -199,4 +218,29 @@ export function validarDonacion(formulario, donantes, hoy) {
   if (importe.error) errores.importe = importe.error;
   if (!FORMAS_DE_PAGO_MANUALES.includes(formulario.formaPago)) errores.formaPago = "Elige una forma de pago.";
   return { errores, importeCentimos: importe.centimos };
+}
+
+
+function primerError(errores) {
+  return Object.values(errores)[0] ?? "";
+}
+
+// Comprueba un fichero entero (demo o importado). Devuelve un texto de error o "" si todo es correcto.
+// Reutiliza los validadores de la ficha, los donantes y las donaciones; un solo dato erróneo rechaza el fichero.
+export function validarDatosImportados(datos, hoy) {
+  if (!datos || !datos.entidad || !Array.isArray(datos.donantes) || !Array.isArray(datos.donaciones)) {
+    return "El fichero no tiene el formato esperado.";
+  }
+  const errorEntidad = primerError(validarEntidad(datos.entidad));
+  if (errorEntidad) return `Entidad: ${errorEntidad}`;
+  for (const donante of datos.donantes) {
+    const errorDonante = primerError(validarDonante(donante, datos.donantes, donante.id));
+    if (errorDonante) return `Donante ${donante.nombre ?? ""}: ${errorDonante}`;
+  }
+  for (const donacion of datos.donaciones) {
+    const formulario = { ...donacion, importe: String((donacion.importeCentimos ?? 0) / 100) };
+    const errorDonacion = primerError(validarDonacion(formulario, datos.donantes, hoy).errores);
+    if (errorDonacion) return `Donación ${donacion.id}: ${errorDonacion}`;
+  }
+  return "";
 }
