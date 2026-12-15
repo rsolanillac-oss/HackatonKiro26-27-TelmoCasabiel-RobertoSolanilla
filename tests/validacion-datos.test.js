@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convertirImporteACentimos } from "../src/js/validacion.js";
+import { convertirImporteACentimos, validarEntidad, validarDonativoPublico, validarTelefono, validarCorreo, validarCodigoPostal } from "../src/js/validacion.js";
 
 test("R3.2: acepta coma y punto", () => {
   assert.deepEqual(convertirImporteACentimos("25,50"), { centimos: 2550 });
@@ -23,4 +23,73 @@ test("R3.2: rechaza 0, negativos, 3 decimales, vacío y texto", () => {
 
 test("R9.6: el error explica el formato esperado", () => {
   assert.match(convertirImporteACentimos("0").error, /2 decimales/);
+});
+
+
+test("R1.3: teléfono español con espacios y prefijo +34", () => {
+  assert.equal(validarTelefono("910 000 000"), "");
+  assert.equal(validarTelefono("+34 600000000"), "");
+  assert.notEqual(validarTelefono("12345"), "");
+});
+
+test("R1.3: correo con formato válido", () => {
+  assert.equal(validarCorreo("contacto@singa-demo.example"), "");
+  assert.notEqual(validarCorreo("sin-arroba"), "");
+});
+
+test("R2.3: código postal de 5 dígitos", () => {
+  assert.equal(validarCodigoPostal("28001"), "");
+  assert.notEqual(validarCodigoPostal("2800"), "");
+});
+
+const entidadValida = {
+  denominacion: "Singa Camerun", nif: "G76543214", domicilio: "Calle Inventada 10, 28000 Madrid",
+  lugarExpedicion: "Madrid", firmanteNombre: "Elena Ficticia", firmanteCargo: "Presidenta",
+  mision: "Misión breve.", correo: "contacto@singa-demo.example", telefono: "910000000",
+};
+
+test("R1.2: una ficha correcta no tiene errores", () => {
+  assert.deepEqual(validarEntidad(entidadValida), {});
+});
+
+test("R1.3: la ficha rechaza NIF inválido, campos vacíos y misión larga", () => {
+  const errores = validarEntidad({ ...entidadValida, nif: "12345678Z", denominacion: " ", mision: "a".repeat(501) });
+  assert.deepEqual(Object.keys(errores).sort(), ["denominacion", "mision", "nif"]);
+});
+
+const donantes = [{ id: 1, nif: "46000003A", nombre: "Lucía Marín Ficticia" }];
+const formularioValido = {
+  tipo: "fisica", nombre: "Ana Prueba Inventada", nif: "69000001R", direccion: "Calle Falsa 2",
+  codigoPostal: "28001", municipio: "Madrid", provincia: "Madrid",
+  importe: "35", formaPago: "bizum", consentimiento: true,
+};
+
+test("R9.6: donativo público correcto con donante nuevo", () => {
+  const resultado = validarDonativoPublico(formularioValido, donantes);
+  assert.deepEqual(resultado.errores, {});
+  assert.equal(resultado.donanteExistente, null);
+  assert.equal(resultado.importeCentimos, 3500);
+});
+
+test("R9.5: sin consentimiento no se guarda", () => {
+  const { errores } = validarDonativoPublico({ ...formularioValido, consentimiento: false }, donantes);
+  assert.ok(errores.consentimiento);
+});
+
+test("R9.6: errores junto a cada campo afectado", () => {
+  const { errores } = validarDonativoPublico({ ...formularioValido, nif: "1", codigoPostal: "1", importe: "0", formaPago: "efectivo" }, donantes);
+  assert.deepEqual(Object.keys(errores).sort(), ["codigoPostal", "formaPago", "importe", "nif"]);
+});
+
+test("R9.7: mismo NIF y mismo nombre reutiliza el donante", () => {
+  const formulario = { ...formularioValido, nif: "46000003a", nombre: "  lucía  MARÍN ficticia ", direccion: "" };
+  const resultado = validarDonativoPublico(formulario, donantes);
+  assert.deepEqual(resultado.errores, {});
+  assert.equal(resultado.donanteExistente.id, 1);
+});
+
+test("R9.8: mismo NIF con otro nombre da error sin datos guardados", () => {
+  const { errores } = validarDonativoPublico({ ...formularioValido, nif: "46000003A" }, donantes);
+  assert.ok(errores.nif);
+  assert.ok(!errores.nif.includes("Lucía"));
 });

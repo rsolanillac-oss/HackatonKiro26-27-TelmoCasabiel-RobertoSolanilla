@@ -1,0 +1,96 @@
+// Página pública de donación: se genera con la ficha y guarda donante y donación (pago simulado).
+import { leerDatos, guardarDatos, siguienteId } from "../almacen.js";
+import { camposQueFaltan } from "../certificado.js";
+import { fechaDeHoy } from "../formato.js";
+import { convertirImporteACentimos, normalizarNif, normalizarTelefono, validarDonativoPublico } from "../validacion.js";
+import { anunciar, mostrarErrores, pintarCabeceraPublica } from "./comun.js";
+
+const VERSION_POLITICA = "1.0";
+const formulario = document.getElementById("formulario-donar");
+const botonesImporte = document.querySelectorAll("[data-importe]");
+
+function mostrar(id, visible) {
+  document.getElementById(id).hidden = !visible;
+}
+
+function pintarDatosDeLaEntidad(entidad) {
+  document.getElementById("titulo").textContent = `Dona a ${entidad.denominacion}`;
+  document.getElementById("mision").textContent = entidad.mision;
+  document.getElementById("responsable").textContent = entidad.denominacion;
+  const correo = document.getElementById("enlace-correo");
+  correo.textContent = entidad.correo;
+  correo.href = `mailto:${entidad.correo}`;
+  const telefono = document.getElementById("enlace-telefono");
+  telefono.textContent = entidad.telefono;
+  telefono.href = `tel:+34${normalizarTelefono(entidad.telefono)}`;
+  document.getElementById("fecha-hoy").textContent = new Date().toLocaleDateString("es-ES");
+}
+
+// El botón elegido lleva aria-pressed="true"; si el importe escrito no coincide con ninguno, ninguno queda marcado.
+function marcarBotonElegido() {
+  const { centimos } = convertirImporteACentimos(formulario.elements.importe.value);
+  for (const boton of botonesImporte) {
+    boton.setAttribute("aria-pressed", String(centimos === Number(boton.dataset.importe) * 100));
+  }
+}
+
+function elegirImporte(boton) {
+  formulario.elements.importe.value = boton.dataset.importe;
+  marcarBotonElegido();
+}
+
+function cambiarEtiquetaDeNombre() {
+  const juridica = formulario.elements.tipo.value === "juridica";
+  document.getElementById("etiqueta-nombre").textContent = juridica ? "Razón social (obligatorio)" : "Nombre y apellidos (obligatorio)";
+}
+
+function leerFormulario() {
+  const campos = ["tipo", "nombre", "nif", "direccion", "codigoPostal", "municipio", "provincia", "importe", "formaPago"];
+  const valores = {};
+  for (const campo of campos) valores[campo] = formulario.elements[campo].value.trim();
+  valores.consentimiento = formulario.elements.consentimiento.checked;
+  return valores;
+}
+
+function crearDonante(datos, valores, hoy) {
+  const donante = {
+    id: siguienteId(datos), tipo: valores.tipo, nombre: valores.nombre, nif: normalizarNif(valores.nif),
+    direccion: valores.direccion, codigoPostal: valores.codigoPostal, municipio: valores.municipio, provincia: valores.provincia,
+    consentimiento: { aceptado: true, fecha: hoy, versionPolitica: VERSION_POLITICA },
+  };
+  datos.donantes.push(donante);
+  return donante;
+}
+
+function donar(evento) {
+  evento.preventDefault();
+  const { datos, error } = leerDatos(); // se lee otra vez por si otra pestaña ha cambiado los datos
+  if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
+  const valores = leerFormulario();
+  const { errores, donanteExistente, importeCentimos } = validarDonativoPublico(valores, datos.donantes);
+  mostrarErrores(formulario, errores);
+  if (Object.keys(errores).length > 0) return;
+  const hoy = fechaDeHoy();
+  const donante = donanteExistente ?? crearDonante(datos, valores, hoy);
+  const donacion = { id: siguienteId(datos), donanteId: donante.id, fecha: hoy, importeCentimos, formaPago: valores.formaPago };
+  datos.donaciones.push(donacion);
+  const resultado = guardarDatos(datos);
+  if (resultado.error) return anunciar(resultado.error);
+  location.href = `certificado.html?donacion=${donacion.id}&origen=donar`;
+}
+
+function iniciar() {
+  const { datos, error } = leerDatos();
+  pintarCabeceraPublica(datos?.entidad);
+  if (error) return anunciar("No se pueden guardar donaciones ahora mismo.");
+  if (!datos.entidad || camposQueFaltan(datos.entidad).length > 0) return mostrar("no-disponible", true);
+  pintarDatosDeLaEntidad(datos.entidad);
+  mostrar("datos-entidad", true);
+  mostrar("formulario-donar", true);
+  botonesImporte.forEach((boton) => boton.addEventListener("click", () => elegirImporte(boton)));
+  formulario.elements.importe.addEventListener("input", marcarBotonElegido);
+  formulario.elements.tipo.addEventListener("change", cambiarEtiquetaDeNombre);
+  formulario.addEventListener("submit", donar);
+}
+
+iniciar();

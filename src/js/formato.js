@@ -34,3 +34,12 @@ export function formatearFormaDePago(clave) {
 export function enmascararNif(nif) {
   return `***${nif.slice(3, 7)}**`;
 }
+
+
+// Fecha de hoy en hora local, como AAAA-MM-DD.
+export function fechaDeHoy() {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+  return `${hoy.getFullYear()}-${mes}-${dia}`;
+}

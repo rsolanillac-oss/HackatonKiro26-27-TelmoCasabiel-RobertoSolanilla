@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entidad · Gestor de donaciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido principal</a>
+  <header>
+    <p class="marca">Gestor de donaciones</p>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="entidad.html">Entidad</a></li>
+        <li><a href="donantes.html">Donantes</a></li>
+        <li><a href="donaciones.html">Donaciones</a></li>
+        <li><a href="panel.html">Panel</a></li>
+      </ul>
+    </nav>
+    <p class="enlace-aparte"><a href="donar.html">Ver página pública de donación</a></p>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <h1>Ficha de la entidad</h1>
+    <p>Con estos datos se rellenan los certificados y se genera la página pública de donación. Los campos marcados como obligatorios hay que completarlos.</p>
+    <p class="aviso" id="aviso-no-acogida" hidden>La entidad no está acogida a la Ley 49/2002, así que no puede emitir certificados con derecho a deducción.</p>
+    <div role="status"></div>
+
+    <form id="formulario-entidad" novalidate>
+      <p>
+        <label for="denominacion">Denominación (obligatorio)</label>
+        <input id="denominacion" name="denominacion" type="text" required autocomplete="organization">
+      </p>
+      <p>
+        <label for="nif">NIF de la entidad (obligatorio)</label>
+        <input id="nif" name="nif" type="text" required autocapitalize="characters" spellcheck="false">
+      </p>
+      <p>
+        <label for="domicilio">Domicilio fiscal (obligatorio)</label>
+        <input id="domicilio" name="domicilio" type="text" required autocomplete="street-address">
+      </p>
+      <p>
+        <label for="lugarExpedicion">Lugar de expedición de los certificados (obligatorio)</label>
+        <input id="lugarExpedicion" name="lugarExpedicion" type="text" required>
+      </p>
+      <p>
+        <input id="acogidaLey49" name="acogidaLey49" type="checkbox">
+        <label class="en-linea" for="acogidaLey49">La entidad está acogida al régimen fiscal de la Ley 49/2002</label>
+      </p>
+      <p>
+        <label for="firmanteNombre">Nombre de la persona que firma los certificados (obligatorio)</label>
+        <input id="firmanteNombre" name="firmanteNombre" type="text" required>
+      </p>
+      <p>
+        <label for="firmanteCargo">Cargo de la persona que firma (obligatorio)</label>
+        <input id="firmanteCargo" name="firmanteCargo" type="text" required>
+      </p>
+      <p>
+        <label for="mision">Misión, en pocas palabras (obligatorio, máximo 500 caracteres)</label>
+        <textarea id="mision" name="mision" rows="4" required></textarea>
+      </p>
+      <p>
+        <label for="correo">Correo de contacto (obligatorio)</label>
+        <input id="correo" name="correo" type="email" required autocomplete="email">
+      </p>
+      <p>
+        <label for="telefono">Teléfono de contacto (obligatorio)</label>
+        <input id="telefono" name="telefono" type="tel" required autocomplete="tel" inputmode="tel">
+      </p>
+      <p><button type="submit">Guardar datos de la entidad</button></p>
+    </form>
+    <p id="enlace-publico" hidden><a href="donar.html">Ver página pública de donación</a></p>
+  </main>
+  <footer>
+    <ul class="pie-enlaces">
+      <li><a href="aviso-legal.html">Aviso legal</a></li>
+      <li><a href="privacidad.html">Política de privacidad</a></li>
+    </ul>
+    <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+  </footer>
+  <script type="module" src="js/paginas/entidad.js"></script>
+</body>
+</html>

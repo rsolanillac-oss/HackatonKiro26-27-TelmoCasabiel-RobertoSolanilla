@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Donar · Gestor de donaciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido principal</a>
+  <header>
+    <p class="marca" id="marca">Gestor de donaciones</p>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="donar.html" aria-current="page">Donar</a></li>
+        <li><a href="index.html">Acceso de la ONG</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <h1 id="titulo">Donar</h1>
+    <div role="status"></div>
+
+    <section id="no-disponible" hidden>
+      <p class="aviso">Esta entidad todavía no puede recibir donaciones.</p>
+      <p><a href="index.html">Acceso de la ONG</a></p>
+    </section>
+
+    <section id="datos-entidad" hidden>
+      <p id="mision"></p>
+      <p>Contacto: <a id="enlace-correo" href="#"></a> · <a id="enlace-telefono" href="#"></a></p>
+    </section>
+
+    <form id="formulario-donar" novalidate hidden>
+      <h2>Tus datos</h2>
+      <p>
+        <label for="tipo">Tipo de persona</label>
+        <select id="tipo" name="tipo">
+          <option value="fisica">Persona física</option>
+          <option value="juridica">Persona jurídica (empresa o entidad)</option>
+        </select>
+      </p>
+      <p>
+        <label for="nombre" id="etiqueta-nombre">Nombre y apellidos (obligatorio)</label>
+        <input id="nombre" name="nombre" type="text" required autocomplete="name">
+      </p>
+      <p>
+        <label for="nif">NIF (obligatorio)</label>
+        <input id="nif" name="nif" type="text" required autocapitalize="characters" spellcheck="false">
+      </p>
+      <p>
+        <label for="direccion">Dirección del domicilio fiscal (obligatorio)</label>
+        <input id="direccion" name="direccion" type="text" required autocomplete="street-address">
+      </p>
+      <p>
+        <label for="codigoPostal">Código postal (obligatorio)</label>
+        <input id="codigoPostal" name="codigoPostal" type="text" required inputmode="numeric" autocomplete="postal-code">
+      </p>
+      <p>
+        <label for="municipio">Municipio (obligatorio)</label>
+        <input id="municipio" name="municipio" type="text" required autocomplete="address-level2">
+      </p>
+      <p>
+        <label for="provincia">Provincia (obligatorio)</label>
+        <input id="provincia" name="provincia" type="text" required autocomplete="address-level1">
+      </p>
+
+      <h2>Tu donación</h2>
+      <p id="etiqueta-rapidos"><strong>Elige un importe</strong></p>
+      <div class="importes" role="group" aria-labelledby="etiqueta-rapidos">
+        <button type="button" class="secundario" data-importe="20" aria-pressed="false">20 €</button>
+        <button type="button" class="secundario" data-importe="35" aria-pressed="false">35 €</button>
+        <button type="button" class="secundario" data-importe="50" aria-pressed="false">50 €</button>
+        <button type="button" class="secundario" data-importe="100" aria-pressed="false">100 €</button>
+      </div>
+      <p>
+        <label for="importe">Otra cantidad, en euros (obligatorio)</label>
+        <input id="importe" name="importe" type="text" required inputmode="decimal" autocomplete="off">
+      </p>
+      <p>
+        <label for="formaPago">Forma de pago</label>
+        <select id="formaPago" name="formaPago">
+          <option value="bizum">Bizum</option>
+          <option value="tarjeta">Tarjeta</option>
+          <option value="transferencia">Transferencia</option>
+        </select>
+      </p>
+      <p>Fecha de la donación: <strong id="fecha-hoy"></strong></p>
+
+      <h2>Protección de datos</h2>
+      <div class="aviso">
+        <p><strong>Responsable:</strong> <span id="responsable"></span>.</p>
+        <p><strong>Finalidad:</strong> gestionar las donaciones y emitir el certificado fiscal.</p>
+        <p><strong>Legitimación:</strong> tu consentimiento y el cumplimiento de obligaciones fiscales.</p>
+        <p><strong>Destinatarios:</strong> la Agencia Tributaria, por la obligación legal de presentar el modelo 182 (declaración informativa de donativos). Nadie más.</p>
+        <p><strong>Derechos:</strong> acceso, rectificación, supresión y los demás, como se explica en la <a href="privacidad.html">política de privacidad</a>.</p>
+      </div>
+      <p>
+        <input id="consentimiento" name="consentimiento" type="checkbox">
+        <label class="en-linea" for="consentimiento">Acepto el tratamiento de mis datos para gestionar mi donación y emitir mi certificado (obligatorio)</label>
+      </p>
+
+      <p class="aviso"><strong>El pago es simulado.</strong> No se cobra nada y no se piden ni se guardan datos de tarjeta, IBAN ni otros datos bancarios.</p>
+      <p><button type="submit">Donar</button></p>
+    </form>
+  </main>
+  <footer>
+    <ul class="pie-enlaces">
+      <li><a href="aviso-legal.html">Aviso legal</a></li>
+      <li><a href="privacidad.html">Política de privacidad</a></li>
+    </ul>
+    <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+  </footer>
+  <script type="module" src="js/paginas/donar.js"></script>
+</body>
+</html>

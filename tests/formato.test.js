@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif } from "../src/js/formato.js";
+import { formatearEuros, formatearFecha, formatearMes, formatearFormaDePago, enmascararNif, fechaDeHoy } from "../src/js/formato.js";
 
 // Intl usa un espacio duro antes de €; lo cambiamos por uno normal para comparar.
 const sinEspacioDuro = (texto) => texto.replace(/\u00a0/g, " ");
@@ -27,4 +27,9 @@ test("R3.1: forma de pago legible", () => {
 
 test("extra: enmascara el NIF dejando 4 cifras", () => {
   assert.equal(enmascararNif("12345678Z"), "***4567**");
+});
+
+
+test("fechaDeHoy devuelve AAAA-MM-DD", () => {
+  assert.match(fechaDeHoy(), /^\d{4}-\d{2}-\d{2}$/);
 });

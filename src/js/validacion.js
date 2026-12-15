@@ -71,3 +71,94 @@ export function convertirImporteACentimos(texto) {
   const centimos = Number(euros) * 100 + Number(decimales.padEnd(2, "0"));
   return centimos > 0 ? { centimos } : { error: ERROR_IMPORTE };
 }
+
+
+export function validarCodigoPostal(texto) {
+  return /^\d{5}$/.test(String(texto ?? "").trim()) ? "" : "El código postal debe tener 5 números, por ejemplo 28001.";
+}
+
+export function validarCorreo(texto) {
+  const correo = String(texto ?? "").trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) ? "" : "Escribe un correo válido, por ejemplo contacto@entidad.org.";
+}
+
+// Quita espacios y el prefijo +34 para dejar solo los 9 números.
+export function normalizarTelefono(texto) {
+  return String(texto ?? "").replace(/\s/g, "").replace(/^\+34/, "");
+}
+
+export function validarTelefono(texto) {
+  return /^[6-9]\d{8}$/.test(normalizarTelefono(texto)) ? "" : "Escribe un teléfono español de 9 números, por ejemplo 910 000 000.";
+}
+
+const OBLIGATORIOS_ENTIDAD = {
+  denominacion: "Escribe la denominación de la entidad.",
+  domicilio: "Escribe el domicilio fiscal.",
+  lugarExpedicion: "Escribe el municipio desde el que se emiten los certificados.",
+  firmanteNombre: "Escribe el nombre de la persona que firma.",
+  firmanteCargo: "Escribe el cargo de la persona que firma.",
+  mision: "Escribe la misión de la entidad.",
+};
+
+// Versión sencilla de la ficha (sin logo todavía). Devuelve { campo: error } solo con los campos erróneos.
+export function validarEntidad(entidad) {
+  const errores = {};
+  for (const [campo, mensaje] of Object.entries(OBLIGATORIOS_ENTIDAD)) {
+    if (!String(entidad[campo] ?? "").trim()) errores[campo] = mensaje;
+  }
+  const errorNif = validarNif(entidad.nif, "juridica");
+  if (errorNif) errores.nif = errorNif;
+  if (String(entidad.mision ?? "").length > 500) errores.mision = "La misión puede tener como máximo 500 caracteres.";
+  const errorCorreo = validarCorreo(entidad.correo);
+  if (errorCorreo) errores.correo = errorCorreo;
+  const errorTelefono = validarTelefono(entidad.telefono);
+  if (errorTelefono) errores.telefono = errorTelefono;
+  return errores;
+}
+
+export const FORMAS_DE_PAGO_PUBLICAS = ["transferencia", "tarjeta", "bizum"];
+
+const OBLIGATORIOS_DOMICILIO = {
+  direccion: "Escribe la dirección.",
+  municipio: "Escribe el municipio.",
+  provincia: "Escribe la provincia.",
+};
+
+function normalizarNombre(texto) {
+  return String(texto ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function validarDomicilio(formulario) {
+  const errores = {};
+  for (const [campo, mensaje] of Object.entries(OBLIGATORIOS_DOMICILIO)) {
+    if (!String(formulario[campo] ?? "").trim()) errores[campo] = mensaje;
+  }
+  const errorPostal = validarCodigoPostal(formulario.codigoPostal);
+  if (errorPostal) errores.codigoPostal = errorPostal;
+  return errores;
+}
+
+// Compara el NIF con los donantes guardados sin revelar sus datos si el nombre no coincide.
+function buscarDonanteExistente(formulario, donantes, errores) {
+  const nif = normalizarNif(formulario.nif);
+  const existente = donantes.find((d) => normalizarNif(d.nif) === nif);
+  if (!existente) return null;
+  if (normalizarNombre(existente.nombre) === normalizarNombre(formulario.nombre)) return existente;
+  errores.nif = "No se ha podido registrar con este NIF. Revisa los datos o contacta con la entidad.";
+  return null;
+}
+
+// Formulario de donar.html. Devuelve { errores, donanteExistente, importeCentimos }.
+export function validarDonativoPublico(formulario, donantes) {
+  const errores = {};
+  if (!String(formulario.nombre ?? "").trim()) errores.nombre = "Escribe tu nombre y apellidos o la razón social.";
+  const errorNif = validarNif(formulario.nif, formulario.tipo);
+  if (errorNif) errores.nif = errorNif;
+  const donanteExistente = errorNif ? null : buscarDonanteExistente(formulario, donantes, errores);
+  if (!donanteExistente) Object.assign(errores, validarDomicilio(formulario));
+  const importe = convertirImporteACentimos(formulario.importe);
+  if (importe.error) errores.importe = importe.error;
+  if (!FORMAS_DE_PAGO_PUBLICAS.includes(formulario.formaPago)) errores.formaPago = "Elige una forma de pago.";
+  if (!formulario.consentimiento) errores.consentimiento = "Para donar tienes que aceptar el tratamiento de tus datos.";
+  return { errores, donanteExistente, importeCentimos: importe.centimos };
+}

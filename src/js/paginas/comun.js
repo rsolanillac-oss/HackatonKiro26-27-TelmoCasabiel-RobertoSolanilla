@@ -1,4 +1,5 @@
 // Funciones de página compartidas por varias pantallas.
+import { leerDatos, datosVacios } from "../almacen.js";
 
 // Escribe un mensaje en la zona role="status" para que lo lea el lector de pantalla.
 export function anunciar(mensaje) {
@@ -38,6 +39,14 @@ export function confirmar(texto) {
     document.body.append(dialogo);
     dialogo.showModal();
   });
+}
+
+// Devuelve los datos para modificarlos, o null si están dañados y la persona no quiere empezar de cero.
+export async function datosParaGuardar() {
+  const { datos, error } = leerDatos();
+  if (!error) return datos;
+  const empezar = await confirmar(`${error} ¿Quieres empezar de cero? Se perderán los datos que no se pueden leer.`);
+  return empezar ? datosVacios() : null;
 }
 
 function quitarErrores(formulario) {

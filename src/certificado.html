@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certificado de donativo · Gestor de donaciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido principal</a>
+  <header>
+    <p class="marca" id="marca">Gestor de donaciones</p>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="donar.html">Donar</a></li>
+        <li><a href="index.html">Acceso de la ONG</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <h1>Certificado de donativo</h1>
+    <div role="status"></div>
+    <div id="mensaje"></div>
+    <article id="certificado" class="certificado" hidden></article>
+    <p class="no-imprimir" id="acciones" hidden>
+      <button type="button" id="imprimir">Imprimir o guardar como PDF</button>
+      <a class="boton secundario" id="volver" href="donaciones.html">Volver a las donaciones</a>
+    </p>
+  </main>
+  <footer>
+    <ul class="pie-enlaces">
+      <li><a href="aviso-legal.html">Aviso legal</a></li>
+      <li><a href="privacidad.html">Política de privacidad</a></li>
+    </ul>
+    <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+  </footer>
+  <script type="module" src="js/paginas/pagina-certificado.js"></script>
+</body>
+</html>

@@ -112,6 +112,23 @@ label.en-linea { display: inline-block; font-weight: normal; padding: 0.5rem 0; 
 
 dialog { max-width: 28rem; border: 3px solid var(--principal); border-radius: 0.5rem; }
 
+/* Importes rápidos de donar.html: el elegido se ve relleno y con una marca, no solo por el color */
+.importes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+button[aria-pressed="true"] { color: #ffffff; background: var(--principal); }
+button[aria-pressed="true"]::before { content: "✓ "; }
+
+/* Totales del panel */
+.totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin: 0; }
+.totales div { background: var(--fondo-suave); border: 2px solid var(--borde); border-radius: 0.375rem; padding: 0.75rem 1rem; }
+.totales dt { font-weight: bold; }
+.totales dd { margin: 0; font-size: 1.5rem; }
+
+/* Certificado */
+.certificado { border: 2px solid var(--texto); padding: 1rem; margin-bottom: 1rem; }
+.certificado dt { font-weight: bold; }
+.certificado dd { margin: 0 0 0.5rem; }
+.espacio-firma { height: 4rem; border-bottom: 1px solid var(--texto); max-width: 20rem; }
+
 /* Tablas: tarjetas apiladas por debajo de 600 px (cada celda lleva data-label) */
 table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; font-weight: bold; padding: 0.5rem 0; }
@@ -122,7 +139,7 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borde
   table, tbody, tr, th, td { display: block; width: 100%; }
   tr { border: 1px solid var(--borde); border-radius: 0.375rem; margin-bottom: 1rem; padding: 0.5rem; }
   td, tbody th { border-bottom: none; }
-  td::before { content: attr(data-label) ": "; font-weight: bold; }
+  td::before, tbody th::before { content: attr(data-label) ": "; font-weight: bold; }
 }
 
 @media (min-width: 600px) {
@@ -133,4 +150,13 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borde
 /* Sin animaciones si la persona lo prefiere */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+
+/* Impresión del certificado: A4, negro sobre blanco y sin menús, pie ni botones */
+@page { size: A4; margin: 2cm; }
+@media print {
+  body { color: #000000; background: #ffffff; }
+  header, footer, .no-imprimir, .saltar, [role="status"] { display: none !important; }
+  .certificado { border: 1px solid #000000; break-inside: avoid; }
 }

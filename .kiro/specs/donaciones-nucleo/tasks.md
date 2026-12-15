@@ -34,13 +34,13 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
     - _Requisitos: 5.1, 5.2, 5.3, 6.2_
 
 - [ ] 4. Recorrido de punta a punta (versión sencilla)
-  - [ ] 4.1 **Paso 1.** `entidad.html` y `paginas/entidad.js`: formulario con denominación, NIF, domicilio, lugar de expedición, acogida a la Ley 49/2002, firmante, misión, correo y teléfono (sin logo todavía); comprobar NIF y campos obligatorios, guardar, anunciar "Datos de la entidad guardados" y enlazar "Ver página pública de donación"
+  - [x] 4.1 **Paso 1.** `entidad.html` y `paginas/entidad.js`: formulario con denominación, NIF, domicilio, lugar de expedición, acogida a la Ley 49/2002, firmante, misión, correo y teléfono (sin logo todavía); comprobar NIF y campos obligatorios, guardar, anunciar "Datos de la entidad guardados" y enlazar "Ver página pública de donación"
     - _Requisitos: 1.1, 1.2, 1.4, 1.7_
-  - [ ] 4.2 **Paso 2.** `donar.html` y `paginas/donar.js`: pinta denominación, misión y contacto de la ficha, muestra el aviso de pago simulado y un formulario único (donante, importe y forma de pago) con botones de importe rápido 20, 35, 50 y 100 euros u otra cantidad (`aria-pressed`), crea o reutiliza el donante por NIF, guarda la donación con la fecha de hoy y lleva al certificado
+  - [x] 4.2 **Paso 2.** `donar.html` y `paginas/donar.js`: pinta denominación, misión y contacto de la ficha, muestra el aviso de pago simulado y un formulario único (donante, importe y forma de pago) con botones de importe rápido 20, 35, 50 y 100 euros u otra cantidad (`aria-pressed`), crea o reutiliza el donante por NIF, guarda la donación con la fecha de hoy y lleva al certificado
     - _Requisitos: 8.5, 9.1, 9.3, 9.4, 9.7, 9.9, 9.10, 9.11_
-  - [ ] 4.3 **Paso 3.** `certificado.html` y `paginas/pagina-certificado.js`: leer `?donacion=<id>&origen=...`, pintar el certificado con `armarCertificado` y `textContent`, botón "Imprimir o guardar como PDF" (`window.print()`) y enlace de vuelta
+  - [x] 4.3 **Paso 3.** `certificado.html` y `paginas/pagina-certificado.js`: leer `?donacion=<id>&origen=...`, pintar el certificado con `armarCertificado` y `textContent`, botón "Imprimir o guardar como PDF" (`window.print()`) y enlace de vuelta
     - _Requisitos: 4.1, 4.4, 4.6_
-  - [ ] 4.4 **Paso 4.** `panel.html` y `paginas/panel.js`: tarjetas con total recaudado, número de donantes y de donaciones, y la tabla de donaciones por mes (las barras llegan en la tarea 8)
+  - [x] 4.4 **Paso 4.** `panel.html` y `paginas/panel.js`: tarjetas con total recaudado, número de donantes y de donaciones, y la tabla de donaciones por mes (las barras llegan en la tarea 8)
     - _Requisitos: 10.1, 10.2, 10.3_
   - [ ] 4.5 Punto de control: con `python -m http.server 8000`, cargar la demo y recorrer ficha → `donar.html` → certificado → panel; ejecutar `node --test tests/` y corregir lo que falle
     - _Requisitos: 4.6, 9.9, 10.1_

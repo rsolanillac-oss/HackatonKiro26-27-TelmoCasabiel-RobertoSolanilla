@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel · Gestor de donaciones</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido principal</a>
+  <header>
+    <p class="marca">Gestor de donaciones</p>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="entidad.html">Entidad</a></li>
+        <li><a href="donantes.html">Donantes</a></li>
+        <li><a href="donaciones.html">Donaciones</a></li>
+        <li><a href="panel.html">Panel</a></li>
+      </ul>
+    </nav>
+    <p class="enlace-aparte"><a href="donar.html">Ver página pública de donación</a></p>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <h1>Panel de la entidad</h1>
+    <div role="status"></div>
+
+    <section aria-labelledby="titulo-totales">
+      <h2 id="titulo-totales">Totales</h2>
+      <dl class="totales">
+        <div><dt>Total recaudado</dt><dd id="total-recaudado"></dd></div>
+        <div><dt>Donantes</dt><dd id="total-donantes"></dd></div>
+        <div><dt>Donaciones</dt><dd id="total-donaciones"></dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="titulo-meses">
+      <h2 id="titulo-meses">Donaciones por mes</h2>
+      <p class="aviso" id="sin-donaciones" hidden>Todavía no hay donaciones. Puedes <a href="donaciones.html">registrar una donación</a> o <a href="index.html">cargar los datos de demostración</a>.</p>
+      <table id="tabla-meses" hidden>
+        <caption>Donaciones por mes</caption>
+        <thead>
+          <tr><th scope="col">Mes</th><th scope="col">Donaciones</th><th scope="col">Importe</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>
+    <ul class="pie-enlaces">
+      <li><a href="aviso-legal.html">Aviso legal</a></li>
+      <li><a href="privacidad.html">Política de privacidad</a></li>
+    </ul>
+    <p class="aviso-prototipo">Prototipo educativo inspirado en Singa Camerun. No es su web oficial. Datos ficticios.</p>
+  </footer>
+  <script type="module" src="js/paginas/panel.js"></script>
+</body>
+</html>
