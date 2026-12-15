@@ -18,10 +18,10 @@ Orden: spec, certificados emitidos, impacto social y datos personales. Cada tare
   - [x] 3.2 `panel.html` y la pantalla tras donar: sección "Impacto social" en texto, con el aviso visible
     - _Requisitos: 2.1, 2.4, 2.5_
 
-- [ ] 4. Derechos sobre los datos personales
-  - [ ] 4.1 `privacidad-datos.js`: `exportarDatosDelDonante`, `suprimirDatosDelDonante` y `MENSAJE_SUPRESION`, con tests en `tests/privacidad-datos.test.js`
+- [x] 4. Derechos sobre los datos personales
+  - [x] 4.1 `privacidad-datos.js`: `exportarDatosDelDonante`, `suprimirDatosDelDonante` y `MENSAJE_SUPRESION`, con tests en `tests/privacidad-datos.test.js`
     - _Requisitos: 3.1, 3.3_
-  - [ ] 4.2 `donantes.html`: "Descargar sus datos (JSON)" y "Suprimir sus datos" con confirmación en `<dialog>`, y bloqueo de certificados nuevos del donante suprimido
+  - [x] 4.2 `donantes.html`: "Descargar sus datos (JSON)" y "Suprimir sus datos" con confirmación en `<dialog>`, y bloqueo de certificados nuevos del donante suprimido
     - _Requisitos: 3.1, 3.2, 3.4, 3.6_
-  - [ ] 4.3 `index.html`: "Descargar copia de seguridad (JSON)"
+  - [x] 4.3 `index.html`: "Descargar copia de seguridad (JSON)"
     - _Requisitos: 3.5, 3.6_

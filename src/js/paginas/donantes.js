@@ -2,8 +2,9 @@
 import { leerDatos, guardarDatos, siguienteId } from "../almacen.js";
 import { enmascararNif, fechaDeHoy, formatearEuros, formatearFecha, formatearFormaDePago, formatearPeriodicidad } from "../formato.js";
 import { historicoDelDonante } from "../resumen.js";
+import { MENSAJE_SUPRESION, exportarDatosDelDonante, suprimirDatosDelDonante } from "../privacidad-datos.js";
 import { normalizarNif, validarDonante } from "../validacion.js";
-import { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } from "./comun.js";
+import { anunciar, confirmar, datosParaGuardar, descargarJson, marcarPaginaActual, mostrarErrores } from "./comun.js";
 
 const VERSION_POLITICA = "1.0";
 const CAMPOS = ["tipo", "nombre", "nif", "direccion", "codigoPostal", "municipio", "provincia"];
@@ -68,11 +69,34 @@ function crearBotonDeFila(texto, etiquetaAria, alPulsar) {
 function crearCeldaAcciones(donante) {
   const celda = document.createElement("td");
   celda.dataset.label = "Acciones";
+  const historico = crearBotonDeFila("Ver histórico", `Ver histórico de ${donante.nombre}`, () => mostrarHistorico(donante));
+  celda.append(historico);
+  if (donante.suprimido) return celda; // ya no hay datos que editar, descargar ni suprimir
+  celda.prepend(crearBotonDeFila("Editar", `Editar a ${donante.nombre}`, () => empezarEdicion(donante)));
   celda.append(
-    crearBotonDeFila("Editar", `Editar a ${donante.nombre}`, () => empezarEdicion(donante)),
-    crearBotonDeFila("Ver histórico", `Ver histórico de ${donante.nombre}`, () => mostrarHistorico(donante)),
+    crearBotonDeFila("Descargar sus datos (JSON)", `Descargar los datos de ${donante.nombre} (JSON)`, () => descargarDatos(donante)),
+    crearBotonDeFila("Suprimir sus datos", `Suprimir los datos de ${donante.nombre}`, () => suprimir(donante)),
   );
   return celda;
+}
+
+function descargarDatos(donante) {
+  const { datos, error } = leerDatos();
+  if (error) return anunciar(error);
+  descargarJson(`datos-donante-${donante.id}.json`, exportarDatosDelDonante(datos, donante.id));
+  anunciar(`Descargados los datos de ${donante.nombre}.`);
+}
+
+async function suprimir(donante) {
+  if (!(await confirmar(MENSAJE_SUPRESION))) return;
+  const datos = await datosParaGuardar();
+  if (!datos || !suprimirDatosDelDonante(datos, donante.id)) return;
+  const { error } = guardarDatos(datos);
+  if (error) return anunciar(error);
+  if (idEditado === donante.id) limpiarFormulario();
+  pintarListado(datos.donantes);
+  document.getElementById("historico").hidden = true;
+  anunciar("Datos suprimidos. Se conservan bloqueados los certificados emitidos y los datos fiscales.");
 }
 
 function crearCeldaEnlace(etiqueta, texto, enlace, textoAria) {

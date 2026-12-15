@@ -2,7 +2,7 @@
 import { leerDatos, reemplazarDatos, borrarTodo } from "../almacen.js";
 import { validarDatosImportados } from "../validacion.js";
 import { fechaDeHoy } from "../formato.js";
-import { anunciar, confirmar, marcarPaginaActual } from "./comun.js";
+import { anunciar, confirmar, descargarJson, marcarPaginaActual } from "./comun.js";
 
 function hayDatosGuardados() {
   const { datos, error } = leerDatos();
@@ -35,6 +35,15 @@ async function borrarDatos() {
   anunciar("Todos los datos se han borrado.");
 }
 
+function descargarCopia() {
+  const { datos, error } = leerDatos();
+  if (error) return anunciar(error);
+  if (!hayDatosGuardados()) return anunciar("No hay datos que descargar.");
+  descargarJson(`copia-de-seguridad-${fechaDeHoy()}.json`, datos);
+  anunciar("Copia de seguridad descargada.");
+}
+
 marcarPaginaActual();
 document.getElementById("cargar-demo").addEventListener("click", cargarDemo);
+document.getElementById("copia-seguridad").addEventListener("click", descargarCopia);
 document.getElementById("borrar-datos").addEventListener("click", borrarDatos);

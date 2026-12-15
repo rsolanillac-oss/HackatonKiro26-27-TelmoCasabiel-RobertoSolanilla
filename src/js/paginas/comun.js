@@ -97,6 +97,16 @@ export function mostrarErrores(formulario, errores) {
   resumen.focus();
 }
 
+// Descarga un objeto como fichero JSON. Se genera en el navegador y no se envía a ningún sitio.
+export function descargarJson(nombreFichero, objeto) {
+  const fichero = new Blob([JSON.stringify(objeto, null, 2)], { type: "application/json;charset=utf-8" });
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(fichero);
+  enlace.download = nombreFichero;
+  enlace.click();
+  URL.revokeObjectURL(enlace.href);
+}
+
 // Pinta las equivalencias de un importe en la sección #impacto (panel y pantalla tras donar).
 // Cada una va escrita en texto, con su importe y las veces que cabe.
 export function pintarImpacto(introduccion, importeCentimos) {

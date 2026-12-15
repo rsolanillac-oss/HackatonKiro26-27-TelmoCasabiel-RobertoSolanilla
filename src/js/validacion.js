@@ -162,7 +162,7 @@ function validarDomicilio(formulario) {
 // Compara el NIF con los donantes guardados sin revelar sus datos si el nombre no coincide.
 function buscarDonanteExistente(formulario, donantes, errores) {
   const nif = normalizarNif(formulario.nif);
-  const existente = donantes.find((d) => normalizarNif(d.nif) === nif);
+  const existente = donantes.find((d) => !d.suprimido && normalizarNif(d.nif) === nif); // un donante suprimido ya no se reconoce
   if (!existente) return null;
   if (normalizarNombre(existente.nombre) === normalizarNombre(formulario.nombre)) return existente;
   errores.nif = "No se ha podido registrar con este NIF. Revisa los datos o contacta con la entidad.";

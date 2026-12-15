@@ -155,24 +155,28 @@ function pedidoAnual(datos) {
   if (donacionesDelEjercicio(datos.donaciones, donante.id, ejercicio).length === 0) {
     return { mensaje: `${donante.nombre} no tiene donaciones en ${ejercicio}.`, enlace: "donantes.html", textoEnlace: "Volver a los donantes" };
   }
-  return { clave: claveAnual(donante.id, ejercicio), anual: true, armar: () => armarCertificadoAnual(datos.entidad, donante, datos.donaciones, ejercicio, fechaDeHoy()) };
+  return { clave: claveAnual(donante.id, ejercicio), donante, anual: true, armar: () => armarCertificadoAnual(datos.entidad, donante, datos.donaciones, ejercicio, fechaDeHoy()) };
 }
 
 function pedidoIndividual(datos) {
   const donacion = datos.donaciones.find((d) => String(d.id) === parametros.get("donacion"));
   const donante = datos.donantes.find((d) => d.id === donacion?.donanteId);
   if (!donacion || !donante) return { mensaje: "No se ha encontrado esa donación.", enlace: "donaciones.html", textoEnlace: "Ir al listado de donaciones" };
-  return { clave: claveIndividual(donacion.id), importeCentimos: donacion.importeCentimos, armar: () => armarCertificado(datos.entidad, donante, donacion, fechaDeHoy()) };
+  return { clave: claveIndividual(donacion.id), donante, importeCentimos: donacion.importeCentimos, armar: () => armarCertificado(datos.entidad, donante, donacion, fechaDeHoy()) };
 }
 
 function buscarPedido(datos) {
   return parametros.has("ejercicio") ? pedidoAnual(datos) : pedidoIndividual(datos);
 }
 
-// Texto de lo que impide emitir un certificado nuevo, o "" si se puede.
-function motivoDeBloqueo(datos) {
+// Lo que impide emitir un certificado nuevo ({ mensaje, enlace, textoEnlace }), o null si se puede.
+function motivoDeBloqueo(datos, pedido) {
+  if (pedido.donante.suprimido) {
+    return { mensaje: "No se puede emitir un certificado nuevo: los datos de esta persona se han suprimido.", enlace: "donantes.html", textoEnlace: "Volver a los donantes" };
+  }
   const faltan = datos.entidad ? camposQueFaltan(datos.entidad) : ["Ficha de la entidad"];
-  return faltan.length > 0 ? `No se puede emitir el certificado. Falta en la ficha de la entidad: ${faltan.join(", ")}.` : "";
+  if (faltan.length === 0) return null;
+  return { mensaje: `No se puede emitir el certificado. Falta en la ficha de la entidad: ${faltan.join(", ")}.`, enlace: "entidad.html", textoEnlace: "Ir a la ficha de la entidad" };
 }
 
 // Guarda la copia: a partir de aquí el certificado se muestra siempre tal como está guardado.
@@ -197,8 +201,8 @@ async function volverAEmitir() {
   const { datos, error } = leerDatos(); // se lee otra vez por si otra pestaña ha cambiado los datos
   if (error) return anunciar(error);
   const pedido = buscarPedido(datos);
-  const motivo = pedido.mensaje ?? motivoDeBloqueo(datos);
-  if (motivo) return anunciar(motivo);
+  const bloqueo = pedido.mensaje ? pedido : motivoDeBloqueo(datos, pedido);
+  if (bloqueo) return anunciar(bloqueo.mensaje);
   if (!(await confirmar("Se creará un certificado nuevo con los datos actuales y la fecha de hoy. El anterior dejará de mostrarse. ¿Seguro?"))) return;
   mostrar(datos, emitirNuevo(datos, pedido), pedido);
   anunciar("Certificado emitido de nuevo con los datos actuales.");
@@ -212,8 +216,8 @@ function iniciar() {
   if (pedido.mensaje) return mostrarMensaje(pedido.mensaje, pedido.enlace, pedido.textoEnlace);
   const copia = certificadoEmitido(datos, pedido.clave);
   if (copia) return mostrar(datos, copia, pedido);
-  const motivo = motivoDeBloqueo(datos);
-  if (motivo) return mostrarMensaje(motivo, "entidad.html", "Ir a la ficha de la entidad");
+  const bloqueo = motivoDeBloqueo(datos, pedido);
+  if (bloqueo) return mostrarMensaje(bloqueo.mensaje, bloqueo.enlace, bloqueo.textoEnlace);
   mostrar(datos, emitirNuevo(datos, pedido), pedido);
 }
 
