@@ -43,7 +43,7 @@ Esta spec cubre solo el **núcleo obligatorio** del reto, más los requisitos tr
 
 #### Criterios de aceptación
 
-1. CUANDO el Usuario abra la ficha de la entidad, EL Sistema DEBERÁ mostrar un formulario con: denominación, NIF, domicilio fiscal, lugar de expedición de los certificados (municipio desde el que se emiten), si está acogida al régimen fiscal de la Ley 49/2002 (sí/no), nombre y cargo de la persona que firma los certificados, misión (texto breve), correo y teléfono de contacto de la Entidad, y logo (opcional).
+1. CUANDO el Usuario abra la ficha de la entidad, EL Sistema DEBERÁ mostrar un formulario con: denominación, NIF, domicilio fiscal, lugar de expedición de los certificados (municipio desde el que se emiten), si está acogida al régimen fiscal de la Ley 49/2002 (sí/no), nombre y cargo de la persona que firma los certificados, misión (texto breve), destino de las donaciones (texto obligatorio, artículo 24.3.e de la Ley 49/2002), correo y teléfono de contacto de la Entidad, y logo (opcional).
 2. CUANDO el Usuario guarde la ficha con todos los campos obligatorios rellenos y un NIF válido de persona jurídica, EL Sistema DEBERÁ guardarla y anunciar "Datos de la entidad guardados" en una zona `role="status"`.
 3. SI el NIF no es válido, falta algún campo obligatorio, el correo no tiene formato válido, el teléfono no es un número español de 9 dígitos (se admiten espacios y el prefijo +34) o la misión supera los 500 caracteres, ENTONCES EL Sistema NO DEBERÁ guardar y DEBERÁ mostrar el error de cada campo junto a él.
 4. CUANDO ya exista una ficha guardada, EL Sistema DEBERÁ mostrarla rellena para poder editarla. Solo existe una Entidad.
@@ -90,8 +90,9 @@ Esta spec cubre solo el **núcleo obligatorio** del reto, más los requisitos tr
    3. la mención expresa: "La entidad está incluida entre las entidades beneficiarias del mecenazgo reguladas en el artículo 16 de la Ley 49/2002, de 23 de diciembre, de régimen fiscal de las entidades sin fines lucrativos y de los incentivos fiscales al mecenazgo";
    4. la fecha, el importe de la Donación y la forma de pago, con la indicación expresa de que se trata de una donación dineraria;
    5. la mención expresa: "La donación tiene carácter irrevocable, sin perjuicio de lo establecido en las normas imperativas civiles que regulan la revocación de donaciones";
-   6. un número de certificado único y estable (la misma Donación siempre tiene el mismo número), el lugar y la fecha de emisión, y el nombre y cargo de la persona firmante con un espacio para la firma.
-2. SI la Entidad no está acogida a la Ley 49/2002 o le falta alguno de los campos obligatorios del certificado (denominación, NIF, domicilio fiscal, lugar de expedición, nombre y cargo del firmante), ENTONCES EL Sistema NO DEBERÁ mostrar el certificado y DEBERÁ indicar qué campo falta, con un enlace a la ficha de la entidad.
+   6. un número de certificado único y estable (la misma Donación siempre tiene el mismo número), el lugar y la fecha de emisión, y el nombre y cargo de la persona firmante con un espacio para la firma;
+   7. el destino que la Entidad dará a lo donado en el cumplimiento de su finalidad específica (artículo 24.3.e de la Ley 49/2002), tomado del campo "Destino de las donaciones" de la ficha. El certificado anual y la lectura en voz alta lo incluyen también.
+2. SI la Entidad no está acogida a la Ley 49/2002 o le falta alguno de los campos obligatorios del certificado (denominación, NIF, domicilio fiscal, lugar de expedición, nombre y cargo del firmante, destino de las donaciones), ENTONCES EL Sistema NO DEBERÁ mostrar el certificado y DEBERÁ indicar qué campo falta, con un enlace a la ficha de la entidad.
 3. SI la Donación indicada no existe, ENTONCES EL Sistema DEBERÁ mostrar un mensaje claro con un enlace al listado de donaciones.
 4. CUANDO se pulse "Imprimir o guardar como PDF", EL Sistema DEBERÁ abrir el diálogo de impresión del navegador, desde el que también se guarda como PDF. La versión impresa ocupará una página A4, en negro sobre blanco y sin menús, pie ni botones.
 5. EL Sistema DEBERÁ mostrar el certificado legible en móvil (desde 320 px) sin desplazamiento horizontal.

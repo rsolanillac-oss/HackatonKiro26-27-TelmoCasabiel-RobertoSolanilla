@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { camposQueFaltan, numeroDeCertificado, armarCertificado, MENCION_MECENAZGO, MENCION_IRREVOCABLE } from "../src/js/certificado.js";
+import { camposQueFaltan, numeroDeCertificado, armarCertificado, textoParaLeer, MENCION_MECENAZGO, MENCION_IRREVOCABLE } from "../src/js/certificado.js";
 
 const entidad = {
   denominacion: "Asociación Ejemplo Solidaria", nif: "G12345674", domicilio: "Calle Inventada 1, 28000 Madrid",
   lugarExpedicion: "Madrid", acogidaLey49: true, firmanteNombre: "Ana Ficticia Lopez", firmanteCargo: "Presidenta",
+  destino: "Las donaciones se destinarán a los proyectos de la entidad, en cumplimiento de sus fines.",
 };
 const donante = {
   nombre: "Luis Inventado Perez", nif: "12345678Z", direccion: "Calle Falsa 2",
@@ -27,6 +28,7 @@ test("R4.1: contiene todos los datos del artículo 24", () => {
   assert.equal(c.lugarExpedicion, "Madrid");
   assert.equal(c.firmanteNombre, "Ana Ficticia Lopez");
   assert.equal(c.firmanteCargo, "Presidenta");
+  assert.equal(c.destino, entidad.destino);
 });
 
 test("R4.1.3 y R4.1.5: las menciones literales no cambian", () => {
@@ -52,7 +54,17 @@ test("R4.2: indica el campo que falta", () => {
   assert.deepEqual(faltan, ["Lugar de expedición", "Cargo de la persona que firma"]);
 });
 
+test("R4.1.7 y R4.2: sin destino de las donaciones no se puede emitir el certificado", () => {
+  assert.deepEqual(camposQueFaltan({ ...entidad, destino: "  " }), ["Destino de las donaciones"]);
+  assert.deepEqual(camposQueFaltan({ ...entidad, destino: undefined }), ["Destino de las donaciones"]);
+});
+
+test("R4.1.7: el texto para leer en voz alta incluye el destino", () => {
+  const c = armarCertificado(entidad, donante, donacion, "2026-12-15");
+  assert.match(textoParaLeer(c), /Destino de las donaciones: Las donaciones se destinarán a los proyectos/);
+});
+
 test("R4.2 y R9.2: entidad no acogida o inexistente", () => {
   assert.deepEqual(camposQueFaltan({ ...entidad, acogidaLey49: false }), ["Acogida al régimen fiscal de la Ley 49/2002"]);
-  assert.equal(camposQueFaltan(null).length, 7);
+  assert.equal(camposQueFaltan(null).length, 8);
 });

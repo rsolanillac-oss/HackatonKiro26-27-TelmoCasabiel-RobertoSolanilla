@@ -26,6 +26,8 @@ Orden: **primero el flujo completo de punta a punta, aunque sea sencillo** (fich
     - _Requisitos: 10.1, 10.2, 10.4, 10.6_
   - [x] 2.6 `almacen.js`: `leerDatos`, `guardarDatos`, `reemplazarDatos`, `borrarTodo` y `siguienteId` con la clave `donaciones.v1`, sin sobrescribir datos ilegibles ni perder lo anterior si el almacenamiento está lleno, con tests en `tests/almacen.test.js` con un `localStorage` simulado
     - _Requisitos: 5.3, 6.1, 6.2, 6.3_
+  - [x] 2.7 Artículo 24.3.e: campo obligatorio "Destino de las donaciones" en `entidad.html`, `validarEntidad` y `camposQueFaltan`; el destino sale en el certificado individual y anual (`pagina-certificado.js`) y en la lectura en voz alta; `data/demo.json` con el destino; tests en `certificado.test.js`, `certificado-anual.test.js` y `validacion-datos.test.js`
+    - _Requisitos: 1.1, 1.3, 4.1.7, 4.2_
 
 - [x] 3. Datos de demostración
   - [x] 3.1 Crear `data/demo.json` ficticio con Singa Camerun como entidad (nombre y misión con palabras propias; NIF, domicilio, correo y teléfono inventados; logo SVG propio con texto alternativo), acogida a la Ley 49/2002; al menos 5 donantes (físicas y jurídicas) y al menos 10 donaciones en 4 meses o más, con NIF de letra de control válida. Añadir `tests/demo.test.js` con lo que ya se puede validar (NIF, importes y cifras mínimas)

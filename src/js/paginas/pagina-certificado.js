@@ -115,6 +115,7 @@ function pintarCertificado(entidad, c) {
     crear("p", c.mencionMecenazgo + "."),
     crearSeccionDonacion(c),
     crear("p", c.mencionIrrevocable + "."),
+    crearSeccion("Destino de las donaciones", crear("p", c.destino)),
     crearFirma(c),
   );
   contenedor.hidden = false;

@@ -5,6 +5,7 @@ import { donacionesDelEjercicio, numeroDeCertificadoAnual, armarCertificadoAnual
 const entidad = {
   denominacion: "Asociación Ejemplo Solidaria", nif: "G12345674", domicilio: "Calle Inventada 1, 28000 Madrid",
   lugarExpedicion: "Madrid", acogidaLey49: true, firmanteNombre: "Ana Ficticia Lopez", firmanteCargo: "Presidenta",
+  destino: "Las donaciones se destinarán a los proyectos de la entidad, en cumplimiento de sus fines.",
 };
 const donante = { id: 3, nombre: "Luis Inventado Perez", nif: "12345678Z", direccion: "Calle Falsa 2", codigoPostal: "28001", municipio: "Madrid", provincia: "Madrid" };
 const donaciones = [
@@ -38,6 +39,7 @@ test("Mejora 1.1: mantiene el contenido del artículo 24", () => {
   assert.equal(c.lugarExpedicion, "Madrid");
   assert.equal(c.fechaEmision, "15/12/2026");
   assert.equal(c.firmanteCargo, "Presidenta");
+  assert.equal(c.destino, entidad.destino);
   assert.equal(c.lineas[0].fecha, "01/02/2026");
 });
 
@@ -62,4 +64,5 @@ test("Extra 13: el texto para leer en voz alta incluye los datos del certificado
   assert.match(anual, /Total donado: 30,00/);
   assert.match(anual, /Las donaciones tienen carácter irrevocable/);
   assert.match(anual, /NIF 12345678Z/);
+  assert.match(anual, /Destino de las donaciones: Las donaciones se destinarán/);
 });

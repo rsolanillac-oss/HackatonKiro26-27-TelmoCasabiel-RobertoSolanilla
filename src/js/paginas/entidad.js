@@ -3,7 +3,7 @@ import { leerDatos, guardarDatos } from "../almacen.js";
 import { validarEntidad, validarLogo } from "../validacion.js";
 import { anunciar, datosParaGuardar, marcarPaginaActual, mostrarErrores } from "./comun.js";
 
-const CAMPOS_DE_TEXTO = ["denominacion", "nif", "domicilio", "lugarExpedicion", "firmanteNombre", "firmanteCargo", "mision", "correo", "telefono"];
+const CAMPOS_DE_TEXTO = ["denominacion", "nif", "domicilio", "lugarExpedicion", "firmanteNombre", "firmanteCargo", "mision", "destino", "correo", "telefono"];
 const formulario = document.getElementById("formulario-entidad");
 let logoActual = ""; // data: del logo elegido; vacío si no hay
 

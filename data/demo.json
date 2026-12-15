@@ -11,6 +11,7 @@
     "firmanteNombre": "Elena Ficticia Marqués",
     "firmanteCargo": "Presidenta",
     "mision": "Impulsamos oportunidades en comunidades rurales de Camerún a través de la alimentación, la educación, la salud, la igualdad y el emprendimiento. Con las donaciones, niños de casas de acogida toman un vaso de leche cada día, jóvenes reciben becas agrícolas y mujeres aprenden costura para ganarse la vida.",
+    "destino": "Las donaciones recibidas se destinarán a financiar los proyectos de alimentación, educación, salud, igualdad y emprendimiento de la entidad en comunidades rurales de Camerún, en cumplimiento de sus fines.",
     "correo": "contacto@singa-demo.example",
     "telefono": "910000000",
     "logo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b4f8a'/%3E%3Cpath d='M32 50 C14 36 16 20 26 20 C30 20 32 24 32 24 C32 24 34 20 38 20 C48 20 50 36 32 50 Z' fill='%23ffffff'/%3E%3C/svg%3E",

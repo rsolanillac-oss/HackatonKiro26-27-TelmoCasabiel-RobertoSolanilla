@@ -45,11 +45,15 @@ test("R2.3: código postal de 5 dígitos", () => {
 const entidadValida = {
   denominacion: "Singa Camerun", nif: "G76543214", domicilio: "Calle Inventada 10, 28000 Madrid",
   lugarExpedicion: "Madrid", firmanteNombre: "Elena Ficticia", firmanteCargo: "Presidenta",
-  mision: "Misión breve.", correo: "contacto@singa-demo.example", telefono: "910000000",
+  mision: "Misión breve.", destino: "Proyectos de la entidad.", correo: "contacto@singa-demo.example", telefono: "910000000",
 };
 
 test("R1.2: una ficha correcta no tiene errores", () => {
   assert.deepEqual(validarEntidad(entidadValida), {});
+});
+
+test("R1.3 y R4.1.7: la ficha exige el destino de las donaciones", () => {
+  assert.deepEqual(Object.keys(validarEntidad({ ...entidadValida, destino: " " })), ["destino"]);
 });
 
 test("R1.3: la ficha rechaza NIF inválido, campos vacíos y misión larga", () => {

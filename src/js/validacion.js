@@ -98,6 +98,7 @@ const OBLIGATORIOS_ENTIDAD = {
   firmanteNombre: "Escribe el nombre de la persona que firma.",
   firmanteCargo: "Escribe el cargo de la persona que firma.",
   mision: "Escribe la misión de la entidad.",
+  destino: "Escribe el destino que la entidad dará a las donaciones.",
 };
 
 const TIPOS_DE_LOGO = /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/;

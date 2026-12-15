@@ -19,6 +19,7 @@ const CAMPOS_OBLIGATORIOS = {
   lugarExpedicion: "Lugar de expedición",
   firmanteNombre: "Nombre de la persona que firma",
   firmanteCargo: "Cargo de la persona que firma",
+  destino: "Destino de las donaciones",
 };
 
 // Lista (en texto) lo que impide emitir certificados: campos vacíos o falta de acogida a la Ley 49/2002.
@@ -51,6 +52,7 @@ export function armarCertificado(entidad, donante, donacion, hoy) {
     importe: formatearEuros(donacion.importeCentimos),
     formaPago: formatearFormaDePago(donacion.formaPago),
     mencionIrrevocable: MENCION_IRREVOCABLE,
+    destino: entidad.destino, // art. 24.3.e: destino que la entidad dará a lo donado
     lugarExpedicion: entidad.lugarExpedicion,
     fechaEmision: formatearFecha(hoy),
     firmanteNombre: entidad.firmanteNombre,
@@ -101,6 +103,7 @@ export function textoParaLeer(c) {
     `${c.mencionMecenazgo}.`,
     ...frasesDeLaDonacion(c),
     `${c.mencionIrrevocable}.`,
+    `Destino de las donaciones: ${c.destino}`,
     `Expedido en ${c.lugarExpedicion}, el ${c.fechaEmision}. Firma: ${c.firmanteNombre}, ${c.firmanteCargo}.`,
   ].join(" ");
 }

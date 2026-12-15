@@ -106,9 +106,9 @@ El cálculo de las letras de control (DNI, NIE y NIF de persona jurídica) está
 
 | Función | Qué hace | Requisitos |
 |---|---|---|
-| `camposQueFaltan(entidad)` | Lista de campos de la entidad que faltan para el certificado y comprueba que esté acogida a la Ley 49/2002. La página de donación la usa también para decidir si muestra el formulario | 4.2, 9.2 |
+| `camposQueFaltan(entidad)` | Lista de campos de la entidad que faltan para el certificado (incluido el destino de las donaciones) y comprueba que esté acogida a la Ley 49/2002. La página de donación la usa también para decidir si muestra el formulario | 4.2, 9.2 |
 | `numeroDeCertificado(donacion)` | `AAAA-NNNN` a partir del año de la donación y su id; estable | 4.1.6 |
-| `armarCertificado(entidad, donante, donacion, hoy)` | Devuelve un objeto con todos los textos que se pintan (título, datos de entidad y donante, las dos menciones literales, importe, fecha, forma de pago, número, lugar y fecha de emisión, firmante) | 4.1 |
+| `armarCertificado(entidad, donante, donacion, hoy)` | Devuelve un objeto con todos los textos que se pintan (título, datos de entidad y donante, las dos menciones literales, importe, fecha, forma de pago, número, destino de las donaciones, lugar y fecha de emisión, firmante) | 4.1 |
 
 Las dos menciones obligatorias son constantes de este módulo con el texto literal del requisito 4.1.3 y 4.1.5, para que un test compruebe que no cambian.
 
@@ -175,6 +175,7 @@ Objeto único guardado como JSON bajo la clave `donaciones.v1`:
     "firmanteNombre": "Ana Ficticia Lopez",
     "firmanteCargo": "Presidenta",
     "mision": "Acompañamos a personas mayores que viven solas.",
+    "destino": "Las donaciones se destinarán a financiar nuestros programas de acompañamiento.",
     "correo": "contacto@ejemplo-solidaria.example",
     "telefono": "910000000",
     "logo": "data:image/png;base64,iVBORw0KGgo...",
