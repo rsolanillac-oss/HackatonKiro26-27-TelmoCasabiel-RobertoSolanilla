@@ -48,6 +48,15 @@ export function calcularDeduccion(importeCentimos, recurrente, baseLiquidableCen
   return { baseDeduccion: base, limitada, deduccion };
 }
 
+export const MOTIVO_NO_ACOGIDA =
+  "La entidad no está acogida al régimen fiscal de la Ley 49/2002, así que sus donaciones no dan derecho a esta deducción y no se calcula.";
+
+// Si la entidad no está acogida a la Ley 49/2002 no hay deducción: se devuelve 0 con el motivo.
+export function calcularDeduccionSiAcogida(entidad, importeCentimos, recurrente, baseLiquidableCentimos) {
+  if (!entidad?.acogidaLey49) return { aplica: false, motivo: MOTIVO_NO_ACOGIDA, baseDeduccion: 0, limitada: false, deduccion: 0 };
+  return { aplica: true, motivo: "", ...calcularDeduccion(importeCentimos, recurrente, baseLiquidableCentimos) };
+}
+
 
 // Deducción autonómica de Aragón por donativos.
 // Fuente: IRPF 2025 (Agencia Tributaria) y consulta tributaria 1/2025 del Gobierno de Aragón:

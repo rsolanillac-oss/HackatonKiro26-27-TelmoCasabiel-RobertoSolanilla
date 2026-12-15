@@ -28,3 +28,9 @@ Orden: spec, simulador, exportación del modelo 182. Cada tarea es un commit, co
     - _Requisitos: 3.1_
   - [x] 4.3 `simulador.html`: "¿Reside en Aragón?", cuota íntegra autonómica opcional, resultado o motivo en `role="status"` y aviso con los presupuestos de Aragón de 2027
     - _Requisitos: 3.2, 3.4, 3.5, 3.6, 3.8, 3.9_
+
+- [x] 5. Comprobar que la entidad está acogida a la Ley 49/2002
+  - [x] 5.1 `deduccion.js`: `calcularDeduccionSiAcogida` y `MOTIVO_NO_ACOGIDA`, con tests en `tests/deduccion.test.js`
+    - _Requisitos: 4.1, 4.2_
+  - [x] 5.2 `simulador.html` y `simulador.js`: aviso visible con enlace a la ficha y sin resultados ni cálculo de Aragón si la entidad no está acogida
+    - _Requisitos: 4.2_

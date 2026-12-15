@@ -1,6 +1,6 @@
 // Simulador de la deducción en el IRPF: lista de donantes recurrentes y cálculo por donante.
 import { leerDatos } from "../almacen.js";
-import { calcularDeduccion, calcularDeduccionAragon, donantesRecurrentes, esRecurrente, importeDelEjercicio } from "../deduccion.js";
+import { calcularDeduccionAragon, calcularDeduccionSiAcogida, donantesRecurrentes, esRecurrente, importeDelEjercicio } from "../deduccion.js";
 import { formatearEuros, fechaDeHoy } from "../formato.js";
 import { convertirImporteACentimos } from "../validacion.js";
 import { crearCsv, filasModelo182 } from "../modelo182.js";
@@ -86,7 +86,11 @@ function pintarAragon(donado, calculoEstatal, cuota) {
 function pintarResultado(donante, ejercicio, base, cuota) {
   const donado = importeDelEjercicio(datos.donaciones, donante.id, ejercicio);
   const recurrente = esRecurrente(datos.donaciones, donante.id, ejercicio);
-  const calculo = calcularDeduccion(donado, recurrente, base);
+  const calculo = calcularDeduccionSiAcogida(datos.entidad, donado, recurrente, base);
+  if (!calculo.aplica) {
+    ocultarResultados();
+    return anunciar(calculo.motivo);
+  }
   document.getElementById("res-donado").textContent = formatearEuros(donado);
   document.getElementById("res-recurrente").textContent = recurrente ? "Sí" : "No";
   document.getElementById("res-base").textContent = formatearEuros(calculo.baseDeduccion);
@@ -129,12 +133,16 @@ function alExportar() {
   anunciar(`Descargado modelo182-${ejercicio}.csv con ${filas.length} donantes.`);
 }
 
-function alCambiarEjercicio() {
+function ocultarResultados() {
   document.getElementById("resultado").hidden = true;
   document.getElementById("res-limite").hidden = true;
   document.getElementById("resultado-aragon").hidden = true;
   document.getElementById("res-limite-aragon").hidden = true;
   document.getElementById("res-motivo-aragon").hidden = true;
+}
+
+function alCambiarEjercicio() {
+  ocultarResultados();
   pintarRecurrentes(Number(selectorEjercicio.value));
 }
 
@@ -143,6 +151,7 @@ function iniciar() {
   if (error) return anunciar(error);
   if (datos.donaciones.length === 0) return (document.getElementById("sin-donaciones").hidden = false);
   document.getElementById("zona-simulador").hidden = false;
+  document.getElementById("aviso-no-acogida").hidden = Boolean(datos.entidad?.acogidaLey49);
   pintarEjercicios();
   pintarDonantes();
   pintarRecurrentes(Number(selectorEjercicio.value));

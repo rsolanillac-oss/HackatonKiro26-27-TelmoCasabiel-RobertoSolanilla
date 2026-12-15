@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { calcularDeduccion, calcularDeduccionAragon, esRecurrente, donantesRecurrentes, importeDelEjercicio } from "../src/js/deduccion.js";
+import { calcularDeduccion, calcularDeduccionAragon, calcularDeduccionSiAcogida, MOTIVO_NO_ACOGIDA, esRecurrente, donantesRecurrentes, importeDelEjercicio } from "../src/js/deduccion.js";
 
 const demo = JSON.parse(readFileSync(new URL("../data/demo.json", import.meta.url), "utf8"));
 
@@ -97,4 +97,23 @@ test("R3.5: entidad que no cumple = 0 con motivo que cita la estatal", () => {
 test("R3.1: la entidad de la demo (cooperación al desarrollo) no cumple lo de Aragón", () => {
   assert.equal(demo.entidad.aragonEcoId, false);
   assert.equal(calcularDeduccionAragon(8000, demo.entidad.aragonEcoId).deduccion, 0);
+});
+
+test("R4.1: entidad acogida a la Ley 49/2002 = mismo cálculo que calcularDeduccion", () => {
+  const r = calcularDeduccionSiAcogida({ acogidaLey49: true }, 50000, true, 300000);
+  assert.deepEqual(r, { aplica: true, motivo: "", ...calcularDeduccion(50000, true, 300000) });
+});
+
+test("R4.2: entidad no acogida = sin deducción y con motivo", () => {
+  const r = calcularDeduccionSiAcogida({ acogidaLey49: false }, 50000, true, null);
+  assert.deepEqual(r, { aplica: false, motivo: MOTIVO_NO_ACOGIDA, baseDeduccion: 0, limitada: false, deduccion: 0 });
+});
+
+test("R4.2: sin ficha de entidad tampoco se calcula", () => {
+  assert.equal(calcularDeduccionSiAcogida(null, 10000, false).aplica, false);
+  assert.equal(calcularDeduccionSiAcogida(undefined, 10000, false).deduccion, 0);
+});
+
+test("R4.1: la entidad de la demo está acogida", () => {
+  assert.equal(calcularDeduccionSiAcogida(demo.entidad, 10000, false).deduccion, 8000);
 });

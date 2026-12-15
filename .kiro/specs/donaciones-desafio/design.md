@@ -65,3 +65,16 @@ No cambia. La demo gana donaciones de 2023, 2024 y 2025 para que haya Donantes r
 - `tests/deduccion.test.js`: 1.000 € con entidad que cumple y cuota 3.000 € = 200 €; con cuota 1.500 € = 150 € (limitada); entidad que no cumple = 0 con motivo; cuota vacía sin límite.
 - `tests/demo.test.js`: la entidad de la demo no cumple y los donantes viven en Aragón.
 
+
+## Entidad acogida a la Ley 49/2002 (requisito 4)
+
+| Decisión | Motivo | Requisitos |
+|---|---|---|
+| `calcularDeduccionSiAcogida(entidad, importe, recurrente, base)` en `deduccion.js`, que envuelve a `calcularDeduccion` | La comprobación vive en la lógica pura y se prueba sin navegador; `calcularDeduccion` no cambia | 4.1, 4.2 |
+| Devuelve `{ aplica, motivo, baseDeduccion, limitada, deduccion }`; sin acogida, `aplica: false`, deducción 0 y `MOTIVO_NO_ACOGIDA` | La página solo decide qué pintar | 4.2 |
+| `simulador.html` tiene un aviso `#aviso-no-acogida` que `simulador.js` muestra al cargar si la entidad no está acogida | La persona lo ve antes de rellenar nada | 4.2 |
+| Sin acogida, `pintarResultado` oculta los resultados (también el de Aragón) y anuncia el motivo | No se enseña ninguna cifra | 4.2 |
+
+### Pruebas
+
+- `tests/deduccion.test.js`: entidad acogida igual que `calcularDeduccion`; no acogida y sin ficha con deducción 0 y motivo; la entidad de la demo está acogida.

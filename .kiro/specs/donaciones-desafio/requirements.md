@@ -58,3 +58,12 @@ Fuente: IRPF 2025 (Agencia Tributaria) y consulta tributaria 1/2025 del Gobierno
 8. EL aviso de cálculo orientativo DEBERÁ mencionar que puede cambiar con los presupuestos de Aragón de 2027.
 9. EL resultado de Aragón DEBERÁ anunciarse en la zona `role="status"`.
 
+
+### Requisito 4: entidad acogida a la Ley 49/2002
+
+**Historia de usuario:** Como persona de la ONG, quiero que el simulador no calcule deducciones si la entidad no está acogida a la Ley 49/2002, para no dar a nadie una cifra que no le corresponde.
+
+#### Criterios de aceptación
+
+1. SI la Entidad está acogida a la Ley 49/2002, ENTONCES EL Sistema DEBERÁ calcular la deducción como indican los requisitos 1 y 3.
+2. SI la Entidad no está acogida a la Ley 49/2002 o no hay ficha de la Entidad, ENTONCES EL Sistema NO DEBERÁ calcular la deducción de ese régimen (deducción 0), DEBERÁ mostrar un aviso visible en la página, con un enlace a la ficha, y DEBERÁ anunciar el motivo en la zona `role="status"` al intentar calcular.
